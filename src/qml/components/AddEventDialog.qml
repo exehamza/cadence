@@ -13,13 +13,23 @@ Popup {
 
     property string defaultDateIso: ""
     property string selectedColor: "#6366F1"
+    property string errorMessage: ""
+    property int subjectModelRevision: 0
     readonly property var colorSwatches: [
         "#6366F1", "#EC4899", "#10B981", "#F59E0B", "#06B6D4", "#8B5CF6"
     ]
 
+    Connections {
+        target: SubjectModel
+        function onCountChanged() { eventDialog.subjectModelRevision++; }
+        function onDataChanged() { eventDialog.subjectModelRevision++; }
+        function onModelReset() { eventDialog.subjectModelRevision++; }
+    }
+
     onOpened: {
         titleField.clear();
         locationField.clear();
+        errorMessage = "";
         dateField.text = defaultDateIso;
         startTimeField.text = "09:00";
         endTimeField.text = "10:00";
@@ -140,15 +150,19 @@ Popup {
             spacing: 10
 
             Label {
-                text: "Subject:"
-                color: "#94A3B8"
-                font.pixelSize: 13
+
+            visible: eventDialog.errorMessage.length > 0
+            text: eventDialog.errorMessage
+            color: "#FB7185"
+            font.pixelSize: 12
+
             }
 
             ComboBox {
                 id: subjectCombo
                 Layout.fillWidth: true
                 model: {
+                    void eventDialog.subjectModelRevision;
                     let list = [{ id: -1, name: "None (Custom Color)" }];
                     for (let i = 0; i < SubjectModel.rowCount(); ++i) {
                         const idx = SubjectModel.index(i, 0);
@@ -208,7 +222,10 @@ Popup {
                             endTimeField.text.trim(),
                             allDayCheck.checked,
                             chosenSubjectId)) {
+                        eventDialog.errorMessage = "";
                         eventDialog.close();
+                    } else {
+                        eventDialog.errorMessage = "Invalid date or time format (use YYYY-MM-DD and HH:mm).";
                     }
                 }
             }

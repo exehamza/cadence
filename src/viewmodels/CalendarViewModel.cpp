@@ -6,7 +6,6 @@
 #include <QTime>
 #include <QVariantMap>
 #include <algorithm>
-#include <unordered_map>
 
 namespace cadence {
 
@@ -60,9 +59,23 @@ void CalendarViewModel::setSelectedDateIso(const QString& dateIso) {
     if (!parsed.isValid() || parsed == m_selectedDate) return;
 
     m_selectedDate = parsed;
-    if (m_viewMode == MonthView && (parsed.month() != m_anchorDate.month() || parsed.year() != m_anchorDate.year())) {
-        m_anchorDate = QDate(parsed.year(), parsed.month(), 1);
+
+    // Only shift m_anchorDate if the newly selected date is outside the current visible grid
+    if (m_viewMode == MonthView) {
+        const QDate firstOfMonth(m_anchorDate.year(), m_anchorDate.month(), 1);
+        const QDate gridStart = firstOfMonth.addDays(-(firstOfMonth.dayOfWeek() - 1));
+        const QDate gridEnd   = gridStart.addDays(41);
+        if (parsed < gridStart || parsed > gridEnd) {
+            m_anchorDate = QDate(parsed.year(), parsed.month(), 1);
+        }
+    } else {
+        const QDate weekStart = m_anchorDate.addDays(-(m_anchorDate.dayOfWeek() - 1));
+        const QDate weekEnd   = weekStart.addDays(6);
+        if (parsed < weekStart || parsed > weekEnd) {
+            m_anchorDate = parsed;
+        }
     }
+
     emit selectedDateChanged();
     rebuildGrid();
 }
@@ -154,30 +167,17 @@ bool CalendarViewModel::removeStandaloneEvent(qint64 eventId) {
     return true;
 }
 
-void CalendarViewModel::rebuildGrid() {
-    QDate gridStart;
-    int cellCount = 42;
-
-    if (m_viewMode == MonthView) {
-        const QDate firstOfMonth(m_anchorDate.year(), m_anchorDate.month(), 1);
-        const int mondayOffset = firstOfMonth.dayOfWeek() - 1;
-        gridStart = firstOfMonth.addDays(-mondayOffset);
-        cellCount = 42;
-    } else {
-        const int mondayOffset = m_anchorDate.dayOfWeek() - 1;
-        gridStart = m_anchorDate.addDays(-mondayOffset);
-        cellCount = 7;
-    }
-
-    const QDate gridEnd = gridStart.addDays(cellCount - 1);
-    const QString startIso = gridStart.toString(Qt::ISODate);
-    const QString endIso   = gridEnd.toString(Qt::ISODate);
+std::unordered_map<QString, QVariantList> CalendarViewModel::fetchUnifiedItemsForRange(
+    const QDate& rangeStart,
+    const QDate& rangeEnd) const {
+    const QString startIso = rangeStart.toString(Qt::ISODate);
+    const QString endIso   = rangeEnd.toString(Qt::ISODate);
 
     const auto reminders = m_db.fetchRemindersInRange(startIso, endIso);
     const auto events    = m_db.fetchCalendarEventsInRange(startIso, endIso);
 
     std::unordered_map<QString, QVariantList> itemsByDate;
-    itemsByDate.reserve(static_cast<std::size_t>(cellCount));
+    itemsByDate.reserve(static_cast<std::size_t>(rangeStart.daysTo(rangeEnd) + 1));
 
     // 1. Unified Sync: Map dated Reminders (Tasks, Assignments, Examinations)
     for (const Reminder& r : reminders) {
@@ -235,13 +235,33 @@ void CalendarViewModel::rebuildGrid() {
         itemsByDate[ev.eventDate].append(entry);
     }
 
-    // Sort each day's unified items chronologically
     for (auto& [dateKey, list] : itemsByDate) {
         std::sort(list.begin(), list.end(), [](const QVariant& a, const QVariant& b) {
             return a.toMap().value(QStringLiteral("sortEpoch")).toLongLong()
                  < b.toMap().value(QStringLiteral("sortEpoch")).toLongLong();
         });
     }
+
+    return itemsByDate;
+}
+
+void CalendarViewModel::rebuildGrid() {
+    QDate gridStart;
+    int cellCount = 42;
+
+    if (m_viewMode == MonthView) {
+        const QDate firstOfMonth(m_anchorDate.year(), m_anchorDate.month(), 1);
+        const int mondayOffset = firstOfMonth.dayOfWeek() - 1;
+        gridStart = firstOfMonth.addDays(-mondayOffset);
+        cellCount = 42;
+    } else {
+        const int mondayOffset = m_anchorDate.dayOfWeek() - 1;
+        gridStart = m_anchorDate.addDays(-mondayOffset);
+        cellCount = 7;
+    }
+
+    const QDate gridEnd = gridStart.addDays(cellCount - 1);
+    auto itemsByDate = fetchUnifiedItemsForRange(gridStart, gridEnd);
 
     const QDate today = QDate::currentDate();
     const QLocale locale;
@@ -266,12 +286,13 @@ void CalendarViewModel::rebuildGrid() {
 
     m_dayCells = std::move(newCells);
 
-    // Populate Agenda Inspector for selectedDateIso (even if outside current grid)
+    // Populate Agenda Inspector even if m_selectedDate is outside the current grid
     const QString selIso = m_selectedDate.toString(Qt::ISODate);
-    if (itemsByDate.find(selIso) != itemsByDate.end()) {
+    if (m_selectedDate >= gridStart && m_selectedDate <= gridEnd) {
         m_selectedDayItems = itemsByDate[selIso];
     } else {
-        m_selectedDayItems.clear();
+        auto singleDayMap = fetchUnifiedItemsForRange(m_selectedDate, m_selectedDate);
+        m_selectedDayItems = singleDayMap[selIso];
     }
 
     emit gridChanged();

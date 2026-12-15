@@ -1,4 +1,3 @@
-cat << 'EOF' > src/db/DatabaseManager.cpp
 #include "db/DatabaseManager.hpp"
 
 #include <QDate>
@@ -9,6 +8,7 @@ cat << 'EOF' > src/db/DatabaseManager.cpp
 #include <QFileInfo>
 #include <QSqlError>
 #include <QSqlQuery>
+#include <QTimeZone>
 #include <QVariant>
 #include <functional>
 #include <unordered_map>
@@ -487,11 +487,11 @@ std::optional<Reminder> DatabaseManager::pushReminderToTomorrow(std::int64_t id)
 
     std::int64_t newDueAt = 0;
     if (!selectQ.value(7).isNull()) {
-        const QDateTime oldDt = QDateTime::fromSecsSinceEpoch(selectQ.value(7).toLongLong());
-        const QDateTime shiftedDt(tomorrowDate, oldDt.time());
+        const QDateTime oldDt = QDateTime::fromSecsSinceEpoch(selectQ.value(7).toLongLong(), QTimeZone::LocalTime);
+        const QDateTime shiftedDt(tomorrowDate, oldDt.time(), QTimeZone::LocalTime);
         newDueAt = shiftedDt.toSecsSinceEpoch();
     } else {
-        newDueAt = QDateTime(tomorrowDate, QTime(9, 0)).toSecsSinceEpoch();
+        newDueAt = QDateTime(tomorrowDate, QTime(9, 0), QTimeZone::LocalTime).toSecsSinceEpoch();
     }
 
     QSqlQuery updateQ(m_db);
@@ -762,6 +762,7 @@ std::optional<ChecklistItem> DatabaseManager::createChecklistItem(
     item.checklistId  = checklistId;
     item.parentItemId = parentItemId;
     item.title        = title.trimmed();
+    item.isCompleted  = false;
     return item;
 }
 
@@ -804,11 +805,11 @@ std::vector<SubjectStudyStat> DatabaseManager::fetchSubjectStudyDistribution(
             "       COALESCE(SUM(ss.duration_seconds), 0) AS total_secs "
             "FROM subjects s "
             "LEFT JOIN study_sessions ss "
-            "       ON ss.subject_id = s.id AND ss.study_date >= :start_date "
+            "       ON ss.subject_id = s.id AND ss.study_date >= :start "
             "WHERE s.archived = 0 "
             "GROUP BY s.id "
             "ORDER BY total_secs DESC, s.name ASC;"));
-        q.bindValue(QStringLiteral(":start_date"), startDateIso);
+        q.bindValue(QStringLiteral(":start"), startDateIso);
     }
 
     if (!q.exec()) {
@@ -825,6 +826,7 @@ std::vector<SubjectStudyStat> DatabaseManager::fetchSubjectStudyDistribution(
         stat.totalSeconds        = q.value(4).toLongLong();
         results.push_back(std::move(stat));
     }
+
     return results;
 }
 
@@ -833,14 +835,16 @@ std::vector<DailyStudyStat> DatabaseManager::fetchDailyStudyActivity(
     const QString& endDateIso) const {
     std::vector<DailyStudyStat> results;
     QSqlQuery q(m_db);
+
     q.prepare(QStringLiteral(
-        "SELECT study_date, COALESCE(SUM(duration_seconds), 0) "
+        "SELECT study_date, "
+        "       COALESCE(SUM(duration_seconds), 0) AS total_secs "
         "FROM study_sessions "
-        "WHERE study_date >= :start_date AND study_date <= :end_date "
+        "WHERE study_date >= :start AND study_date <= :end "
         "GROUP BY study_date "
         "ORDER BY study_date ASC;"));
-    q.bindValue(QStringLiteral(":start_date"), startDateIso);
-    q.bindValue(QStringLiteral(":end_date"), endDateIso);
+    q.bindValue(QStringLiteral(":start"), startDateIso);
+    q.bindValue(QStringLiteral(":end"), endDateIso);
 
     if (!q.exec()) {
         qWarning() << "[DB] fetchDailyStudyActivity failed:" << q.lastError().text();
@@ -848,26 +852,31 @@ std::vector<DailyStudyStat> DatabaseManager::fetchDailyStudyActivity(
     }
 
     while (q.next()) {
-        DailyStudyStat day;
-        day.dateIso      = q.value(0).toString();
-        day.totalSeconds = q.value(1).toLongLong();
-        results.push_back(std::move(day));
+        DailyStudyStat stat;
+        stat.dateIso      = q.value(0).toString();
+        stat.totalSeconds = q.value(1).toLongLong();
+        results.push_back(std::move(stat));
     }
+
     return results;
 }
 
 std::vector<UpcomingExam> DatabaseManager::fetchUpcomingExaminations() const {
     std::vector<UpcomingExam> results;
     QSqlQuery q(m_db);
+
+    const QString todayIso = QDate::currentDate().toString(Qt::ISODate);
     q.prepare(QStringLiteral(
-        "SELECT r.id, r.title, COALESCE(s.name, 'General'), COALESCE(s.color_hex, '#F43F5E'), "
-        "       r.due_at, COALESCE(r.due_date, '') "
+        "SELECT r.id, r.title, COALESCE(s.name, ''), "
+        "       COALESCE(NULLIF(s.color_hex, ''), '#F43F5E') AS resolved_color, "
+        "       COALESCE(r.due_at, 0), COALESCE(r.due_date, '') "
         "FROM reminders r "
         "LEFT JOIN subjects s ON s.id = r.subject_id "
         "WHERE r.category = 'examination' "
         "  AND r.is_completed = 0 "
-        "  AND r.due_at IS NOT NULL "
-        "ORDER BY r.due_at ASC;"));
+        "  AND (r.due_date IS NULL OR r.due_date >= :today) "
+        "ORDER BY r.due_at IS NULL ASC, r.due_at ASC, r.id ASC;"));
+    q.bindValue(QStringLiteral(":today"), todayIso);
 
     if (!q.exec()) {
         qWarning() << "[DB] fetchUpcomingExaminations failed:" << q.lastError().text();
@@ -876,16 +885,14 @@ std::vector<UpcomingExam> DatabaseManager::fetchUpcomingExaminations() const {
 
     while (q.next()) {
         UpcomingExam exam;
-        exam.reminderId  = q.value(0).toLongLong();
-        exam.title       = q.value(1).toString();
+        exam.reminderId = q.value(0).toLongLong();
+        exam.title      = q.value(1).toString();
         exam.subjectName = q.value(2).toString();
-        exam.colorHex    = q.value(3).toString();
-        exam.dueAtEpoch  = q.value(4).toLongLong();
-        exam.dueDateIso  = q.value(5).toString();
+        exam.colorHex   = q.value(3).toString();
+        exam.dueAtEpoch = q.value(4).toLongLong();
+        exam.dueDateIso = q.value(5).toString();
         results.push_back(std::move(exam));
     }
+
     return results;
 }
-
-} // namespace cadence
-EOF

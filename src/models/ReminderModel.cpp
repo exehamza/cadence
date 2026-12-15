@@ -1,64 +1,115 @@
-#include "models/ReminderFilterModel.hpp"
+// src/models/ReminderModel.cpp
 #include "models/ReminderModel.hpp"
+
+#include <algorithm>
 
 namespace cadence {
 
-ReminderFilterModel::ReminderFilterModel(QObject* parent)
-    : QSortFilterProxyModel(parent) {
-    setDynamicSortFilter(true);
-
-    connect(this, &QAbstractItemModel::rowsInserted,  this, &ReminderFilterModel::filteredCountChanged);
-    connect(this, &QAbstractItemModel::rowsRemoved,   this, &ReminderFilterModel::filteredCountChanged);
-    connect(this, &QAbstractItemModel::modelReset,    this, &ReminderFilterModel::filteredCountChanged);
-    connect(this, &QAbstractItemModel::layoutChanged, this, &ReminderFilterModel::filteredCountChanged);
+ReminderModel::ReminderModel(DatabaseManager& db, QObject* parent)
+    : QAbstractListModel(parent), m_db(db) {
+    reload();
 }
 
-void ReminderFilterModel::setCategoryFilter(const QString& category) {
-    const QString normalized = category.trimmed().toLower();
-    if (m_categoryFilter == normalized) return;
-#if QT_VERSION >= QT_VERSION_CHECK(6, 10, 0)
-    beginFilterChange();
-    m_categoryFilter = normalized;
-    endFilterChange(QSortFilterProxyModel::Direction::Rows);
-#else
-    m_categoryFilter = normalized;
-    invalidateFilter();
-#endif
-    emit filterChanged();
-    emit filteredCountChanged();
+int ReminderModel::rowCount(const QModelIndex& parent) const {
+    return parent.isValid() ? 0 : static_cast<int>(m_items.size());
 }
 
-void ReminderFilterModel::setShowCompleted(bool show) {
-    if (m_showCompleted == show) return;
-#if QT_VERSION >= QT_VERSION_CHECK(6, 10, 0)
-    beginFilterChange();
-    m_showCompleted = show;
-    endFilterChange(QSortFilterProxyModel::Direction::Rows);
-#else
-    m_showCompleted = show;
-    invalidateFilter();
-#endif
-    emit filterChanged();
-    emit filteredCountChanged();
-}
-
-bool ReminderFilterModel::filterAcceptsRow(int sourceRow, const QModelIndex& sourceParent) const {
-    const QAbstractItemModel* src = sourceModel();
-    if (!src) return false;
-
-    const QModelIndex idx = src->index(sourceRow, 0, sourceParent);
-    if (!idx.isValid()) return false;
-
-    if (!m_showCompleted) {
-        const bool completed = src->data(idx, ReminderModel::IsCompletedRole).toBool();
-        if (completed) return false;
+QVariant ReminderModel::data(const QModelIndex& index, int role) const {
+    if (!index.isValid() || index.row() < 0 || index.row() >= rowCount()) {
+        return {};
     }
 
-    if (m_categoryFilter != QStringLiteral("all") && !m_categoryFilter.isEmpty()) {
-        const QString cat = src->data(idx, ReminderModel::CategoryRole).toString();
-        if (cat != m_categoryFilter) return false;
+    const Reminder& r = m_items[static_cast<std::size_t>(index.row())];
+    switch (role) {
+        case IdRole:              return static_cast<qlonglong>(r.id);
+        case SubjectIdRole:       return r.subjectId ? static_cast<qlonglong>(*r.subjectId) : -1LL;
+        case SubjectNameRole:     return r.subjectName;
+        case SubjectColorHexRole: return r.subjectColorHex;
+        case TitleRole:           return r.title;
+        case DescriptionRole:     return r.description;
+        case CategoryRole: {
+            const auto sv = toSqlString(r.category);
+            return QString::fromUtf8(sv.data(), static_cast<qsizetype>(sv.size()));
+        }
+        case DueAtRole:           return r.dueAt ? static_cast<qlonglong>(*r.dueAt) : 0LL;
+        case DueDateRole:         return r.dueDate;
+        case IsCompletedRole:     return r.isCompleted;
+        default:                  return {};
     }
+}
 
+QHash<int, QByteArray> ReminderModel::roleNames() const {
+    return {
+        {IdRole,              "reminderId"},
+        {SubjectIdRole,       "subjectId"},
+        {SubjectNameRole,     "subjectName"},
+        {SubjectColorHexRole, "subjectColorHex"},
+        {TitleRole,           "title"},
+        {DescriptionRole,     "description"},
+        {CategoryRole,        "category"},
+        {DueAtRole,           "dueAt"},
+        {DueDateRole,         "dueDate"},
+        {IsCompletedRole,     "isCompleted"}
+    };
+}
+
+void ReminderModel::reload() {
+    beginResetModel();
+    m_items = m_db.fetchAllReminders();
+    endResetModel();
+    emit countChanged();
+}
+
+bool ReminderModel::addReminder(const QString& title,
+                                const QString& description,
+                                const QString& categoryStr,
+                                qint64 subjectId,
+                                qint64 dueAtEpoch,
+                                const QString& dueDateIso) {
+    if (title.trimmed().isEmpty()) return false;
+
+    const QByteArray catBytes = categoryStr.trimmed().toLower().toUtf8();
+    Reminder draft;
+    draft.subjectId   = subjectId > 0 ? std::optional<std::int64_t>(subjectId) : std::nullopt;
+    draft.title       = title;
+    draft.description = description;
+    draft.category    = reminderCategoryFromSql(
+        std::string_view(catBytes.constData(), static_cast<std::size_t>(catBytes.size())));
+    draft.dueAt       = dueAtEpoch > 0 ? std::optional<std::int64_t>(dueAtEpoch) : std::nullopt;
+    draft.dueDate     = dueDateIso.trimmed();
+
+    if (!m_db.createReminder(draft).has_value()) return false;
+
+    reload();
+    emit reminderScheduleChanged();
+    return true;
+}
+
+bool ReminderModel::toggleCompleted(qint64 id) {
+    const auto it = std::find_if(m_items.begin(), m_items.end(),
+                                 [id](const Reminder& r) { return r.id == id; });
+    if (it == m_items.end()) return false;
+
+    if (!m_db.setReminderCompleted(id, !it->isCompleted)) return false;
+
+    reload();
+    emit reminderScheduleChanged();
+    return true;
+}
+
+bool ReminderModel::pushToTomorrow(qint64 id) {
+    if (!m_db.pushReminderToTomorrow(id).has_value()) return false;
+
+    reload();
+    emit reminderScheduleChanged();
+    return true;
+}
+
+bool ReminderModel::removeReminder(qint64 id) {
+    if (!m_db.deleteReminder(id)) return false;
+
+    reload();
+    emit reminderScheduleChanged();
     return true;
 }
 

@@ -108,6 +108,9 @@ Item {
         function onFocusSessionLogged(subjectName, minutesLogged) {
             toastBanner.show("Logged " + minutesLogged + " min to " + subjectName);
         }
+        function onSessionDiscardedUnassigned(minutesLogged) {
+            toastBanner.show("Session (" + minutesLogged + " min) not saved — create/select a subject first");
+        }
     }
 
     // =========================================================================
@@ -289,7 +292,11 @@ Item {
                     color: timerView.effectiveAccentColor
                 }
                 contentItem: Label {
-                    text: FocusTimer.isRunning ? "Pause" : (FocusTimer.isPaused ? "Resume" : "Start Focus")
+                    text: FocusTimer.isRunning
+                          ? "Pause"
+                          : (FocusTimer.isPaused
+                             ? "Resume"
+                             : (FocusTimer.phase === FocusTimer.Break ? "Start Break" : "Start Focus"))
                     color: "#FFFFFF"
                     font.pixelSize: 15
                     font.weight: Font.DemiBold

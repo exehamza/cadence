@@ -18,9 +18,12 @@
 		"/usr/share/cmake/Modules/Platform/UnixPaths.cmake",
 		"/usr/share/cmake/Modules/CMakeCXXInformation.cmake",
 		"/usr/share/cmake/Modules/CMakeLanguageInformation.cmake",
-		"/usr/share/cmake/Modules/Compiler/GNU-CXX.cmake",
+		"/usr/share/cmake/Modules/Compiler/Clang-CXX.cmake",
+		"/usr/share/cmake/Modules/Compiler/Clang.cmake",
+		"/usr/share/cmake/Modules/Compiler/CMakeCommonCompilerMacros.cmake",
 		"/usr/share/cmake/Modules/Compiler/GNU.cmake",
 		"/usr/share/cmake/Modules/Compiler/CMakeCommonCompilerMacros.cmake",
+		"/usr/share/cmake/Modules/Platform/Linux-Clang-CXX.cmake",
 		"/usr/share/cmake/Modules/Platform/Linux-GNU-CXX.cmake",
 		"/usr/share/cmake/Modules/Platform/Linux-GNU.cmake",
 		"/usr/share/cmake/Modules/CMakeCommonLanguageInclude.cmake",
@@ -1298,7 +1301,6 @@
 		"QT_GUI_LIB",
 		"QT_MULTIMEDIA_LIB",
 		"QT_NETWORK_LIB",
-		"QT_NO_DEBUG",
 		"QT_OPENGL_LIB",
 		"QT_QMLINTEGRATION_LIB",
 		"QT_QML_LIB",
@@ -1333,7 +1335,7 @@
 		"/usr/include/c++/16",
 		"/usr/include/c++/16/x86_64-redhat-linux",
 		"/usr/include/c++/16/backward",
-		"/usr/lib/gcc/x86_64-redhat-linux/16/include",
+		"/usr/lib/clang/22/include",
 		"/usr/local/include"
 	],
 	"MOC_MACRO_NAMES" : 
@@ -1349,7 +1351,7 @@
 	"MOC_PATH_PREFIX" : false,
 	"MOC_PREDEFS_CMD" : 
 	[
-		"/usr/bin/c++",
+		"/usr/bin/clang++",
 		"-std=c++20",
 		"-w",
 		"-dM",

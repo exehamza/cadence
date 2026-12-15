@@ -720,7 +720,7 @@
                         {
                             "codegenResult": 2,
                             "column": 44,
-                            "durationMicroseconds": 0,
+                            "durationMicroseconds": 1000,
                             "functionName": "onClicked",
                             "line": 485,
                             "message": "Cannot access value for name ChecklistItemModel"

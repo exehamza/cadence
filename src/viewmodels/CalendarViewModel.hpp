@@ -7,6 +7,7 @@
 #include <QObject>
 #include <QString>
 #include <QVariantList>
+#include <unordered_map>
 
 namespace cadence {
 
@@ -61,6 +62,9 @@ signals:
     void gridChanged();
 
 private:
+    [[nodiscard]] std::unordered_map<QString, QVariantList> fetchUnifiedItemsForRange(
+        const QDate& rangeStart,
+        const QDate& rangeEnd) const;
     void rebuildGrid();
 
     DatabaseManager& m_db;

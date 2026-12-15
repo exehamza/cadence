@@ -148,10 +148,12 @@ signals:
     void audioPlaybackStateChanged();
 
     void focusSessionLogged(const QString& subjectName, int minutesLogged);
+    void sessionDiscardedUnassigned(int minutesLogged);
     void breakFinished();
 
 private slots:
     void onTick();
+    void syncWithSubjectModel();
 
 private:
     [[nodiscard]] qint64 currentElapsedMs() const noexcept;

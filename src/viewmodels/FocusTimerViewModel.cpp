@@ -19,16 +19,48 @@ FocusTimerViewModel::FocusTimerViewModel(DatabaseManager& db,
     m_tickTimer.setTimerType(Qt::CoarseTimer);
     connect(&m_tickTimer, &QTimer::timeout, this, &FocusTimerViewModel::onTick);
 
-    loadSettings();
+    connect(&m_subjectModel, &QAbstractItemModel::rowsInserted,
+            this, &FocusTimerViewModel::syncWithSubjectModel);
+    connect(&m_subjectModel, &QAbstractItemModel::rowsRemoved,
+            this, &FocusTimerViewModel::syncWithSubjectModel);
+    connect(&m_subjectModel, &QAbstractItemModel::dataChanged,
+            this, &FocusTimerViewModel::syncWithSubjectModel);
+    connect(&m_subjectModel, &QAbstractItemModel::modelReset,
+            this, &FocusTimerViewModel::syncWithSubjectModel);
 
-    // Auto-select first available subject if none persisted yet
-    if (m_activeSubjectId <= 0 && m_subjectModel.rowCount() > 0) {
+    loadSettings();
+    syncWithSubjectModel();
+}
+
+void FocusTimerViewModel::syncWithSubjectModel() {
+    const int count = m_subjectModel.rowCount();
+
+    if (m_activeSubjectId > 0) {
+        for (int i = 0; i < count; ++i) {
+            const QModelIndex idx = m_subjectModel.index(i, 0);
+            if (m_subjectModel.data(idx, SubjectModel::IdRole).toLongLong() == m_activeSubjectId) {
+                const QString latestName  = m_subjectModel.data(idx, SubjectModel::NameRole).toString();
+                const QString latestColor = m_subjectModel.data(idx, SubjectModel::ColorHexRole).toString();
+                if (m_activeSubjectName != latestName || m_activeSubjectColor != latestColor) {
+                    m_activeSubjectName  = latestName;
+                    m_activeSubjectColor = latestColor;
+                    emit activeSubjectChanged();
+                }
+                return;
+            }
+        }
+    }
+
+    // Either active subject was deleted or none was assigned yet
+    if (count > 0) {
         const QModelIndex first = m_subjectModel.index(0, 0);
         selectSubject(
             m_subjectModel.data(first, SubjectModel::IdRole).toLongLong(),
             m_subjectModel.data(first, SubjectModel::NameRole).toString(),
             m_subjectModel.data(first, SubjectModel::ColorHexRole).toString()
         );
+    } else if (m_activeSubjectId != -1 || m_activeSubjectName != QStringLiteral("Unassigned")) {
+        selectSubject(-1, QStringLiteral("Unassigned"), QStringLiteral("#6366F1"));
     }
 }
 
@@ -301,12 +333,19 @@ void FocusTimerViewModel::skipBreak() {
 }
 
 void FocusTimerViewModel::selectSubject(qint64 subjectId, const QString& name, const QString& colorHex) {
-    if (m_activeSubjectId == subjectId && m_activeSubjectName == name && m_activeSubjectColor == colorHex) {
+    const qint64 normalizedId       = subjectId > 0 ? subjectId : -1;
+    const QString normalizedName    = normalizedId > 0 ? name : QStringLiteral("Unassigned");
+    const QString normalizedColor   = normalizedId > 0 ? colorHex : QStringLiteral("#6366F1");
+
+    if (m_activeSubjectId == normalizedId
+        && m_activeSubjectName == normalizedName
+        && m_activeSubjectColor == normalizedColor) {
         return;
     }
-    m_activeSubjectId    = subjectId;
-    m_activeSubjectName  = subjectId > 0 ? name : QStringLiteral("Unassigned");
-    m_activeSubjectColor = subjectId > 0 ? colorHex : QStringLiteral("#6366F1");
+
+    m_activeSubjectId    = normalizedId;
+    m_activeSubjectName  = normalizedName;
+    m_activeSubjectColor = normalizedColor;
     saveSettings();
     emit activeSubjectChanged();
 }
@@ -350,7 +389,13 @@ void FocusTimerViewModel::onTick() {
 }
 
 void FocusTimerViewModel::logCompletedFocusSeconds(int durationSeconds) {
-    if (durationSeconds <= 0 || m_activeSubjectId <= 0) return;
+    if (durationSeconds <= 0) return;
+
+    const int minsLogged = std::max(1, durationSeconds / 60);
+    if (m_activeSubjectId <= 0) {
+        emit sessionDiscardedUnassigned(minsLogged);
+        return;
+    }
 
     const std::int64_t endEpoch = QDateTime::currentSecsSinceEpoch();
     const std::int64_t startEpoch = (m_sessionStartedEpoch > 0)
@@ -367,7 +412,9 @@ void FocusTimerViewModel::logCompletedFocusSeconds(int durationSeconds) {
 
     if (m_db.recordStudySession(session).has_value()) {
         m_subjectModel.appendStudiedSeconds(m_activeSubjectId, durationSeconds);
-        emit focusSessionLogged(m_activeSubjectName, std::max(1, durationSeconds / 60));
+        emit focusSessionLogged(m_activeSubjectName, minsLogged);
+    } else {
+        emit sessionDiscardedUnassigned(minsLogged);
     }
 }
 
@@ -398,15 +445,7 @@ void FocusTimerViewModel::loadSettings() {
 
     const qint64 savedSubjectId = settings.value(QStringLiteral("timer/subjectId"), -1).toLongLong();
     if (savedSubjectId > 0) {
-        for (int i = 0; i < m_subjectModel.rowCount(); ++i) {
-            const QModelIndex idx = m_subjectModel.index(i, 0);
-            if (m_subjectModel.data(idx, SubjectModel::IdRole).toLongLong() == savedSubjectId) {
-                m_activeSubjectId    = savedSubjectId;
-                m_activeSubjectName  = m_subjectModel.data(idx, SubjectModel::NameRole).toString();
-                m_activeSubjectColor = m_subjectModel.data(idx, SubjectModel::ColorHexRole).toString();
-                break;
-            }
-        }
+        m_activeSubjectId = savedSubjectId;
     }
 }
 
