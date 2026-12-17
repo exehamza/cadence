@@ -1,6 +1,7 @@
 // src/models/ReminderModel.cpp
 #include "models/ReminderModel.hpp"
 
+#include <QDate>
 #include <algorithm>
 
 namespace cadence {
@@ -68,6 +69,11 @@ bool ReminderModel::addReminder(const QString& title,
                                 const QString& dueDateIso) {
     if (title.trimmed().isEmpty()) return false;
 
+    const QString trimmedDate = dueDateIso.trimmed();
+    if (!trimmedDate.isEmpty() && !QDate::fromString(trimmedDate, Qt::ISODate).isValid()) {
+        return false;
+    }
+
     const QByteArray catBytes = categoryStr.trimmed().toLower().toUtf8();
     Reminder draft;
     draft.subjectId   = subjectId > 0 ? std::optional<std::int64_t>(subjectId) : std::nullopt;
@@ -75,10 +81,46 @@ bool ReminderModel::addReminder(const QString& title,
     draft.description = description;
     draft.category    = reminderCategoryFromSql(
         std::string_view(catBytes.constData(), static_cast<std::size_t>(catBytes.size())));
-    draft.dueAt       = dueAtEpoch > 0 ? std::optional<std::int64_t>(dueAtEpoch) : std::nullopt;
-    draft.dueDate     = dueDateIso.trimmed();
+    draft.dueDate     = trimmedDate;
+    draft.dueAt       = (!trimmedDate.isEmpty() && dueAtEpoch > 0)
+                            ? std::optional<std::int64_t>(dueAtEpoch)
+                            : std::nullopt;
 
     if (!m_db.createReminder(draft).has_value()) return false;
+
+    reload();
+    emit reminderScheduleChanged();
+    return true;
+}
+
+bool ReminderModel::updateReminder(qint64 id,
+                                   const QString& title,
+                                   const QString& description,
+                                   const QString& categoryStr,
+                                   qint64 subjectId,
+                                   qint64 dueAtEpoch,
+                                   const QString& dueDateIso) {
+    if (id <= 0 || title.trimmed().isEmpty()) return false;
+
+    const QString trimmedDate = dueDateIso.trimmed();
+    if (!trimmedDate.isEmpty() && !QDate::fromString(trimmedDate, Qt::ISODate).isValid()) {
+        return false;
+    }
+
+    const QByteArray catBytes = categoryStr.trimmed().toLower().toUtf8();
+    Reminder updated;
+    updated.id          = id;
+    updated.subjectId   = subjectId > 0 ? std::optional<std::int64_t>(subjectId) : std::nullopt;
+    updated.title       = title;
+    updated.description = description;
+    updated.category    = reminderCategoryFromSql(
+        std::string_view(catBytes.constData(), static_cast<std::size_t>(catBytes.size())));
+    updated.dueDate     = trimmedDate;
+    updated.dueAt       = (!trimmedDate.isEmpty() && dueAtEpoch > 0)
+                            ? std::optional<std::int64_t>(dueAtEpoch)
+                            : std::nullopt;
+
+    if (!m_db.updateReminder(updated)) return false;
 
     reload();
     emit reminderScheduleChanged();

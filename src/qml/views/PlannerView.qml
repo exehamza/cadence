@@ -47,6 +47,258 @@ Item {
         function onModelReset() { plannerView.subjectModelRevision++; }
     }
 
+    Popup {
+        id: editReminderDialog
+        modal: true
+        focus: true
+        anchors.centerIn: Overlay.overlay
+        width: Math.min(440, parent ? parent.width - 48 : 440)
+        padding: 22
+
+        property var editingReminderId: -1
+        property var editingSubjectId: -1
+        property string editingCategory: "task"
+        property string editingDescription: ""
+        property string errorMessage: ""
+
+        function openForEdit(item) {
+            editingReminderId = item.reminderId;
+            editingSubjectId = item.subjectId;
+            editingCategory = item.category || "task";
+            editingDescription = item.description || "";
+            errorMessage = "";
+            editRemTitle.text = item.title;
+            editRemDate.text = item.dueDate || "";
+            editRemTime.text = (item.dueAt > 0)
+                ? Qt.formatTime(new Date(item.dueAt * 1000), "HH:mm")
+                : "";
+            plannerView.subjectModelRevision++;
+            open();
+        }
+
+        function selectSubjectById(targetId) {
+            let targetIdx = 0;
+            const items = editRemSubject.model;
+            for (let i = 0; i < items.length; ++i) {
+                if (items[i].id === targetId) {
+                    targetIdx = i;
+                    break;
+                }
+            }
+            editRemSubject.currentIndex = targetIdx;
+        }
+
+        onOpened: {
+            let catIdx = 0;
+            for (let i = 0; i < editRemCategory.model.length; ++i) {
+                if (editRemCategory.model[i].val === editingCategory) {
+                    catIdx = i;
+                    break;
+                }
+            }
+            editRemCategory.currentIndex = catIdx;
+            selectSubjectById(editingSubjectId);
+            editRemTitle.forceActiveFocus();
+        }
+
+        onClosed: {
+            editingReminderId = -1;
+            editingSubjectId = -1;
+            editingDescription = "";
+            errorMessage = "";
+        }
+
+        background: Rectangle {
+            color: "#161B26"
+            radius: 16
+            border.color: "#2A3244"
+            border.width: 1
+        }
+
+        contentItem: ColumnLayout {
+            spacing: 14
+
+            RowLayout {
+                Layout.fillWidth: true
+                Label {
+                    text: "Edit Reminder"
+                    color: "#F8FAFC"
+                    font.pixelSize: 18
+                    font.weight: Font.DemiBold
+                    Layout.fillWidth: true
+                }
+                ToolButton {
+                    text: "✕"
+                    onClicked: editReminderDialog.close()
+                    contentItem: Label {
+                        text: "✕"
+                        color: "#94A3B8"
+                        horizontalAlignment: Text.AlignHCenter
+                        verticalAlignment: Text.AlignVCenter
+                    }
+                }
+            }
+
+            TextField {
+                id: editRemTitle
+                Layout.fillWidth: true
+                placeholderText: "Reminder title"
+                color: "#F8FAFC"
+                placeholderTextColor: "#64748B"
+                background: Rectangle {
+                    radius: 8
+                    color: "#0F1117"
+                    border.color: editRemTitle.activeFocus ? "#6366F1" : "#2A3244"
+                }
+                onAccepted: saveRemBtn.clicked()
+            }
+
+            RowLayout {
+                Layout.fillWidth: true
+                spacing: 8
+
+                ComboBox {
+                    id: editRemCategory
+                    Layout.preferredWidth: 132
+                    model: [
+                        { label: "Task",        val: "task" },
+                        { label: "Assignment",  val: "assignment" },
+                        { label: "Examination", val: "examination" }
+                    ]
+                    textRole: "label"
+                }
+
+                ComboBox {
+                    id: editRemSubject
+                    Layout.fillWidth: true
+                    model: {
+                        void plannerView.subjectModelRevision;
+                        const archivedLinkId = editReminderDialog.editingSubjectId;
+                        let items = [{ id: -1, name: "No Subject" }];
+                        let foundLink = false;
+                        for (let i = 0; i < SubjectModel.rowCount(); ++i) {
+                            const idx = SubjectModel.index(i, 0);
+                            const sid = SubjectModel.data(idx, SubjectModel.IdRole);
+                            if (sid === archivedLinkId) {
+                                foundLink = true;
+                            }
+                            items.push({
+                                id: sid,
+                                name: SubjectModel.data(idx, SubjectModel.NameRole)
+                            });
+                        }
+                        if (editReminderDialog.editingReminderId > 0 && archivedLinkId > 0 && !foundLink) {
+                            items.push({ id: archivedLinkId, name: "Current Subject (Archived)" });
+                        }
+                        return items;
+                    }
+                    textRole: "name"
+                }
+            }
+
+            RowLayout {
+                Layout.fillWidth: true
+                spacing: 8
+
+                TextField {
+                    id: editRemDate
+                    Layout.fillWidth: true
+                    placeholderText: "YYYY-MM-DD (blank = undated)"
+                    color: "#F8FAFC"
+                    placeholderTextColor: "#64748B"
+                    font.pixelSize: 12
+                    background: Rectangle { radius: 8; color: "#0F1117"; border.color: "#2A3244" }
+                }
+
+                TextField {
+                    id: editRemTime
+                    Layout.preferredWidth: 74
+                    placeholderText: "HH:mm"
+                    color: "#F8FAFC"
+                    placeholderTextColor: "#64748B"
+                    font.pixelSize: 12
+                    background: Rectangle { radius: 8; color: "#0F1117"; border.color: "#2A3244" }
+                }
+
+                ToolButton {
+                    text: "Clear"
+                    enabled: editRemDate.text.length > 0 || editRemTime.text.length > 0
+                    onClicked: {
+                        editRemDate.clear();
+                        editRemTime.clear();
+                        editReminderDialog.errorMessage = "";
+                    }
+                    contentItem: Label {
+                        text: "Clear"
+                        color: parent.enabled ? "#94A3B8" : "#475569"
+                        font.pixelSize: 12
+                        horizontalAlignment: Text.AlignHCenter
+                        verticalAlignment: Text.AlignVCenter
+                    }
+                }
+            }
+
+            Label {
+                visible: editReminderDialog.errorMessage.length > 0
+                Layout.fillWidth: true
+                wrapMode: Text.WordWrap
+                text: editReminderDialog.errorMessage
+                color: "#FB7185"
+                font.pixelSize: 12
+            }
+
+            RowLayout {
+                Layout.fillWidth: true
+                Item { Layout.fillWidth: true }
+                Button {
+                    text: "Cancel"
+                    onClicked: editReminderDialog.close()
+                }
+                Button {
+                    id: saveRemBtn
+                    text: "Save Changes"
+                    enabled: editRemTitle.text.trim().length > 0
+                    onClicked: {
+                        const dateStr = editRemDate.text.trim();
+                        let timeStr = editRemTime.text.trim();
+                        const catVal = editRemCategory.model[editRemCategory.currentIndex].val;
+                        const subId = (editRemSubject.currentIndex >= 0
+                                       && editRemSubject.currentIndex < editRemSubject.model.length)
+                            ? editRemSubject.model[editRemSubject.currentIndex].id
+                            : -1;
+
+                        let epochSec = 0;
+                        if (dateStr.length > 0) {
+                            if (timeStr.length === 0 && catVal === "examination") {
+                                timeStr = "23:59";
+                            }
+                            if (timeStr.length > 0 && !/^([01]?\d|2[0-3]):([0-5]\d)$/.test(timeStr)) {
+                                editReminderDialog.errorMessage = "Invalid time format (use 24-hour HH:mm).";
+                                return;
+                            }
+                            if (timeStr.length > 0) {
+                                epochSec = plannerView.parseLocalDateTimeEpoch(dateStr, timeStr);
+                            }
+                        }
+
+                        if (ReminderModel.updateReminder(
+                                editReminderDialog.editingReminderId,
+                                editRemTitle.text,
+                                editReminderDialog.editingDescription,
+                                catVal,
+                                subId,
+                                epochSec,
+                                dateStr)) {
+                            editReminderDialog.close();
+                        } else {
+                            editReminderDialog.errorMessage = "Invalid date format (use YYYY-MM-DD, or leave blank for undated).";
+                        }
+                    }
+                }
+            }
+        }
+    }
+
     RowLayout {
         anchors.fill: parent
         anchors.margins: 24
@@ -166,6 +418,16 @@ Item {
                                 onAccepted: addRemBtn.clicked()
                             }
 
+                            ComboBox {
+                                id: remCategoryBox
+                                Layout.preferredWidth: 132
+                                model: [
+                                    { label: "Task",        val: "task" },
+                                    { label: "Assignment",  val: "assignment" },
+                                    { label: "Examination", val: "examination" }
+                                ]
+                                textRole: "label"
+                            }
                         }
 
                         RowLayout {
@@ -176,6 +438,7 @@ Item {
                                 id: remSubjectBox
                                 Layout.fillWidth: true
                                 model: {
+                                    void plannerView.subjectModelRevision;
                                     let items = [{ id: -1, name: "No Subject" }];
                                     for (let i = 0; i < SubjectModel.rowCount(); ++i) {
                                         const idx = SubjectModel.index(i, 0);
@@ -214,12 +477,14 @@ Item {
                                 text: "Add"
                                 enabled: remTitleInput.text.trim().length > 0
                                 onClicked: {
-                                    
                                     const dateStr = remDateInput.text.trim();
                                     const epochSec = plannerView.parseLocalDateTimeEpoch(dateStr, remTimeInput.text.trim());
-                                    const subId = remSubjectBox.model[remSubjectBox.currentIndex].id;
+                                    const subId = (remSubjectBox.currentIndex >= 0
+                                                   && remSubjectBox.currentIndex < remSubjectBox.model.length)
+                                        ? remSubjectBox.model[remSubjectBox.currentIndex].id
+                                        : -1;
                                     const catVal = remCategoryBox.model[remCategoryBox.currentIndex].val;
-                                    
+
                                     if (ReminderModel.addReminder(remTitleInput.text, "", catVal, subId, epochSec, dateStr)) {
                                         remTitleInput.clear();
                                     }
@@ -336,6 +601,26 @@ Item {
                                                : "#94A3B8"
                                         font.pixelSize: 11
                                     }
+                                }
+                            }
+
+                            ToolButton {
+                                text: "Edit"
+                                onClicked: editReminderDialog.openForEdit({
+                                    reminderId: model.reminderId,
+                                    title: model.title,
+                                    description: model.description,
+                                    category: model.category,
+                                    subjectId: model.subjectId,
+                                    dueAt: model.dueAt,
+                                    dueDate: model.dueDate
+                                })
+                                contentItem: Label {
+                                    text: "Edit"
+                                    color: "#38BDF8"
+                                    font.pixelSize: 12
+                                    horizontalAlignment: Text.AlignHCenter
+                                    verticalAlignment: Text.AlignVCenter
                                 }
                             }
 

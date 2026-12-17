@@ -41,6 +41,13 @@ public:
                                  qint64 subjectId,           // <= 0 if unlinked
                                  qint64 dueAtEpoch,          // <= 0 if undated
                                  const QString& dueDateIso);
+    Q_INVOKABLE bool updateReminder(qint64 id,
+                                    const QString& title,
+                                    const QString& description,
+                                    const QString& categoryStr,
+                                    qint64 subjectId,
+                                    qint64 dueAtEpoch,
+                                    const QString& dueDateIso);
     Q_INVOKABLE bool toggleCompleted(qint64 id);
     Q_INVOKABLE bool pushToTomorrow(qint64 id);
     Q_INVOKABLE bool removeReminder(qint64 id);

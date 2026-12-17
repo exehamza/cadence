@@ -39,6 +39,7 @@ public:
     [[nodiscard]] std::vector<Reminder> fetchRemindersInRange(const QString& startDateIso,
                                                               const QString& endDateIso) const;
     [[nodiscard]] std::optional<Reminder> createReminder(const Reminder& draft);
+    [[nodiscard]] bool updateReminder(const Reminder& reminder);
     [[nodiscard]] bool setReminderCompleted(std::int64_t id, bool completed);
     [[nodiscard]] std::optional<Reminder> pushReminderToTomorrow(std::int64_t id);
     [[nodiscard]] bool deleteReminder(std::int64_t id);

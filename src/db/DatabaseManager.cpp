@@ -466,6 +466,35 @@ std::optional<Reminder> DatabaseManager::createReminder(const Reminder& draft) {
     return created;
 }
 
+bool DatabaseManager::updateReminder(const Reminder& reminder) {
+    QSqlQuery q(m_db);
+    q.prepare(QStringLiteral(
+        "UPDATE reminders "
+        "SET subject_id = :sub_id, title = :title, description = :desc, "
+        "    category = :cat, due_at = :due_at, due_date = :due_date "
+        "WHERE id = :id;"));
+
+    const auto catSv = toSqlString(reminder.category);
+    q.bindValue(QStringLiteral(":sub_id"),
+                reminder.subjectId ? QVariant(static_cast<qlonglong>(*reminder.subjectId)) : QVariant());
+    q.bindValue(QStringLiteral(":title"), reminder.title.trimmed());
+    q.bindValue(QStringLiteral(":desc"),
+                reminder.description.isNull() ? QStringLiteral("") : reminder.description);
+    q.bindValue(QStringLiteral(":cat"),
+                QString::fromUtf8(catSv.data(), static_cast<qsizetype>(catSv.size())));
+    q.bindValue(QStringLiteral(":due_at"),
+                reminder.dueAt ? QVariant(static_cast<qlonglong>(*reminder.dueAt)) : QVariant());
+    q.bindValue(QStringLiteral(":due_date"),
+                reminder.dueDate.isEmpty() ? QVariant() : QVariant(reminder.dueDate));
+    q.bindValue(QStringLiteral(":id"), static_cast<qlonglong>(reminder.id));
+
+    if (!q.exec()) {
+        qWarning() << "[DB] updateReminder failed:" << q.lastError().text();
+        return false;
+    }
+    return q.numRowsAffected() > 0;
+}
+
 bool DatabaseManager::setReminderCompleted(std::int64_t id, bool completed) {
     QSqlQuery q(m_db);
     q.prepare(QStringLiteral(
