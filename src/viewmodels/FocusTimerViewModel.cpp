@@ -1,11 +1,16 @@
 #include "viewmodels/FocusTimerViewModel.hpp"
 
+#include <QAudioDevice>
+#include <QAudioFormat>
 #include <QDate>
 #include <QDateTime>
 #include <QFileInfo>
+#include <QMediaDevices>
 #include <QSettings>
 #include <algorithm>
 #include <cmath>
+#include <cstring>
+#include <vector>
 
 namespace cadence {
 
@@ -51,7 +56,6 @@ void FocusTimerViewModel::syncWithSubjectModel() {
         }
     }
 
-    // Either active subject was deleted or none was assigned yet
     if (count > 0) {
         const QModelIndex first = m_subjectModel.index(0, 0);
         selectSubject(
@@ -174,6 +178,30 @@ void FocusTimerViewModel::setPomodoroBreakMinutes(int minutes) {
     emit timeChanged();
 }
 
+void FocusTimerViewModel::setPomodoroLongBreakMinutes(int minutes) {
+    const int clamped = std::clamp(minutes, 1, 90);
+    if (m_pomodoroLongBreakMinutes == clamped) return;
+    m_pomodoroLongBreakMinutes = clamped;
+    if (m_phase == Break && m_isLongBreak) {
+        m_customBreakDurationSeconds = m_pomodoroLongBreakMinutes * 60;
+    }
+    saveSettings();
+    emit configChanged();
+    emit timeChanged();
+}
+
+void FocusTimerViewModel::setPomodorosUntilLongBreak(int count) {
+    const int clamped = std::clamp(count, 2, 12);
+    if (m_pomodorosUntilLongBreak == clamped) return;
+    m_pomodorosUntilLongBreak = clamped;
+    if (m_completedPomodorosInCycle > m_pomodorosUntilLongBreak) {
+        m_completedPomodorosInCycle = m_pomodorosUntilLongBreak;
+        emit cycleChanged();
+    }
+    saveSettings();
+    emit configChanged();
+}
+
 void FocusTimerViewModel::setFlowtimeBreakDivisor(int divisor) {
     const int clamped = std::clamp(divisor, 2, 10);
     if (m_flowtimeBreakDivisor == clamped) return;
@@ -227,6 +255,13 @@ void FocusTimerViewModel::setAudioMuted(bool muted) {
     emit audioPlaybackStateChanged();
 }
 
+void FocusTimerViewModel::setChimeEnabled(bool enabled) {
+    if (m_chimeEnabled == enabled) return;
+    m_chimeEnabled = enabled;
+    saveSettings();
+    emit mediaSettingsChanged();
+}
+
 void FocusTimerViewModel::start() {
     if (m_isRunning) return;
 
@@ -273,6 +308,12 @@ void FocusTimerViewModel::reset() {
     m_sessionStartedEpoch = 0;
     m_customBreakDurationSeconds = 0;
 
+    if (m_isLongBreak) {
+        m_isLongBreak = false;
+        m_completedPomodorosInCycle = 0;
+        emit cycleChanged();
+    }
+
     if (m_phase != Focus) {
         m_phase = Focus;
         emit phaseChanged();
@@ -281,6 +322,17 @@ void FocusTimerViewModel::reset() {
     emit runningChanged();
     emit timeChanged();
     emit audioPlaybackStateChanged();
+}
+
+void FocusTimerViewModel::resetPomodoroCycle() {
+    if (m_completedPomodorosInCycle == 0 && !m_isLongBreak) return;
+    m_completedPomodorosInCycle = 0;
+    m_isLongBreak = false;
+    if (m_phase == Break && m_mode == Pomodoro) {
+        m_customBreakDurationSeconds = 0;
+    }
+    emit cycleChanged();
+    emit timeChanged();
 }
 
 void FocusTimerViewModel::completeAndLogSession() {
@@ -299,6 +351,9 @@ void FocusTimerViewModel::completeAndLogSession() {
     }
 
     if (m_mode == Flowtime) {
+        if (studiedSecs > 0) {
+            playCompletionChime(true);
+        }
         if (studiedSecs >= 10) {
             m_suggestedBreakSeconds = std::max(60, studiedSecs / m_flowtimeBreakDivisor);
             emit breakOfferChanged();
@@ -307,7 +362,7 @@ void FocusTimerViewModel::completeAndLogSession() {
         emit timeChanged();
         emit audioPlaybackStateChanged();
     } else {
-        transitionToPhase(Break);
+        startPomodoroBreak();
     }
 }
 
@@ -329,13 +384,18 @@ void FocusTimerViewModel::dismissFlowtimeBreak() {
 
 void FocusTimerViewModel::skipBreak() {
     m_customBreakDurationSeconds = 0;
+    if (m_isLongBreak) {
+        m_isLongBreak = false;
+        m_completedPomodorosInCycle = 0;
+        emit cycleChanged();
+    }
     transitionToPhase(Focus);
 }
 
 void FocusTimerViewModel::selectSubject(qint64 subjectId, const QString& name, const QString& colorHex) {
-    const qint64 normalizedId       = subjectId > 0 ? subjectId : -1;
-    const QString normalizedName    = normalizedId > 0 ? name : QStringLiteral("Unassigned");
-    const QString normalizedColor   = normalizedId > 0 ? colorHex : QStringLiteral("#6366F1");
+    const qint64 normalizedId     = subjectId > 0 ? subjectId : -1;
+    const QString normalizedName  = normalizedId > 0 ? name : QStringLiteral("Unassigned");
+    const QString normalizedColor = normalizedId > 0 ? colorHex : QStringLiteral("#6366F1");
 
     if (m_activeSubjectId == normalizedId
         && m_activeSubjectName == normalizedName
@@ -364,6 +424,10 @@ void FocusTimerViewModel::clearAudioTrack() {
     emit audioPlaybackStateChanged();
 }
 
+void FocusTimerViewModel::previewChime() {
+    playCompletionChime(true);
+}
+
 void FocusTimerViewModel::onTick() {
     if (!m_isRunning) return;
 
@@ -378,14 +442,34 @@ void FocusTimerViewModel::onTick() {
         if (m_phase == Focus) {
             const int loggedSecs = static_cast<int>(targetMs / 1000LL);
             logCompletedFocusSeconds(loggedSecs);
-            transitionToPhase(Break);
+            startPomodoroBreak();
             start(); // Auto-start break countdown
         } else {
             m_customBreakDurationSeconds = 0;
+            if (m_isLongBreak) {
+                m_isLongBreak = false;
+                m_completedPomodorosInCycle = 0;
+                emit cycleChanged();
+            }
+            playCompletionChime(false);
             emit breakFinished();
             transitionToPhase(Focus);
         }
     }
+}
+
+void FocusTimerViewModel::startPomodoroBreak() {
+    ++m_completedPomodorosInCycle;
+    if (m_completedPomodorosInCycle >= m_pomodorosUntilLongBreak) {
+        m_isLongBreak = true;
+        m_customBreakDurationSeconds = m_pomodoroLongBreakMinutes * 60;
+    } else {
+        m_isLongBreak = false;
+        m_customBreakDurationSeconds = 0;
+    }
+    emit cycleChanged();
+    playCompletionChime(true);
+    transitionToPhase(Break);
 }
 
 void FocusTimerViewModel::logCompletedFocusSeconds(int durationSeconds) {
@@ -430,11 +514,98 @@ void FocusTimerViewModel::transitionToPhase(TimerPhase nextPhase) {
     emit audioPlaybackStateChanged();
 }
 
+void FocusTimerViewModel::playCompletionChime(bool isBreakStarting) {
+    if (!m_chimeEnabled) return;
+
+    const QAudioDevice device = QMediaDevices::defaultAudioOutput();
+    if (device.isNull()) return;
+
+    QAudioFormat format;
+    format.setSampleRate(44100);
+    format.setChannelCount(1);
+    format.setSampleFormat(QAudioFormat::Int16);
+    if (!device.isFormatSupported(format)) {
+        format = device.preferredFormat();
+    }
+
+    const int sampleRate     = format.sampleRate() > 0 ? format.sampleRate() : 44100;
+    const int channels       = std::max(1, format.channelCount());
+    const auto sampleFmt     = format.sampleFormat();
+    if (sampleFmt != QAudioFormat::Int16 && sampleFmt != QAudioFormat::Float) {
+        return;
+    }
+
+    struct Tone {
+        double freqHz;
+        double startSec;
+        double durationSec;
+        double gain;
+    };
+
+    // Ascending C5 -> E5 when focus completes; descending E5 -> C5 when break ends
+    const std::vector<Tone> notes = isBreakStarting
+        ? std::vector<Tone>{ {523.25, 0.00, 0.45, 0.40}, {659.25, 0.16, 0.55, 0.35} }
+        : std::vector<Tone>{ {659.25, 0.00, 0.30, 0.35}, {523.25, 0.18, 0.45, 0.32} };
+
+    const double totalSec       = 0.75;
+    const int totalFrames       = static_cast<int>(sampleRate * totalSec);
+    const int bytesPerSample    = (sampleFmt == QAudioFormat::Float)
+        ? static_cast<int>(sizeof(float))
+        : static_cast<int>(sizeof(std::int16_t));
+
+    QByteArray pcm(static_cast<qsizetype>(totalFrames * channels * bytesPerSample), '\0');
+    constexpr double kTwoPi = 6.28318530717958647692;
+
+    for (int frame = 0; frame < totalFrames; ++frame) {
+        const double t = static_cast<double>(frame) / static_cast<double>(sampleRate);
+        double sample = 0.0;
+
+        for (const Tone& n : notes) {
+            const double localT = t - n.startSec;
+            if (localT < 0.0 || localT > n.durationSec) continue;
+
+            // 12 ms attack + smooth exponential decay avoids speaker clicks
+            const double attack = std::min(1.0, localT / 0.012);
+            const double decay  = std::exp(-5.0 * localT / n.durationSec);
+            sample += n.gain * attack * decay * std::sin(kTwoPi * n.freqHz * localT);
+        }
+
+        sample = std::clamp(sample, -0.95, 0.95);
+        const qsizetype frameOffset = static_cast<qsizetype>(frame * channels * bytesPerSample);
+
+        if (sampleFmt == QAudioFormat::Float) {
+            const float fVal = static_cast<float>(sample);
+            for (int ch = 0; ch < channels; ++ch) {
+                std::memcpy(pcm.data() + frameOffset + ch * bytesPerSample, &fVal, sizeof(float));
+            }
+        } else {
+            const std::int16_t iVal = static_cast<std::int16_t>(sample * 32767.0);
+            for (int ch = 0; ch < channels; ++ch) {
+                std::memcpy(pcm.data() + frameOffset + ch * bytesPerSample, &iVal, sizeof(std::int16_t));
+            }
+        }
+    }
+
+    if (m_chimeSink) {
+        m_chimeSink->stop();
+        m_chimeSink.reset();
+    }
+    m_chimeBuffer.close();
+    m_chimeBuffer.setData(pcm);
+    m_chimeBuffer.open(QIODevice::ReadOnly);
+
+    m_chimeSink = std::make_unique<QAudioSink>(device, format);
+    m_chimeSink->setVolume(0.6);
+    m_chimeSink->start(&m_chimeBuffer);
+}
+
 void FocusTimerViewModel::loadSettings() {
     QSettings settings;
-    m_pomodoroFocusMinutes = settings.value(QStringLiteral("timer/focusMinutes"), 25).toInt();
-    m_pomodoroBreakMinutes = settings.value(QStringLiteral("timer/breakMinutes"), 5).toInt();
-    m_flowtimeBreakDivisor = settings.value(QStringLiteral("timer/flowtimeDivisor"), 5).toInt();
+    m_pomodoroFocusMinutes     = settings.value(QStringLiteral("timer/focusMinutes"), 25).toInt();
+    m_pomodoroBreakMinutes     = settings.value(QStringLiteral("timer/breakMinutes"), 5).toInt();
+    m_pomodoroLongBreakMinutes = settings.value(QStringLiteral("timer/longBreakMinutes"), 15).toInt();
+    m_pomodorosUntilLongBreak  = settings.value(QStringLiteral("timer/pomodorosUntilLongBreak"), 4).toInt();
+    m_flowtimeBreakDivisor     = settings.value(QStringLiteral("timer/flowtimeDivisor"), 5).toInt();
 
     m_backgroundType     = static_cast<BackgroundType>(settings.value(QStringLiteral("media/bgType"), 0).toInt());
     m_backgroundColor    = settings.value(QStringLiteral("media/bgColor"), QStringLiteral("#0F1117")).toString();
@@ -442,6 +613,7 @@ void FocusTimerViewModel::loadSettings() {
     m_audioTrackUrl      = settings.value(QStringLiteral("media/audioUrl")).toUrl();
     m_audioVolume        = settings.value(QStringLiteral("media/audioVolume"), 0.65).toDouble();
     m_audioMuted         = settings.value(QStringLiteral("media/audioMuted"), false).toBool();
+    m_chimeEnabled       = settings.value(QStringLiteral("timer/chimeEnabled"), true).toBool();
 
     const qint64 savedSubjectId = settings.value(QStringLiteral("timer/subjectId"), -1).toLongLong();
     if (savedSubjectId > 0) {
@@ -453,8 +625,11 @@ void FocusTimerViewModel::saveSettings() const {
     QSettings settings;
     settings.setValue(QStringLiteral("timer/focusMinutes"), m_pomodoroFocusMinutes);
     settings.setValue(QStringLiteral("timer/breakMinutes"), m_pomodoroBreakMinutes);
+    settings.setValue(QStringLiteral("timer/longBreakMinutes"), m_pomodoroLongBreakMinutes);
+    settings.setValue(QStringLiteral("timer/pomodorosUntilLongBreak"), m_pomodorosUntilLongBreak);
     settings.setValue(QStringLiteral("timer/flowtimeDivisor"), m_flowtimeBreakDivisor);
     settings.setValue(QStringLiteral("timer/subjectId"), static_cast<qlonglong>(m_activeSubjectId));
+    settings.setValue(QStringLiteral("timer/chimeEnabled"), m_chimeEnabled);
 
     settings.setValue(QStringLiteral("media/bgType"), static_cast<int>(m_backgroundType));
     settings.setValue(QStringLiteral("media/bgColor"), m_backgroundColor);

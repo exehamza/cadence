@@ -4,12 +4,15 @@
 #include "db/DatabaseManager.hpp"
 #include "models/SubjectModel.hpp"
 
+#include <QAudioSink>
+#include <QBuffer>
 #include <QElapsedTimer>
 #include <QObject>
 #include <QString>
 #include <QTimer>
 #include <QUrl>
 #include <cstdint>
+#include <memory>
 
 namespace cadence {
 
@@ -31,7 +34,13 @@ class FocusTimerViewModel : public QObject {
     // Pomodoro & Flowtime Configuration
     Q_PROPERTY(int pomodoroFocusMinutes READ pomodoroFocusMinutes WRITE setPomodoroFocusMinutes NOTIFY configChanged)
     Q_PROPERTY(int pomodoroBreakMinutes READ pomodoroBreakMinutes WRITE setPomodoroBreakMinutes NOTIFY configChanged)
+    Q_PROPERTY(int pomodoroLongBreakMinutes READ pomodoroLongBreakMinutes WRITE setPomodoroLongBreakMinutes NOTIFY configChanged)
+    Q_PROPERTY(int pomodorosUntilLongBreak READ pomodorosUntilLongBreak WRITE setPomodorosUntilLongBreak NOTIFY configChanged)
     Q_PROPERTY(int flowtimeBreakDivisor READ flowtimeBreakDivisor WRITE setFlowtimeBreakDivisor NOTIFY configChanged)
+
+    // Pomodoro Cycle State
+    Q_PROPERTY(int completedPomodorosInCycle READ completedPomodorosInCycle NOTIFY cycleChanged)
+    Q_PROPERTY(bool isLongBreak READ isLongBreak NOTIFY cycleChanged)
 
     // Flowtime Proportional Break Offer
     Q_PROPERTY(bool hasPendingBreakOffer READ hasPendingBreakOffer NOTIFY breakOfferChanged)
@@ -42,7 +51,7 @@ class FocusTimerViewModel : public QObject {
     Q_PROPERTY(QString activeSubjectName READ activeSubjectName NOTIFY activeSubjectChanged)
     Q_PROPERTY(QString activeSubjectColor READ activeSubjectColor NOTIFY activeSubjectChanged)
 
-    // Backdrop & Ambient Audio Preferences
+    // Backdrop, Ambient Audio & Chime Preferences
     Q_PROPERTY(BackgroundType backgroundType READ backgroundType WRITE setBackgroundType NOTIFY mediaSettingsChanged)
     Q_PROPERTY(QString backgroundColor READ backgroundColor WRITE setBackgroundColor NOTIFY mediaSettingsChanged)
     Q_PROPERTY(QUrl backgroundMediaUrl READ backgroundMediaUrl WRITE setBackgroundMediaUrl NOTIFY mediaSettingsChanged)
@@ -50,6 +59,7 @@ class FocusTimerViewModel : public QObject {
     Q_PROPERTY(QString audioTrackName READ audioTrackName NOTIFY mediaSettingsChanged)
     Q_PROPERTY(double audioVolume READ audioVolume WRITE setAudioVolume NOTIFY mediaSettingsChanged)
     Q_PROPERTY(bool audioMuted READ audioMuted WRITE setAudioMuted NOTIFY mediaSettingsChanged)
+    Q_PROPERTY(bool chimeEnabled READ chimeEnabled WRITE setChimeEnabled NOTIFY mediaSettingsChanged)
     Q_PROPERTY(bool shouldPlayFocusAudio READ shouldPlayFocusAudio NOTIFY audioPlaybackStateChanged)
 
 public:
@@ -89,7 +99,12 @@ public:
 
     [[nodiscard]] int pomodoroFocusMinutes() const noexcept { return m_pomodoroFocusMinutes; }
     [[nodiscard]] int pomodoroBreakMinutes() const noexcept { return m_pomodoroBreakMinutes; }
+    [[nodiscard]] int pomodoroLongBreakMinutes() const noexcept { return m_pomodoroLongBreakMinutes; }
+    [[nodiscard]] int pomodorosUntilLongBreak() const noexcept { return m_pomodorosUntilLongBreak; }
     [[nodiscard]] int flowtimeBreakDivisor() const noexcept { return m_flowtimeBreakDivisor; }
+
+    [[nodiscard]] int completedPomodorosInCycle() const noexcept { return m_completedPomodorosInCycle; }
+    [[nodiscard]] bool isLongBreak() const noexcept { return m_isLongBreak; }
 
     [[nodiscard]] bool hasPendingBreakOffer() const noexcept { return m_suggestedBreakSeconds > 0; }
     [[nodiscard]] int suggestedBreakMinutes() const noexcept {
@@ -107,12 +122,15 @@ public:
     [[nodiscard]] QString audioTrackName() const noexcept;
     [[nodiscard]] double audioVolume() const noexcept { return m_audioVolume; }
     [[nodiscard]] bool audioMuted() const noexcept { return m_audioMuted; }
+    [[nodiscard]] bool chimeEnabled() const noexcept { return m_chimeEnabled; }
     [[nodiscard]] bool shouldPlayFocusAudio() const noexcept;
 
     // Setters
     void setMode(TimerMode newMode);
     void setPomodoroFocusMinutes(int minutes);
     void setPomodoroBreakMinutes(int minutes);
+    void setPomodoroLongBreakMinutes(int minutes);
+    void setPomodorosUntilLongBreak(int count);
     void setFlowtimeBreakDivisor(int divisor);
 
     void setBackgroundType(BackgroundType type);
@@ -121,12 +139,14 @@ public:
     void setAudioTrackUrl(const QUrl& url);
     void setAudioVolume(double volume);
     void setAudioMuted(bool muted);
+    void setChimeEnabled(bool enabled);
 
     // Invokable Transport & Session Commands
     Q_INVOKABLE void start();
     Q_INVOKABLE void pause();
     Q_INVOKABLE void toggleStartPause();
     Q_INVOKABLE void reset();
+    Q_INVOKABLE void resetPomodoroCycle();
     Q_INVOKABLE void completeAndLogSession();
     Q_INVOKABLE void acceptFlowtimeBreak();
     Q_INVOKABLE void dismissFlowtimeBreak();
@@ -135,6 +155,7 @@ public:
     Q_INVOKABLE void selectSubject(qint64 subjectId, const QString& name, const QString& colorHex);
     Q_INVOKABLE void clearBackgroundMedia();
     Q_INVOKABLE void clearAudioTrack();
+    Q_INVOKABLE void previewChime();
 
 signals:
     void modeChanged();
@@ -142,6 +163,7 @@ signals:
     void runningChanged();
     void timeChanged();
     void configChanged();
+    void cycleChanged();
     void breakOfferChanged();
     void activeSubjectChanged();
     void mediaSettingsChanged();
@@ -159,7 +181,9 @@ private:
     [[nodiscard]] qint64 currentElapsedMs() const noexcept;
     [[nodiscard]] qint64 activeTargetDurationMs() const noexcept;
     void logCompletedFocusSeconds(int durationSeconds);
+    void startPomodoroBreak();
     void transitionToPhase(TimerPhase nextPhase);
+    void playCompletionChime(bool isBreakStarting);
     void loadSettings();
     void saveSettings() const;
 
@@ -176,9 +200,14 @@ private:
     qint64       m_accumulatedMs{0};
     std::int64_t m_sessionStartedEpoch{0};
 
-    int m_pomodoroFocusMinutes{25};
-    int m_pomodoroBreakMinutes{5};
-    int m_flowtimeBreakDivisor{5};
+    int  m_pomodoroFocusMinutes{25};
+    int  m_pomodoroBreakMinutes{5};
+    int  m_pomodoroLongBreakMinutes{15};
+    int  m_pomodorosUntilLongBreak{4};
+    int  m_flowtimeBreakDivisor{5};
+
+    int  m_completedPomodorosInCycle{0};
+    bool m_isLongBreak{false};
 
     int m_customBreakDurationSeconds{0};
     int m_suggestedBreakSeconds{0};
@@ -193,6 +222,11 @@ private:
     QUrl           m_audioTrackUrl;
     double         m_audioVolume{0.65};
     bool           m_audioMuted{false};
+    bool           m_chimeEnabled{true};
+
+    // Declaration order matters: m_chimeSink is destroyed before m_chimeBuffer
+    QBuffer                     m_chimeBuffer;
+    std::unique_ptr<QAudioSink> m_chimeSink;
 };
 
 } // namespace cadence

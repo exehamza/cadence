@@ -37,6 +37,16 @@ ApplicationWindow {
         onActivated: root.showNormal()
     }
 
+    Shortcut {
+        sequences: ["Space"]
+        enabled: root.activeTab === 0
+                 && !subjectManagerModal.opened
+                 && !timerView.blocksSpaceShortcut
+                 && !(root.activeFocusItem instanceof TextInput)
+                 && !(root.activeFocusItem instanceof AbstractButton)
+        onActivated: FocusTimer.toggleStartPause()
+    }
+
     ColumnLayout {
         anchors.fill: parent
         spacing: 0
@@ -152,6 +162,7 @@ ApplicationWindow {
             currentIndex: root.activeTab
 
             TimerView {
+                id: timerView
                 isFullscreen: root.isWindowFullscreen
                 onToggleFullscreenRequested: root.toggleFullscreen()
             }
