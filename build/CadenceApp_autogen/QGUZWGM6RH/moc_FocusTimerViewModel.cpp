@@ -1,7 +1,7 @@
 /****************************************************************************
 ** Meta object code from reading C++ file 'FocusTimerViewModel.hpp'
 **
-** Created by: The Qt Meta Object Compiler version 69 (Qt 6.11.2)
+** Created by: The Qt Meta Object Compiler version 69 (Qt 6.11.3)
 **
 ** WARNING! All changes made in this file will be lost!
 *****************************************************************************/
@@ -18,7 +18,7 @@
 #if !defined(Q_MOC_OUTPUT_REVISION)
 #error "The header file 'FocusTimerViewModel.hpp' doesn't include <QObject>."
 #elif Q_MOC_OUTPUT_REVISION != 69
-#error "This file was generated using the moc from 6.11.2. It"
+#error "This file was generated using the moc from 6.11.3. It"
 #error "cannot be used with the include files from this version of Qt."
 #error "(The moc has changed too much.)"
 #endif
@@ -52,8 +52,10 @@ template <> constexpr inline auto cadence::FocusTimerViewModel::qt_create_metaob
         "focusSessionLogged",
         "subjectName",
         "minutesLogged",
+        "sessionDiscardedUnassigned",
         "breakFinished",
         "onTick",
+        "syncWithSubjectModel",
         "start",
         "pause",
         "toggleStartPause",
@@ -128,101 +130,107 @@ template <> constexpr inline auto cadence::FocusTimerViewModel::qt_create_metaob
         QtMocHelpers::SignalData<void(const QString &, int)>(11, 2, QMC::AccessPublic, QMetaType::Void, {{
             { QMetaType::QString, 12 }, { QMetaType::Int, 13 },
         }}),
+        // Signal 'sessionDiscardedUnassigned'
+        QtMocHelpers::SignalData<void(int)>(14, 2, QMC::AccessPublic, QMetaType::Void, {{
+            { QMetaType::Int, 13 },
+        }}),
         // Signal 'breakFinished'
-        QtMocHelpers::SignalData<void()>(14, 2, QMC::AccessPublic, QMetaType::Void),
+        QtMocHelpers::SignalData<void()>(15, 2, QMC::AccessPublic, QMetaType::Void),
         // Slot 'onTick'
-        QtMocHelpers::SlotData<void()>(15, 2, QMC::AccessPrivate, QMetaType::Void),
+        QtMocHelpers::SlotData<void()>(16, 2, QMC::AccessPrivate, QMetaType::Void),
+        // Slot 'syncWithSubjectModel'
+        QtMocHelpers::SlotData<void()>(17, 2, QMC::AccessPrivate, QMetaType::Void),
         // Method 'start'
-        QtMocHelpers::MethodData<void()>(16, 2, QMC::AccessPublic, QMetaType::Void),
-        // Method 'pause'
-        QtMocHelpers::MethodData<void()>(17, 2, QMC::AccessPublic, QMetaType::Void),
-        // Method 'toggleStartPause'
         QtMocHelpers::MethodData<void()>(18, 2, QMC::AccessPublic, QMetaType::Void),
-        // Method 'reset'
+        // Method 'pause'
         QtMocHelpers::MethodData<void()>(19, 2, QMC::AccessPublic, QMetaType::Void),
-        // Method 'completeAndLogSession'
+        // Method 'toggleStartPause'
         QtMocHelpers::MethodData<void()>(20, 2, QMC::AccessPublic, QMetaType::Void),
-        // Method 'acceptFlowtimeBreak'
+        // Method 'reset'
         QtMocHelpers::MethodData<void()>(21, 2, QMC::AccessPublic, QMetaType::Void),
-        // Method 'dismissFlowtimeBreak'
+        // Method 'completeAndLogSession'
         QtMocHelpers::MethodData<void()>(22, 2, QMC::AccessPublic, QMetaType::Void),
-        // Method 'skipBreak'
+        // Method 'acceptFlowtimeBreak'
         QtMocHelpers::MethodData<void()>(23, 2, QMC::AccessPublic, QMetaType::Void),
+        // Method 'dismissFlowtimeBreak'
+        QtMocHelpers::MethodData<void()>(24, 2, QMC::AccessPublic, QMetaType::Void),
+        // Method 'skipBreak'
+        QtMocHelpers::MethodData<void()>(25, 2, QMC::AccessPublic, QMetaType::Void),
         // Method 'selectSubject'
-        QtMocHelpers::MethodData<void(qint64, const QString &, const QString &)>(24, 2, QMC::AccessPublic, QMetaType::Void, {{
-            { QMetaType::LongLong, 25 }, { QMetaType::QString, 26 }, { QMetaType::QString, 27 },
+        QtMocHelpers::MethodData<void(qint64, const QString &, const QString &)>(26, 2, QMC::AccessPublic, QMetaType::Void, {{
+            { QMetaType::LongLong, 27 }, { QMetaType::QString, 28 }, { QMetaType::QString, 29 },
         }}),
         // Method 'clearBackgroundMedia'
-        QtMocHelpers::MethodData<void()>(28, 2, QMC::AccessPublic, QMetaType::Void),
+        QtMocHelpers::MethodData<void()>(30, 2, QMC::AccessPublic, QMetaType::Void),
         // Method 'clearAudioTrack'
-        QtMocHelpers::MethodData<void()>(29, 2, QMC::AccessPublic, QMetaType::Void),
+        QtMocHelpers::MethodData<void()>(31, 2, QMC::AccessPublic, QMetaType::Void),
     };
     QtMocHelpers::UintData qt_properties {
         // property 'mode'
-        QtMocHelpers::PropertyData<enum TimerMode>(30, 0x80000000 | 31, QMC::DefaultPropertyFlags | QMC::Writable | QMC::EnumOrFlag | QMC::StdCppSet, 0),
+        QtMocHelpers::PropertyData<enum TimerMode>(32, 0x80000000 | 33, QMC::DefaultPropertyFlags | QMC::Writable | QMC::EnumOrFlag | QMC::StdCppSet, 0),
         // property 'phase'
-        QtMocHelpers::PropertyData<enum TimerPhase>(32, 0x80000000 | 33, QMC::DefaultPropertyFlags | QMC::EnumOrFlag, 1),
+        QtMocHelpers::PropertyData<enum TimerPhase>(34, 0x80000000 | 35, QMC::DefaultPropertyFlags | QMC::EnumOrFlag, 1),
         // property 'isRunning'
-        QtMocHelpers::PropertyData<bool>(34, QMetaType::Bool, QMC::DefaultPropertyFlags, 2),
+        QtMocHelpers::PropertyData<bool>(36, QMetaType::Bool, QMC::DefaultPropertyFlags, 2),
         // property 'isPaused'
-        QtMocHelpers::PropertyData<bool>(35, QMetaType::Bool, QMC::DefaultPropertyFlags, 2),
+        QtMocHelpers::PropertyData<bool>(37, QMetaType::Bool, QMC::DefaultPropertyFlags, 2),
         // property 'elapsedSeconds'
-        QtMocHelpers::PropertyData<int>(36, QMetaType::Int, QMC::DefaultPropertyFlags, 3),
+        QtMocHelpers::PropertyData<int>(38, QMetaType::Int, QMC::DefaultPropertyFlags, 3),
         // property 'remainingSeconds'
-        QtMocHelpers::PropertyData<int>(37, QMetaType::Int, QMC::DefaultPropertyFlags, 3),
+        QtMocHelpers::PropertyData<int>(39, QMetaType::Int, QMC::DefaultPropertyFlags, 3),
         // property 'formattedTime'
-        QtMocHelpers::PropertyData<QString>(38, QMetaType::QString, QMC::DefaultPropertyFlags, 3),
+        QtMocHelpers::PropertyData<QString>(40, QMetaType::QString, QMC::DefaultPropertyFlags, 3),
         // property 'progress'
-        QtMocHelpers::PropertyData<double>(39, QMetaType::Double, QMC::DefaultPropertyFlags, 3),
+        QtMocHelpers::PropertyData<double>(41, QMetaType::Double, QMC::DefaultPropertyFlags, 3),
         // property 'pomodoroFocusMinutes'
-        QtMocHelpers::PropertyData<int>(40, QMetaType::Int, QMC::DefaultPropertyFlags | QMC::Writable | QMC::StdCppSet, 4),
-        // property 'pomodoroBreakMinutes'
-        QtMocHelpers::PropertyData<int>(41, QMetaType::Int, QMC::DefaultPropertyFlags | QMC::Writable | QMC::StdCppSet, 4),
-        // property 'flowtimeBreakDivisor'
         QtMocHelpers::PropertyData<int>(42, QMetaType::Int, QMC::DefaultPropertyFlags | QMC::Writable | QMC::StdCppSet, 4),
+        // property 'pomodoroBreakMinutes'
+        QtMocHelpers::PropertyData<int>(43, QMetaType::Int, QMC::DefaultPropertyFlags | QMC::Writable | QMC::StdCppSet, 4),
+        // property 'flowtimeBreakDivisor'
+        QtMocHelpers::PropertyData<int>(44, QMetaType::Int, QMC::DefaultPropertyFlags | QMC::Writable | QMC::StdCppSet, 4),
         // property 'hasPendingBreakOffer'
-        QtMocHelpers::PropertyData<bool>(43, QMetaType::Bool, QMC::DefaultPropertyFlags, 5),
+        QtMocHelpers::PropertyData<bool>(45, QMetaType::Bool, QMC::DefaultPropertyFlags, 5),
         // property 'suggestedBreakMinutes'
-        QtMocHelpers::PropertyData<int>(44, QMetaType::Int, QMC::DefaultPropertyFlags, 5),
+        QtMocHelpers::PropertyData<int>(46, QMetaType::Int, QMC::DefaultPropertyFlags, 5),
         // property 'activeSubjectId'
-        QtMocHelpers::PropertyData<qint64>(45, QMetaType::LongLong, QMC::DefaultPropertyFlags, 6),
+        QtMocHelpers::PropertyData<qint64>(47, QMetaType::LongLong, QMC::DefaultPropertyFlags, 6),
         // property 'activeSubjectName'
-        QtMocHelpers::PropertyData<QString>(46, QMetaType::QString, QMC::DefaultPropertyFlags, 6),
+        QtMocHelpers::PropertyData<QString>(48, QMetaType::QString, QMC::DefaultPropertyFlags, 6),
         // property 'activeSubjectColor'
-        QtMocHelpers::PropertyData<QString>(47, QMetaType::QString, QMC::DefaultPropertyFlags, 6),
+        QtMocHelpers::PropertyData<QString>(49, QMetaType::QString, QMC::DefaultPropertyFlags, 6),
         // property 'backgroundType'
-        QtMocHelpers::PropertyData<enum BackgroundType>(48, 0x80000000 | 49, QMC::DefaultPropertyFlags | QMC::Writable | QMC::EnumOrFlag | QMC::StdCppSet, 7),
+        QtMocHelpers::PropertyData<enum BackgroundType>(50, 0x80000000 | 51, QMC::DefaultPropertyFlags | QMC::Writable | QMC::EnumOrFlag | QMC::StdCppSet, 7),
         // property 'backgroundColor'
-        QtMocHelpers::PropertyData<QString>(50, QMetaType::QString, QMC::DefaultPropertyFlags | QMC::Writable | QMC::StdCppSet, 7),
+        QtMocHelpers::PropertyData<QString>(52, QMetaType::QString, QMC::DefaultPropertyFlags | QMC::Writable | QMC::StdCppSet, 7),
         // property 'backgroundMediaUrl'
-        QtMocHelpers::PropertyData<QUrl>(51, 0x80000000 | 52, QMC::DefaultPropertyFlags | QMC::Writable | QMC::EnumOrFlag | QMC::StdCppSet, 7),
+        QtMocHelpers::PropertyData<QUrl>(53, 0x80000000 | 54, QMC::DefaultPropertyFlags | QMC::Writable | QMC::EnumOrFlag | QMC::StdCppSet, 7),
         // property 'audioTrackUrl'
-        QtMocHelpers::PropertyData<QUrl>(53, 0x80000000 | 52, QMC::DefaultPropertyFlags | QMC::Writable | QMC::EnumOrFlag | QMC::StdCppSet, 7),
+        QtMocHelpers::PropertyData<QUrl>(55, 0x80000000 | 54, QMC::DefaultPropertyFlags | QMC::Writable | QMC::EnumOrFlag | QMC::StdCppSet, 7),
         // property 'audioTrackName'
-        QtMocHelpers::PropertyData<QString>(54, QMetaType::QString, QMC::DefaultPropertyFlags, 7),
+        QtMocHelpers::PropertyData<QString>(56, QMetaType::QString, QMC::DefaultPropertyFlags, 7),
         // property 'audioVolume'
-        QtMocHelpers::PropertyData<double>(55, QMetaType::Double, QMC::DefaultPropertyFlags | QMC::Writable | QMC::StdCppSet, 7),
+        QtMocHelpers::PropertyData<double>(57, QMetaType::Double, QMC::DefaultPropertyFlags | QMC::Writable | QMC::StdCppSet, 7),
         // property 'audioMuted'
-        QtMocHelpers::PropertyData<bool>(56, QMetaType::Bool, QMC::DefaultPropertyFlags | QMC::Writable | QMC::StdCppSet, 7),
+        QtMocHelpers::PropertyData<bool>(58, QMetaType::Bool, QMC::DefaultPropertyFlags | QMC::Writable | QMC::StdCppSet, 7),
         // property 'shouldPlayFocusAudio'
-        QtMocHelpers::PropertyData<bool>(57, QMetaType::Bool, QMC::DefaultPropertyFlags, 8),
+        QtMocHelpers::PropertyData<bool>(59, QMetaType::Bool, QMC::DefaultPropertyFlags, 8),
     };
     QtMocHelpers::UintData qt_enums {
         // enum 'TimerMode'
-        QtMocHelpers::EnumData<enum TimerMode>(31, 31, QMC::EnumFlags{}).add({
-            {   58, TimerMode::Pomodoro },
-            {   59, TimerMode::Flowtime },
+        QtMocHelpers::EnumData<enum TimerMode>(33, 33, QMC::EnumFlags{}).add({
+            {   60, TimerMode::Pomodoro },
+            {   61, TimerMode::Flowtime },
         }),
         // enum 'TimerPhase'
-        QtMocHelpers::EnumData<enum TimerPhase>(33, 33, QMC::EnumFlags{}).add({
-            {   60, TimerPhase::Focus },
-            {   61, TimerPhase::Break },
+        QtMocHelpers::EnumData<enum TimerPhase>(35, 35, QMC::EnumFlags{}).add({
+            {   62, TimerPhase::Focus },
+            {   63, TimerPhase::Break },
         }),
         // enum 'BackgroundType'
-        QtMocHelpers::EnumData<enum BackgroundType>(49, 49, QMC::EnumFlags{}).add({
-            {   62, BackgroundType::SolidColor },
-            {   63, BackgroundType::Image },
-            {   64, BackgroundType::Video },
+        QtMocHelpers::EnumData<enum BackgroundType>(51, 51, QMC::EnumFlags{}).add({
+            {   64, BackgroundType::SolidColor },
+            {   65, BackgroundType::Image },
+            {   66, BackgroundType::Video },
         }),
     };
     return QtMocHelpers::metaObjectData<FocusTimerViewModel, qt_meta_tag_ZN7cadence19FocusTimerViewModelE_t>(QMC::MetaObjectFlag{}, qt_stringData,
@@ -253,19 +261,21 @@ void cadence::FocusTimerViewModel::qt_static_metacall(QObject *_o, QMetaObject::
         case 7: _t->mediaSettingsChanged(); break;
         case 8: _t->audioPlaybackStateChanged(); break;
         case 9: _t->focusSessionLogged((*reinterpret_cast<std::add_pointer_t<QString>>(_a[1])),(*reinterpret_cast<std::add_pointer_t<int>>(_a[2]))); break;
-        case 10: _t->breakFinished(); break;
-        case 11: _t->onTick(); break;
-        case 12: _t->start(); break;
-        case 13: _t->pause(); break;
-        case 14: _t->toggleStartPause(); break;
-        case 15: _t->reset(); break;
-        case 16: _t->completeAndLogSession(); break;
-        case 17: _t->acceptFlowtimeBreak(); break;
-        case 18: _t->dismissFlowtimeBreak(); break;
-        case 19: _t->skipBreak(); break;
-        case 20: _t->selectSubject((*reinterpret_cast<std::add_pointer_t<qint64>>(_a[1])),(*reinterpret_cast<std::add_pointer_t<QString>>(_a[2])),(*reinterpret_cast<std::add_pointer_t<QString>>(_a[3]))); break;
-        case 21: _t->clearBackgroundMedia(); break;
-        case 22: _t->clearAudioTrack(); break;
+        case 10: _t->sessionDiscardedUnassigned((*reinterpret_cast<std::add_pointer_t<int>>(_a[1]))); break;
+        case 11: _t->breakFinished(); break;
+        case 12: _t->onTick(); break;
+        case 13: _t->syncWithSubjectModel(); break;
+        case 14: _t->start(); break;
+        case 15: _t->pause(); break;
+        case 16: _t->toggleStartPause(); break;
+        case 17: _t->reset(); break;
+        case 18: _t->completeAndLogSession(); break;
+        case 19: _t->acceptFlowtimeBreak(); break;
+        case 20: _t->dismissFlowtimeBreak(); break;
+        case 21: _t->skipBreak(); break;
+        case 22: _t->selectSubject((*reinterpret_cast<std::add_pointer_t<qint64>>(_a[1])),(*reinterpret_cast<std::add_pointer_t<QString>>(_a[2])),(*reinterpret_cast<std::add_pointer_t<QString>>(_a[3]))); break;
+        case 23: _t->clearBackgroundMedia(); break;
+        case 24: _t->clearAudioTrack(); break;
         default: ;
         }
     }
@@ -290,7 +300,9 @@ void cadence::FocusTimerViewModel::qt_static_metacall(QObject *_o, QMetaObject::
             return;
         if (QtMocHelpers::indexOfMethod<void (FocusTimerViewModel::*)(const QString & , int )>(_a, &FocusTimerViewModel::focusSessionLogged, 9))
             return;
-        if (QtMocHelpers::indexOfMethod<void (FocusTimerViewModel::*)()>(_a, &FocusTimerViewModel::breakFinished, 10))
+        if (QtMocHelpers::indexOfMethod<void (FocusTimerViewModel::*)(int )>(_a, &FocusTimerViewModel::sessionDiscardedUnassigned, 10))
+            return;
+        if (QtMocHelpers::indexOfMethod<void (FocusTimerViewModel::*)()>(_a, &FocusTimerViewModel::breakFinished, 11))
             return;
     }
     if (_c == QMetaObject::ReadProperty) {
@@ -360,14 +372,14 @@ int cadence::FocusTimerViewModel::qt_metacall(QMetaObject::Call _c, int _id, voi
     if (_id < 0)
         return _id;
     if (_c == QMetaObject::InvokeMetaMethod) {
-        if (_id < 23)
+        if (_id < 25)
             qt_static_metacall(this, _c, _id, _a);
-        _id -= 23;
+        _id -= 25;
     }
     if (_c == QMetaObject::RegisterMethodArgumentMetaType) {
-        if (_id < 23)
+        if (_id < 25)
             *reinterpret_cast<QMetaType *>(_a[0]) = QMetaType();
-        _id -= 23;
+        _id -= 25;
     }
     if (_c == QMetaObject::ReadProperty || _c == QMetaObject::WriteProperty
             || _c == QMetaObject::ResetProperty || _c == QMetaObject::BindableProperty
@@ -439,8 +451,14 @@ void cadence::FocusTimerViewModel::focusSessionLogged(const QString & _t1, int _
 }
 
 // SIGNAL 10
+void cadence::FocusTimerViewModel::sessionDiscardedUnassigned(int _t1)
+{
+    QMetaObject::activate<void>(this, &staticMetaObject, 10, nullptr, _t1);
+}
+
+// SIGNAL 11
 void cadence::FocusTimerViewModel::breakFinished()
 {
-    QMetaObject::activate(this, &staticMetaObject, 10, nullptr);
+    QMetaObject::activate(this, &staticMetaObject, 11, nullptr);
 }
 QT_WARNING_POP

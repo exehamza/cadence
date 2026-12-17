@@ -9,7 +9,7 @@ Item {
     property var monthLabels: []
     property string hoveredSummary: "Hover any day square to inspect study hours"
 
-    readonly property var palette: [
+    readonly property var intensityColors: [
         "#161C28", // Level 0: 0 min
         "#0E4429", // Level 1: 1–25%
         "#006D32", // Level 2: 26–50%
@@ -41,7 +41,7 @@ Item {
                 Label { text: "Less"; color: "#64748B"; font.pixelSize: 11 }
 
                 Repeater {
-                    model: heatmap.palette
+                    model: heatmap.intensityColors
                     delegate: Rectangle {
                         required property string modelData
                         width: 12
@@ -139,7 +139,7 @@ Item {
                                 height: 14
                                 radius: 3
                                 opacity: modelData.isFuture ? 0.22 : 1.0
-                                color: heatmap.palette[modelData.level]
+                                color: heatmap.intensityColors[modelData.level]
                                 border.color: modelData.isToday ? "#38BDF8" : "#222A3B"
                                 border.width: modelData.isToday ? 1.5 : 0.6
 

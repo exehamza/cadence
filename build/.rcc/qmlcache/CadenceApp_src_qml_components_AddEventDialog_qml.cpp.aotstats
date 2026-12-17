@@ -18,7 +18,7 @@
                             "column": 42,
                             "durationMicroseconds": 0,
                             "functionName": "colorSwatches",
-                            "line": 16,
+                            "line": 18,
                             "message": "Cannot generate efficient code for storing an array in a non-sequence type"
                         },
                         {
@@ -26,7 +26,7 @@
                             "column": 15,
                             "durationMicroseconds": 0,
                             "functionName": "onOpened",
-                            "line": 20,
+                            "line": 29,
                             "message": "Could not find signal \"opened\"."
                         },
                         {
@@ -39,10 +39,42 @@
                         },
                         {
                             "codegenResult": 2,
+                            "column": 17,
+                            "durationMicroseconds": 0,
+                            "functionName": "target",
+                            "line": 23,
+                            "message": "Cannot access value for name SubjectModel"
+                        },
+                        {
+                            "codegenResult": 2,
+                            "column": 9,
+                            "durationMicroseconds": 0,
+                            "functionName": "onCountChanged",
+                            "line": 24,
+                            "message": "Cannot retrieve a non-object type by ID: eventDialog"
+                        },
+                        {
+                            "codegenResult": 2,
+                            "column": 9,
+                            "durationMicroseconds": 0,
+                            "functionName": "onDataChanged",
+                            "line": 25,
+                            "message": "Cannot retrieve a non-object type by ID: eventDialog"
+                        },
+                        {
+                            "codegenResult": 2,
+                            "column": 9,
+                            "durationMicroseconds": 0,
+                            "functionName": "onModelReset",
+                            "line": 26,
+                            "message": "Cannot retrieve a non-object type by ID: eventDialog"
+                        },
+                        {
+                            "codegenResult": 2,
                             "column": 30,
                             "durationMicroseconds": 0,
                             "functionName": "weight",
-                            "line": 47,
+                            "line": 57,
                             "message": "Could not find property \"weight\"."
                         },
                         {
@@ -50,7 +82,7 @@
                             "column": 28,
                             "durationMicroseconds": 0,
                             "functionName": "onClicked",
-                            "line": 52,
+                            "line": 62,
                             "message": "Could not find signal \"clicked\"."
                         },
                         {
@@ -58,7 +90,7 @@
                             "column": 42,
                             "durationMicroseconds": 0,
                             "functionName": "horizontalAlignment",
-                            "line": 56,
+                            "line": 66,
                             "message": "Could not find property \"horizontalAlignment\"."
                         },
                         {
@@ -66,7 +98,7 @@
                             "column": 40,
                             "durationMicroseconds": 0,
                             "functionName": "verticalAlignment",
-                            "line": 57,
+                            "line": 67,
                             "message": "Could not find property \"verticalAlignment\"."
                         },
                         {
@@ -74,7 +106,7 @@
                             "column": 31,
                             "durationMicroseconds": 0,
                             "functionName": "color",
-                            "line": 71,
+                            "line": 81,
                             "message": "Cannot access value for name titleField"
                         },
                         {
@@ -82,7 +114,7 @@
                             "column": 27,
                             "durationMicroseconds": 0,
                             "functionName": "text",
-                            "line": 104,
+                            "line": 114,
                             "message": "Could not find property \"text\"."
                         },
                         {
@@ -90,7 +122,7 @@
                             "column": 34,
                             "durationMicroseconds": 0,
                             "functionName": "leftPadding",
-                            "line": 107,
+                            "line": 117,
                             "message": "Could not find property \"leftPadding\"."
                         },
                         {
@@ -98,7 +130,7 @@
                             "column": 40,
                             "durationMicroseconds": 0,
                             "functionName": "verticalAlignment",
-                            "line": 108,
+                            "line": 118,
                             "message": "Could not find property \"verticalAlignment\"."
                         },
                         {
@@ -106,15 +138,31 @@
                             "column": 22,
                             "durationMicroseconds": 0,
                             "functionName": "visible",
-                            "line": 115,
+                            "line": 125,
                             "message": "Cannot access value for name allDayCheck"
+                        },
+                        {
+                            "codegenResult": 2,
+                            "column": 22,
+                            "durationMicroseconds": 0,
+                            "functionName": "visible",
+                            "line": 154,
+                            "message": "Could not find property \"visible\"."
+                        },
+                        {
+                            "codegenResult": 2,
+                            "column": 19,
+                            "durationMicroseconds": 0,
+                            "functionName": "text",
+                            "line": 155,
+                            "message": "Could not find property \"text\"."
                         },
                         {
                             "codegenResult": 2,
                             "column": 24,
                             "durationMicroseconds": 0,
                             "functionName": "model",
-                            "line": 151,
+                            "line": 164,
                             "message": "Could not find property \"model\"."
                         },
                         {
@@ -122,7 +170,7 @@
                             "column": 22,
                             "durationMicroseconds": 0,
                             "functionName": "visible",
-                            "line": 168,
+                            "line": 182,
                             "message": "Cannot access value for name subjectCombo"
                         },
                         {
@@ -130,7 +178,7 @@
                             "column": 24,
                             "durationMicroseconds": 0,
                             "functionName": "model",
-                            "line": 172,
+                            "line": 186,
                             "message": "Cannot access value for name eventDialog"
                         },
                         {
@@ -138,7 +186,7 @@
                             "column": 28,
                             "durationMicroseconds": 0,
                             "functionName": "color",
-                            "line": 178,
+                            "line": 192,
                             "message": ""
                         },
                         {
@@ -146,7 +194,7 @@
                             "column": 35,
                             "durationMicroseconds": 0,
                             "functionName": "color",
-                            "line": 179,
+                            "line": 193,
                             "message": "Cannot access value for name eventDialog"
                         },
                         {
@@ -154,7 +202,7 @@
                             "column": 38,
                             "durationMicroseconds": 0,
                             "functionName": "cursorShape",
-                            "line": 183,
+                            "line": 197,
                             "message": ""
                         },
                         {
@@ -162,7 +210,7 @@
                             "column": 36,
                             "durationMicroseconds": 0,
                             "functionName": "onClicked",
-                            "line": 184,
+                            "line": 198,
                             "message": "Cannot access value for name eventDialog"
                         },
                         {
@@ -170,7 +218,7 @@
                             "column": 39,
                             "durationMicroseconds": 0,
                             "functionName": "fill",
-                            "line": 182,
+                            "line": 196,
                             "message": ""
                         },
                         {
@@ -178,7 +226,7 @@
                             "column": 28,
                             "durationMicroseconds": 0,
                             "functionName": "onClicked",
-                            "line": 195,
+                            "line": 209,
                             "message": "Could not find signal \"clicked\"."
                         },
                         {
@@ -186,7 +234,7 @@
                             "column": 26,
                             "durationMicroseconds": 0,
                             "functionName": "enabled",
-                            "line": 199,
+                            "line": 213,
                             "message": "Could not find property \"enabled\"."
                         },
                         {
@@ -194,7 +242,7 @@
                             "column": 28,
                             "durationMicroseconds": 0,
                             "functionName": "onClicked",
-                            "line": 200,
+                            "line": 214,
                             "message": "Could not find signal \"clicked\"."
                         }
                     ],

@@ -166,24 +166,6 @@ Item {
                                 onAccepted: addRemBtn.clicked()
                             }
 
-                            ComboBox {
-                                id: remSubjectBox
-                                Layout.fillWidth: true
-                                model: {
-                                    void plannerView.subjectModelRevision;
-                                    let items = [{ id: -1, name: "No Subject" }];
-                                    for (let i = 0; i < SubjectModel.rowCount(); ++i) {
-                                        const idx = SubjectModel.index(i, 0);
-                                        items.push({
-                                            id: SubjectModel.data(idx, SubjectModel.IdRole),
-                                            name: SubjectModel.data(idx, SubjectModel.NameRole)
-                                        });
-                                    }
-                                    return items;
-                                }
-                                textRole: "name"
-                            }
-
                         }
 
                         RowLayout {
@@ -238,22 +220,6 @@ Item {
                                     const subId = remSubjectBox.model[remSubjectBox.currentIndex].id;
                                     const catVal = remCategoryBox.model[remCategoryBox.currentIndex].val;
                                     
-                                    if (ReminderModel.addReminder(remTitleInput.text, "", catVal, subId, epochSec, dateStr)) {
-                                        remTitleInput.clear();
-                                    }
-
-                                    if (dateStr.length === 10) {
-                                        const timeStr = remTimeInput.text.trim().length === 5
-                                            ? remTimeInput.text.trim()
-                                            : "09:00";
-                                        const parsedDt = Date.fromLocaleString(Qt.locale(), dateStr + " " + timeStr, "yyyy-MM-dd HH:mm");
-                                        if (!isNaN(parsedDt.getTime())) {
-                                            epochSec = Math.floor(parsedDt.getTime() / 1000);
-                                        }
-                                    }
-                                    const subId = remSubjectBox.model[remSubjectBox.currentIndex].id;
-                                    const catVal = remCategoryBox.model[remCategoryBox.currentIndex].val;
-
                                     if (ReminderModel.addReminder(remTitleInput.text, "", catVal, subId, epochSec, dateStr)) {
                                         remTitleInput.clear();
                                     }

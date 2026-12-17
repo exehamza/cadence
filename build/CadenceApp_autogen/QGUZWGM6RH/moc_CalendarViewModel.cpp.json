@@ -6,7 +6,7 @@
                 {
                     "isClass": false,
                     "isFlag": false,
-                    "lineNumber": 24,
+                    "lineNumber": 25,
                     "name": "ViewMode",
                     "values": [
                         "MonthView",
@@ -14,33 +14,33 @@
                     ]
                 }
             ],
-            "lineNumber": 13,
+            "lineNumber": 14,
             "methods": [
                 {
                     "access": "public",
                     "index": 3,
-                    "lineNumber": 43,
+                    "lineNumber": 44,
                     "name": "refresh",
                     "returnType": "void"
                 },
                 {
                     "access": "public",
                     "index": 4,
-                    "lineNumber": 44,
+                    "lineNumber": 45,
                     "name": "nextPeriod",
                     "returnType": "void"
                 },
                 {
                     "access": "public",
                     "index": 5,
-                    "lineNumber": 45,
+                    "lineNumber": 46,
                     "name": "previousPeriod",
                     "returnType": "void"
                 },
                 {
                     "access": "public",
                     "index": 6,
-                    "lineNumber": 46,
+                    "lineNumber": 47,
                     "name": "goToToday",
                     "returnType": "void"
                 },
@@ -81,7 +81,7 @@
                         }
                     ],
                     "index": 7,
-                    "lineNumber": 48,
+                    "lineNumber": 49,
                     "name": "addStandaloneEvent",
                     "returnType": "bool"
                 },
@@ -94,7 +94,7 @@
                         }
                     ],
                     "index": 8,
-                    "lineNumber": 56,
+                    "lineNumber": 57,
                     "name": "removeStandaloneEvent",
                     "returnType": "bool"
                 }
@@ -106,7 +106,7 @@
                     "designable": true,
                     "final": false,
                     "index": 0,
-                    "lineNumber": 16,
+                    "lineNumber": 17,
                     "name": "viewMode",
                     "notify": "viewModeChanged",
                     "override": false,
@@ -124,7 +124,7 @@
                     "designable": true,
                     "final": false,
                     "index": 1,
-                    "lineNumber": 17,
+                    "lineNumber": 18,
                     "name": "headerTitle",
                     "notify": "gridChanged",
                     "override": false,
@@ -141,7 +141,7 @@
                     "designable": true,
                     "final": false,
                     "index": 2,
-                    "lineNumber": 18,
+                    "lineNumber": 19,
                     "name": "selectedDateIso",
                     "notify": "selectedDateChanged",
                     "override": false,
@@ -159,7 +159,7 @@
                     "designable": true,
                     "final": false,
                     "index": 3,
-                    "lineNumber": 19,
+                    "lineNumber": 20,
                     "name": "selectedDateFormatted",
                     "notify": "selectedDateChanged",
                     "override": false,
@@ -176,7 +176,7 @@
                     "designable": true,
                     "final": false,
                     "index": 4,
-                    "lineNumber": 20,
+                    "lineNumber": 21,
                     "name": "dayCells",
                     "notify": "gridChanged",
                     "override": false,
@@ -193,7 +193,7 @@
                     "designable": true,
                     "final": false,
                     "index": 5,
-                    "lineNumber": 21,
+                    "lineNumber": 22,
                     "name": "selectedDayItems",
                     "notify": "gridChanged",
                     "override": false,
@@ -211,21 +211,21 @@
                 {
                     "access": "public",
                     "index": 0,
-                    "lineNumber": 59,
+                    "lineNumber": 60,
                     "name": "viewModeChanged",
                     "returnType": "void"
                 },
                 {
                     "access": "public",
                     "index": 1,
-                    "lineNumber": 60,
+                    "lineNumber": 61,
                     "name": "selectedDateChanged",
                     "returnType": "void"
                 },
                 {
                     "access": "public",
                     "index": 2,
-                    "lineNumber": 61,
+                    "lineNumber": 62,
                     "name": "gridChanged",
                     "returnType": "void"
                 }

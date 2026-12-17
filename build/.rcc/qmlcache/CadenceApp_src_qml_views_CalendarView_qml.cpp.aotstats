@@ -320,7 +320,7 @@
                         {
                             "codegenResult": 2,
                             "column": 44,
-                            "durationMicroseconds": 1000,
+                            "durationMicroseconds": 0,
                             "functionName": "model",
                             "line": 203,
                             "message": "Cannot access value for name CalendarVM"
@@ -456,7 +456,7 @@
                         {
                             "codegenResult": 2,
                             "column": 28,
-                            "durationMicroseconds": 1000,
+                            "durationMicroseconds": 0,
                             "functionName": "model",
                             "line": 310,
                             "message": "Cannot access value for name CalendarVM"

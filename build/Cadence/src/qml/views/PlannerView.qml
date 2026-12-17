@@ -14,6 +14,22 @@ Item {
     }
 
     property var activeSubGoalParentId: -1
+    property int subjectModelRevision: 0
+
+    function parseLocalDateTimeEpoch(dateStr, timeStr) {
+            const dMatch = /^(\d{4})-(\d{2})-(\d{2})$/.exec(dateStr);
+            if (!dMatch) return 0;
+            const tMatch = /^(\d{1,2}):(\d{2})$/.exec(timeStr);
+            const hh = tMatch ? parseInt(tMatch[1], 10) : 9;
+            const mm = tMatch ? parseInt(tMatch[2], 10) : 0;
+            const dt = new Date(
+                parseInt(dMatch[1], 10),
+                parseInt(dMatch[2], 10) - 1,
+                parseInt(dMatch[3], 10),
+                hh, mm, 0, 0
+            );
+            return isNaN(dt.getTime()) ? 0 : Math.floor(dt.getTime() / 1000);
+        }
 
     function ensureChecklistSelected() {
         if (ChecklistItemModel.activeChecklistId <= 0 && ChecklistModel.rowCount() > 0) {
@@ -25,10 +41,10 @@ Item {
     Component.onCompleted: ensureChecklistSelected()
 
     Connections {
-        target: ChecklistModel
-        function onCountChanged() {
-            plannerView.ensureChecklistSelected();
-        }
+        target: SubjectModel
+        function onCountChanged() { plannerView.subjectModelRevision++; }
+        function onDataChanged() { plannerView.subjectModelRevision++; }
+        function onModelReset() { plannerView.subjectModelRevision++; }
     }
 
     RowLayout {
@@ -150,16 +166,6 @@ Item {
                                 onAccepted: addRemBtn.clicked()
                             }
 
-                            ComboBox {
-                                id: remCategoryBox
-                                Layout.preferredWidth: 126
-                                model: [
-                                    { label: "Task",        val: "task" },
-                                    { label: "Assignment",  val: "assignment" },
-                                    { label: "Examination", val: "examination" }
-                                ]
-                                textRole: "label"
-                            }
                         }
 
                         RowLayout {
@@ -208,20 +214,12 @@ Item {
                                 text: "Add"
                                 enabled: remTitleInput.text.trim().length > 0
                                 onClicked: {
+                                    
                                     const dateStr = remDateInput.text.trim();
-                                    let epochSec = 0;
-                                    if (dateStr.length === 10) {
-                                        const timeStr = remTimeInput.text.trim().length === 5
-                                            ? remTimeInput.text.trim()
-                                            : "09:00";
-                                        const parsedDt = Date.fromLocaleString(Qt.locale(), dateStr + " " + timeStr, "yyyy-MM-dd HH:mm");
-                                        if (!isNaN(parsedDt.getTime())) {
-                                            epochSec = Math.floor(parsedDt.getTime() / 1000);
-                                        }
-                                    }
+                                    const epochSec = plannerView.parseLocalDateTimeEpoch(dateStr, remTimeInput.text.trim());
                                     const subId = remSubjectBox.model[remSubjectBox.currentIndex].id;
                                     const catVal = remCategoryBox.model[remCategoryBox.currentIndex].val;
-
+                                    
                                     if (ReminderModel.addReminder(remTitleInput.text, "", catVal, subId, epochSec, dateStr)) {
                                         remTitleInput.clear();
                                     }

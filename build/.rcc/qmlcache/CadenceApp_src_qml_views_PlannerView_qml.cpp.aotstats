@@ -24,9 +24,17 @@
                         {
                             "codegenResult": 2,
                             "column": 5,
+                            "durationMicroseconds": 0,
+                            "functionName": "parseLocalDateTimeEpoch",
+                            "line": 19,
+                            "message": "Functions without type annotations won't be compiled"
+                        },
+                        {
+                            "codegenResult": 2,
+                            "column": 5,
                             "durationMicroseconds": 1000,
                             "functionName": "ensureChecklistSelected",
-                            "line": 18,
+                            "line": 34,
                             "message": "Cannot access value for name ChecklistItemModel"
                         },
                         {
@@ -34,7 +42,7 @@
                             "column": 28,
                             "durationMicroseconds": 0,
                             "functionName": "onCompleted",
-                            "line": 25,
+                            "line": 41,
                             "message": ""
                         },
                         {
@@ -42,15 +50,31 @@
                             "column": 17,
                             "durationMicroseconds": 0,
                             "functionName": "target",
-                            "line": 28,
-                            "message": "Cannot access value for name ChecklistModel"
+                            "line": 44,
+                            "message": "Cannot access value for name SubjectModel"
                         },
                         {
                             "codegenResult": 0,
                             "column": 9,
                             "durationMicroseconds": 0,
                             "functionName": "onCountChanged",
-                            "line": 29,
+                            "line": 45,
+                            "message": ""
+                        },
+                        {
+                            "codegenResult": 0,
+                            "column": 9,
+                            "durationMicroseconds": 0,
+                            "functionName": "onDataChanged",
+                            "line": 46,
+                            "message": ""
+                        },
+                        {
+                            "codegenResult": 0,
+                            "column": 9,
+                            "durationMicroseconds": 0,
+                            "functionName": "onModelReset",
+                            "line": 47,
                             "message": ""
                         },
                         {
@@ -58,7 +82,7 @@
                             "column": 23,
                             "durationMicroseconds": 0,
                             "functionName": "fill",
-                            "line": 35,
+                            "line": 51,
                             "message": ""
                         },
                         {
@@ -66,7 +90,7 @@
                             "column": 31,
                             "durationMicroseconds": 0,
                             "functionName": "fill",
-                            "line": 52,
+                            "line": 68,
                             "message": ""
                         },
                         {
@@ -74,7 +98,7 @@
                             "column": 38,
                             "durationMicroseconds": 0,
                             "functionName": "weight",
-                            "line": 65,
+                            "line": 81,
                             "message": "Could not find property \"weight\"."
                         },
                         {
@@ -82,7 +106,7 @@
                             "column": 34,
                             "durationMicroseconds": 0,
                             "functionName": "checked",
-                            "line": 71,
+                            "line": 87,
                             "message": "Could not find property \"checked\"."
                         },
                         {
@@ -90,7 +114,7 @@
                             "column": 36,
                             "durationMicroseconds": 0,
                             "functionName": "onToggled",
-                            "line": 73,
+                            "line": 89,
                             "message": "Could not find signal \"toggled\"."
                         },
                         {
@@ -98,7 +122,7 @@
                             "column": 35,
                             "durationMicroseconds": 0,
                             "functionName": "text",
-                            "line": 75,
+                            "line": 91,
                             "message": "Could not find property \"text\"."
                         },
                         {
@@ -106,7 +130,7 @@
                             "column": 42,
                             "durationMicroseconds": 0,
                             "functionName": "leftPadding",
-                            "line": 78,
+                            "line": 94,
                             "message": "Could not find property \"leftPadding\"."
                         },
                         {
@@ -114,7 +138,7 @@
                             "column": 48,
                             "durationMicroseconds": 0,
                             "functionName": "verticalAlignment",
-                            "line": 79,
+                            "line": 95,
                             "message": "Could not find property \"verticalAlignment\"."
                         },
                         {
@@ -122,7 +146,7 @@
                             "column": 32,
                             "durationMicroseconds": 0,
                             "functionName": "model",
-                            "line": 88,
+                            "line": 104,
                             "message": "Cannot generate efficient code for storing an array in a non-sequence type"
                         },
                         {
@@ -130,7 +154,7 @@
                             "column": 60,
                             "durationMicroseconds": 0,
                             "functionName": "active",
-                            "line": 96,
+                            "line": 112,
                             "message": "Cannot access value for name ReminderFilter"
                         },
                         {
@@ -138,7 +162,7 @@
                             "column": 44,
                             "durationMicroseconds": 0,
                             "functionName": "implicitWidth",
-                            "line": 97,
+                            "line": 113,
                             "message": "Cannot retrieve a non-object type by ID: catLbl"
                         },
                         {
@@ -146,7 +170,7 @@
                             "column": 36,
                             "durationMicroseconds": 0,
                             "functionName": "color",
-                            "line": 100,
+                            "line": 116,
                             "message": ""
                         },
                         {
@@ -154,7 +178,7 @@
                             "column": 43,
                             "durationMicroseconds": 0,
                             "functionName": "color",
-                            "line": 101,
+                            "line": 117,
                             "message": ""
                         },
                         {
@@ -162,7 +186,7 @@
                             "column": 39,
                             "durationMicroseconds": 0,
                             "functionName": "text",
-                            "line": 106,
+                            "line": 122,
                             "message": "Could not find property \"text\"."
                         },
                         {
@@ -170,7 +194,7 @@
                             "column": 40,
                             "durationMicroseconds": 0,
                             "functionName": "color",
-                            "line": 107,
+                            "line": 123,
                             "message": "Could not find property \"color\"."
                         },
                         {
@@ -178,7 +202,7 @@
                             "column": 51,
                             "durationMicroseconds": 0,
                             "functionName": "centerIn",
-                            "line": 105,
+                            "line": 121,
                             "message": "Could not find property \"centerIn\"."
                         },
                         {
@@ -186,7 +210,7 @@
                             "column": 46,
                             "durationMicroseconds": 0,
                             "functionName": "weight",
-                            "line": 109,
+                            "line": 125,
                             "message": "Could not find property \"weight\"."
                         },
                         {
@@ -194,7 +218,7 @@
                             "column": 46,
                             "durationMicroseconds": 0,
                             "functionName": "cursorShape",
-                            "line": 114,
+                            "line": 130,
                             "message": ""
                         },
                         {
@@ -202,7 +226,7 @@
                             "column": 44,
                             "durationMicroseconds": 0,
                             "functionName": "onClicked",
-                            "line": 115,
+                            "line": 131,
                             "message": "Cannot access value for name ReminderFilter"
                         },
                         {
@@ -210,7 +234,7 @@
                             "column": 47,
                             "durationMicroseconds": 0,
                             "functionName": "fill",
-                            "line": 113,
+                            "line": 129,
                             "message": ""
                         },
                         {
@@ -218,7 +242,7 @@
                             "column": 37,
                             "durationMicroseconds": 0,
                             "functionName": "implicitHeight",
-                            "line": 124,
+                            "line": 140,
                             "message": ""
                         },
                         {
@@ -226,7 +250,7 @@
                             "column": 39,
                             "durationMicroseconds": 0,
                             "functionName": "fill",
-                            "line": 131,
+                            "line": 147,
                             "message": ""
                         },
                         {
@@ -234,7 +258,7 @@
                             "column": 45,
                             "durationMicroseconds": 0,
                             "functionName": "onAccepted",
-                            "line": 150,
+                            "line": 166,
                             "message": "Could not find signal \"accepted\"."
                         },
                         {
@@ -242,7 +266,7 @@
                             "column": 51,
                             "durationMicroseconds": 0,
                             "functionName": "color",
-                            "line": 148,
+                            "line": 164,
                             "message": "Cannot access value for name remTitleInput"
                         },
                         {
@@ -250,15 +274,7 @@
                             "column": 40,
                             "durationMicroseconds": 0,
                             "functionName": "model",
-                            "line": 156,
-                            "message": "Could not find property \"model\"."
-                        },
-                        {
-                            "codegenResult": 2,
-                            "column": 40,
-                            "durationMicroseconds": 0,
-                            "functionName": "model",
-                            "line": 172,
+                            "line": 178,
                             "message": "Could not find property \"model\"."
                         },
                         {
@@ -266,7 +282,7 @@
                             "column": 39,
                             "durationMicroseconds": 0,
                             "functionName": "text",
-                            "line": 189,
+                            "line": 195,
                             "message": "Could not find property \"text\"."
                         },
                         {
@@ -274,7 +290,7 @@
                             "column": 42,
                             "durationMicroseconds": 0,
                             "functionName": "enabled",
-                            "line": 209,
+                            "line": 215,
                             "message": "Could not find property \"enabled\"."
                         },
                         {
@@ -282,7 +298,7 @@
                             "column": 44,
                             "durationMicroseconds": 0,
                             "functionName": "onClicked",
-                            "line": 210,
+                            "line": 216,
                             "message": "Could not find signal \"clicked\"."
                         },
                         {
@@ -290,7 +306,7 @@
                             "column": 28,
                             "durationMicroseconds": 0,
                             "functionName": "model",
-                            "line": 241,
+                            "line": 239,
                             "message": "Cannot access value for name ReminderFilter"
                         },
                         {
@@ -298,7 +314,7 @@
                             "column": 34,
                             "durationMicroseconds": 0,
                             "functionName": "visible",
-                            "line": 245,
+                            "line": 243,
                             "message": "Could not find property \"visible\"."
                         },
                         {
@@ -306,7 +322,7 @@
                             "column": 43,
                             "durationMicroseconds": 0,
                             "functionName": "centerIn",
-                            "line": 244,
+                            "line": 242,
                             "message": "Could not find property \"centerIn\"."
                         },
                         {
@@ -314,7 +330,7 @@
                             "column": 32,
                             "durationMicroseconds": 0,
                             "functionName": "width",
-                            "line": 252,
+                            "line": 250,
                             "message": "Cannot access value for name remindersList"
                         },
                         {
@@ -322,7 +338,7 @@
                             "column": 32,
                             "durationMicroseconds": 0,
                             "functionName": "color",
-                            "line": 255,
+                            "line": 253,
                             "message": "Cannot access value for name model"
                         },
                         {
@@ -330,7 +346,7 @@
                             "column": 39,
                             "durationMicroseconds": 0,
                             "functionName": "color",
-                            "line": 256,
+                            "line": 254,
                             "message": "Cannot access value for name model"
                         },
                         {
@@ -338,7 +354,7 @@
                             "column": 43,
                             "durationMicroseconds": 0,
                             "functionName": "fill",
-                            "line": 262,
+                            "line": 260,
                             "message": ""
                         },
                         {
@@ -346,7 +362,7 @@
                             "column": 40,
                             "durationMicroseconds": 0,
                             "functionName": "color",
-                            "line": 272,
+                            "line": 270,
                             "message": "Cannot access value for name model"
                         },
                         {
@@ -354,7 +370,7 @@
                             "column": 42,
                             "durationMicroseconds": 0,
                             "functionName": "checked",
-                            "line": 276,
+                            "line": 274,
                             "message": "Could not find property \"checked\"."
                         },
                         {
@@ -362,7 +378,7 @@
                             "column": 44,
                             "durationMicroseconds": 0,
                             "functionName": "onToggled",
-                            "line": 277,
+                            "line": 275,
                             "message": "Could not find signal \"toggled\"."
                         },
                         {
@@ -370,7 +386,7 @@
                             "column": 47,
                             "durationMicroseconds": 0,
                             "functionName": "text",
-                            "line": 287,
+                            "line": 285,
                             "message": "Could not find property \"text\"."
                         },
                         {
@@ -378,7 +394,7 @@
                             "column": 48,
                             "durationMicroseconds": 0,
                             "functionName": "color",
-                            "line": 288,
+                            "line": 286,
                             "message": "Could not find property \"color\"."
                         },
                         {
@@ -386,7 +402,7 @@
                             "column": 48,
                             "durationMicroseconds": 0,
                             "functionName": "elide",
-                            "line": 292,
+                            "line": 290,
                             "message": "Could not find property \"elide\"."
                         },
                         {
@@ -394,7 +410,7 @@
                             "column": 54,
                             "durationMicroseconds": 0,
                             "functionName": "weight",
-                            "line": 290,
+                            "line": 288,
                             "message": "Could not find property \"weight\"."
                         },
                         {
@@ -402,7 +418,7 @@
                             "column": 57,
                             "durationMicroseconds": 0,
                             "functionName": "strikeout",
-                            "line": 291,
+                            "line": 289,
                             "message": "Could not find property \"strikeout\"."
                         },
                         {
@@ -410,7 +426,7 @@
                             "column": 56,
                             "durationMicroseconds": 0,
                             "functionName": "implicitWidth",
-                            "line": 302,
+                            "line": 300,
                             "message": "Cannot retrieve a non-object type by ID: catTagText"
                         },
                         {
@@ -418,7 +434,7 @@
                             "column": 48,
                             "durationMicroseconds": 0,
                             "functionName": "color",
-                            "line": 305,
+                            "line": 303,
                             "message": "Cannot access value for name model"
                         },
                         {
@@ -426,7 +442,7 @@
                             "column": 51,
                             "durationMicroseconds": 0,
                             "functionName": "text",
-                            "line": 312,
+                            "line": 310,
                             "message": "Could not find property \"text\"."
                         },
                         {
@@ -434,7 +450,7 @@
                             "column": 52,
                             "durationMicroseconds": 0,
                             "functionName": "color",
-                            "line": 313,
+                            "line": 311,
                             "message": "Could not find property \"color\"."
                         },
                         {
@@ -442,7 +458,7 @@
                             "column": 63,
                             "durationMicroseconds": 0,
                             "functionName": "centerIn",
-                            "line": 311,
+                            "line": 309,
                             "message": "Could not find property \"centerIn\"."
                         },
                         {
@@ -450,7 +466,7 @@
                             "column": 58,
                             "durationMicroseconds": 0,
                             "functionName": "weight",
-                            "line": 317,
+                            "line": 315,
                             "message": "Could not find property \"weight\"."
                         },
                         {
@@ -458,7 +474,7 @@
                             "column": 50,
                             "durationMicroseconds": 0,
                             "functionName": "visible",
-                            "line": 322,
+                            "line": 320,
                             "message": "Could not find property \"visible\"."
                         },
                         {
@@ -466,7 +482,7 @@
                             "column": 47,
                             "durationMicroseconds": 0,
                             "functionName": "text",
-                            "line": 323,
+                            "line": 321,
                             "message": "Could not find property \"text\"."
                         },
                         {
@@ -474,7 +490,7 @@
                             "column": 48,
                             "durationMicroseconds": 0,
                             "functionName": "color",
-                            "line": 324,
+                            "line": 322,
                             "message": "Could not find property \"color\"."
                         },
                         {
@@ -482,7 +498,7 @@
                             "column": 54,
                             "durationMicroseconds": 0,
                             "functionName": "weight",
-                            "line": 326,
+                            "line": 324,
                             "message": "Could not find property \"weight\"."
                         },
                         {
@@ -490,7 +506,7 @@
                             "column": 50,
                             "durationMicroseconds": 0,
                             "functionName": "visible",
-                            "line": 330,
+                            "line": 328,
                             "message": "Could not find property \"visible\"."
                         },
                         {
@@ -498,7 +514,7 @@
                             "column": 47,
                             "durationMicroseconds": 0,
                             "functionName": "text",
-                            "line": 331,
+                            "line": 329,
                             "message": "Could not find property \"text\"."
                         },
                         {
@@ -506,7 +522,7 @@
                             "column": 48,
                             "durationMicroseconds": 0,
                             "functionName": "color",
-                            "line": 336,
+                            "line": 334,
                             "message": "Could not find property \"color\"."
                         },
                         {
@@ -514,7 +530,7 @@
                             "column": 42,
                             "durationMicroseconds": 0,
                             "functionName": "visible",
-                            "line": 346,
+                            "line": 344,
                             "message": "Could not find property \"visible\"."
                         },
                         {
@@ -522,7 +538,7 @@
                             "column": 44,
                             "durationMicroseconds": 0,
                             "functionName": "onClicked",
-                            "line": 349,
+                            "line": 347,
                             "message": "Could not find signal \"clicked\"."
                         },
                         {
@@ -530,7 +546,7 @@
                             "column": 56,
                             "durationMicroseconds": 0,
                             "functionName": "verticalAlignment",
-                            "line": 362,
+                            "line": 360,
                             "message": "Could not find property \"verticalAlignment\"."
                         },
                         {
@@ -538,7 +554,7 @@
                             "column": 50,
                             "durationMicroseconds": 0,
                             "functionName": "weight",
-                            "line": 359,
+                            "line": 357,
                             "message": "Could not find property \"weight\"."
                         },
                         {
@@ -546,7 +562,7 @@
                             "column": 44,
                             "durationMicroseconds": 0,
                             "functionName": "onClicked",
-                            "line": 368,
+                            "line": 366,
                             "message": "Could not find signal \"clicked\"."
                         },
                         {
@@ -554,7 +570,7 @@
                             "column": 58,
                             "durationMicroseconds": 0,
                             "functionName": "horizontalAlignment",
-                            "line": 372,
+                            "line": 370,
                             "message": "Could not find property \"horizontalAlignment\"."
                         },
                         {
@@ -562,7 +578,7 @@
                             "column": 56,
                             "durationMicroseconds": 0,
                             "functionName": "verticalAlignment",
-                            "line": 373,
+                            "line": 371,
                             "message": "Could not find property \"verticalAlignment\"."
                         },
                         {
@@ -570,7 +586,7 @@
                             "column": 31,
                             "durationMicroseconds": 0,
                             "functionName": "fill",
-                            "line": 395,
+                            "line": 393,
                             "message": ""
                         },
                         {
@@ -578,7 +594,7 @@
                             "column": 38,
                             "durationMicroseconds": 0,
                             "functionName": "weight",
-                            "line": 405,
+                            "line": 403,
                             "message": "Could not find property \"weight\"."
                         },
                         {
@@ -586,7 +602,7 @@
                             "column": 37,
                             "durationMicroseconds": 0,
                             "functionName": "onAccepted",
-                            "line": 426,
+                            "line": 424,
                             "message": "Could not find signal \"accepted\"."
                         },
                         {
@@ -594,7 +610,7 @@
                             "column": 43,
                             "durationMicroseconds": 0,
                             "functionName": "color",
-                            "line": 424,
+                            "line": 422,
                             "message": "Cannot access value for name newListTitleInput"
                         },
                         {
@@ -602,7 +618,7 @@
                             "column": 34,
                             "durationMicroseconds": 0,
                             "functionName": "enabled",
-                            "line": 432,
+                            "line": 430,
                             "message": "Could not find property \"enabled\"."
                         },
                         {
@@ -610,7 +626,7 @@
                             "column": 36,
                             "durationMicroseconds": 0,
                             "functionName": "onClicked",
-                            "line": 433,
+                            "line": 431,
                             "message": "Could not find signal \"clicked\"."
                         },
                         {
@@ -618,7 +634,7 @@
                             "column": 34,
                             "durationMicroseconds": 0,
                             "functionName": "orientation",
-                            "line": 449,
+                            "line": 447,
                             "message": ""
                         },
                         {
@@ -626,7 +642,7 @@
                             "column": 28,
                             "durationMicroseconds": 0,
                             "functionName": "model",
-                            "line": 452,
+                            "line": 450,
                             "message": "Cannot access value for name ChecklistModel"
                         },
                         {
@@ -634,7 +650,7 @@
                             "column": 58,
                             "durationMicroseconds": 0,
                             "functionName": "selected",
-                            "line": 455,
+                            "line": 453,
                             "message": "Cannot access value for name ChecklistItemModel"
                         },
                         {
@@ -642,7 +658,7 @@
                             "column": 40,
                             "durationMicroseconds": 0,
                             "functionName": "implicitWidth",
-                            "line": 456,
+                            "line": 454,
                             "message": ""
                         },
                         {
@@ -650,7 +666,7 @@
                             "column": 32,
                             "durationMicroseconds": 0,
                             "functionName": "color",
-                            "line": 459,
+                            "line": 457,
                             "message": ""
                         },
                         {
@@ -658,7 +674,7 @@
                             "column": 39,
                             "durationMicroseconds": 0,
                             "functionName": "color",
-                            "line": 460,
+                            "line": 458,
                             "message": ""
                         },
                         {
@@ -666,7 +682,7 @@
                             "column": 47,
                             "durationMicroseconds": 0,
                             "functionName": "centerIn",
-                            "line": 464,
+                            "line": 462,
                             "message": ""
                         },
                         {
@@ -674,7 +690,7 @@
                             "column": 39,
                             "durationMicroseconds": 0,
                             "functionName": "text",
-                            "line": 468,
+                            "line": 466,
                             "message": "Could not find property \"text\"."
                         },
                         {
@@ -682,7 +698,7 @@
                             "column": 40,
                             "durationMicroseconds": 0,
                             "functionName": "color",
-                            "line": 469,
+                            "line": 467,
                             "message": "Could not find property \"color\"."
                         },
                         {
@@ -690,7 +706,7 @@
                             "column": 46,
                             "durationMicroseconds": 0,
                             "functionName": "weight",
-                            "line": 471,
+                            "line": 469,
                             "message": "Could not find property \"weight\"."
                         },
                         {
@@ -698,7 +714,7 @@
                             "column": 39,
                             "durationMicroseconds": 0,
                             "functionName": "text",
-                            "line": 475,
+                            "line": 473,
                             "message": "Could not find property \"text\"."
                         },
                         {
@@ -706,7 +722,7 @@
                             "column": 46,
                             "durationMicroseconds": 0,
                             "functionName": "weight",
-                            "line": 478,
+                            "line": 476,
                             "message": "Could not find property \"weight\"."
                         },
                         {
@@ -714,15 +730,15 @@
                             "column": 46,
                             "durationMicroseconds": 0,
                             "functionName": "cursorShape",
-                            "line": 484,
+                            "line": 482,
                             "message": ""
                         },
                         {
                             "codegenResult": 2,
                             "column": 44,
-                            "durationMicroseconds": 1000,
+                            "durationMicroseconds": 0,
                             "functionName": "onClicked",
-                            "line": 485,
+                            "line": 483,
                             "message": "Cannot access value for name ChecklistItemModel"
                         },
                         {
@@ -730,7 +746,7 @@
                             "column": 55,
                             "durationMicroseconds": 0,
                             "functionName": "centerIn",
-                            "line": 494,
+                            "line": 492,
                             "message": "Could not find property \"centerIn\"."
                         },
                         {
@@ -738,7 +754,7 @@
                             "column": 42,
                             "durationMicroseconds": 0,
                             "functionName": "cursorShape",
-                            "line": 505,
+                            "line": 503,
                             "message": ""
                         },
                         {
@@ -746,7 +762,7 @@
                             "column": 40,
                             "durationMicroseconds": 0,
                             "functionName": "onClicked",
-                            "line": 506,
+                            "line": 504,
                             "message": "Cannot access value for name plannerView"
                         },
                         {
@@ -754,7 +770,7 @@
                             "column": 43,
                             "durationMicroseconds": 0,
                             "functionName": "fill",
-                            "line": 503,
+                            "line": 501,
                             "message": ""
                         },
                         {
@@ -762,7 +778,7 @@
                             "column": 30,
                             "durationMicroseconds": 0,
                             "functionName": "visible",
-                            "line": 517,
+                            "line": 515,
                             "message": "Cannot access value for name ChecklistItemModel"
                         },
                         {
@@ -770,7 +786,7 @@
                             "column": 37,
                             "durationMicroseconds": 0,
                             "functionName": "onAccepted",
-                            "line": 531,
+                            "line": 529,
                             "message": "Could not find signal \"accepted\"."
                         },
                         {
@@ -778,7 +794,7 @@
                             "column": 43,
                             "durationMicroseconds": 0,
                             "functionName": "color",
-                            "line": 529,
+                            "line": 527,
                             "message": "Cannot access value for name rootGoalInput"
                         },
                         {
@@ -786,7 +802,7 @@
                             "column": 34,
                             "durationMicroseconds": 0,
                             "functionName": "enabled",
-                            "line": 537,
+                            "line": 535,
                             "message": "Could not find property \"enabled\"."
                         },
                         {
@@ -794,7 +810,7 @@
                             "column": 36,
                             "durationMicroseconds": 0,
                             "functionName": "onClicked",
-                            "line": 538,
+                            "line": 536,
                             "message": "Could not find signal \"clicked\"."
                         },
                         {
@@ -802,7 +818,7 @@
                             "column": 28,
                             "durationMicroseconds": 0,
                             "functionName": "model",
-                            "line": 553,
+                            "line": 551,
                             "message": "Cannot access value for name ChecklistItemModel"
                         },
                         {
@@ -810,7 +826,7 @@
                             "column": 34,
                             "durationMicroseconds": 0,
                             "functionName": "visible",
-                            "line": 557,
+                            "line": 555,
                             "message": "Could not find property \"visible\"."
                         },
                         {
@@ -818,7 +834,7 @@
                             "column": 43,
                             "durationMicroseconds": 0,
                             "functionName": "centerIn",
-                            "line": 556,
+                            "line": 554,
                             "message": "Could not find property \"centerIn\"."
                         },
                         {
@@ -826,7 +842,7 @@
                             "column": 32,
                             "durationMicroseconds": 0,
                             "functionName": "width",
-                            "line": 564,
+                            "line": 562,
                             "message": "Cannot access value for name treeList"
                         },
                         {
@@ -834,7 +850,7 @@
                             "column": 36,
                             "durationMicroseconds": 0,
                             "functionName": "color",
-                            "line": 572,
+                            "line": 570,
                             "message": "Cannot access value for name model"
                         },
                         {
@@ -842,7 +858,7 @@
                             "column": 48,
                             "durationMicroseconds": 0,
                             "functionName": "leftMargin",
-                            "line": 569,
+                            "line": 567,
                             "message": "Cannot access value for name model"
                         },
                         {
@@ -850,7 +866,7 @@
                             "column": 43,
                             "durationMicroseconds": 0,
                             "functionName": "color",
-                            "line": 573,
+                            "line": 571,
                             "message": "Cannot access value for name model"
                         },
                         {
@@ -858,7 +874,7 @@
                             "column": 47,
                             "durationMicroseconds": 0,
                             "functionName": "fill",
-                            "line": 576,
+                            "line": 574,
                             "message": ""
                         },
                         {
@@ -866,7 +882,7 @@
                             "column": 46,
                             "durationMicroseconds": 0,
                             "functionName": "visible",
-                            "line": 582,
+                            "line": 580,
                             "message": "Could not find property \"visible\"."
                         },
                         {
@@ -874,7 +890,7 @@
                             "column": 46,
                             "durationMicroseconds": 0,
                             "functionName": "checked",
-                            "line": 589,
+                            "line": 587,
                             "message": "Could not find property \"checked\"."
                         },
                         {
@@ -882,7 +898,7 @@
                             "column": 48,
                             "durationMicroseconds": 0,
                             "functionName": "onToggled",
-                            "line": 590,
+                            "line": 588,
                             "message": "Could not find signal \"toggled\"."
                         },
                         {
@@ -890,7 +906,7 @@
                             "column": 43,
                             "durationMicroseconds": 0,
                             "functionName": "text",
-                            "line": 594,
+                            "line": 592,
                             "message": "Could not find property \"text\"."
                         },
                         {
@@ -898,7 +914,7 @@
                             "column": 44,
                             "durationMicroseconds": 0,
                             "functionName": "color",
-                            "line": 595,
+                            "line": 593,
                             "message": "Could not find property \"color\"."
                         },
                         {
@@ -906,7 +922,7 @@
                             "column": 44,
                             "durationMicroseconds": 0,
                             "functionName": "elide",
-                            "line": 599,
+                            "line": 597,
                             "message": "Could not find property \"elide\"."
                         },
                         {
@@ -914,7 +930,7 @@
                             "column": 53,
                             "durationMicroseconds": 0,
                             "functionName": "pixelSize",
-                            "line": 596,
+                            "line": 594,
                             "message": "Could not find property \"pixelSize\"."
                         },
                         {
@@ -922,7 +938,7 @@
                             "column": 50,
                             "durationMicroseconds": 0,
                             "functionName": "weight",
-                            "line": 597,
+                            "line": 595,
                             "message": "Could not find property \"weight\"."
                         },
                         {
@@ -930,7 +946,7 @@
                             "column": 53,
                             "durationMicroseconds": 0,
                             "functionName": "strikeout",
-                            "line": 598,
+                            "line": 596,
                             "message": "Could not find property \"strikeout\"."
                         },
                         {
@@ -938,7 +954,7 @@
                             "column": 48,
                             "durationMicroseconds": 0,
                             "functionName": "onClicked",
-                            "line": 606,
+                            "line": 604,
                             "message": "Could not find signal \"clicked\"."
                         },
                         {
@@ -946,7 +962,7 @@
                             "column": 60,
                             "durationMicroseconds": 0,
                             "functionName": "verticalAlignment",
-                            "line": 625,
+                            "line": 623,
                             "message": "Could not find property \"verticalAlignment\"."
                         },
                         {
@@ -954,7 +970,7 @@
                             "column": 48,
                             "durationMicroseconds": 0,
                             "functionName": "onClicked",
-                            "line": 631,
+                            "line": 629,
                             "message": "Could not find signal \"clicked\"."
                         },
                         {
@@ -962,7 +978,7 @@
                             "column": 62,
                             "durationMicroseconds": 0,
                             "functionName": "horizontalAlignment",
-                            "line": 636,
+                            "line": 634,
                             "message": "Could not find property \"horizontalAlignment\"."
                         },
                         {
@@ -970,7 +986,7 @@
                             "column": 60,
                             "durationMicroseconds": 0,
                             "functionName": "verticalAlignment",
-                            "line": 637,
+                            "line": 635,
                             "message": "Could not find property \"verticalAlignment\"."
                         },
                         {
@@ -978,7 +994,7 @@
                             "column": 38,
                             "durationMicroseconds": 0,
                             "functionName": "visible",
-                            "line": 647,
+                            "line": 645,
                             "message": "Cannot access value for name plannerView"
                         },
                         {
@@ -986,7 +1002,7 @@
                             "column": 48,
                             "durationMicroseconds": 0,
                             "functionName": "leftMargin",
-                            "line": 646,
+                            "line": 644,
                             "message": "Cannot access value for name model"
                         },
                         {
@@ -994,7 +1010,7 @@
                             "column": 50,
                             "durationMicroseconds": 0,
                             "functionName": "placeholderText",
-                            "line": 653,
+                            "line": 651,
                             "message": "Could not find property \"placeholderText\"."
                         },
                         {
@@ -1002,7 +1018,7 @@
                             "column": 45,
                             "durationMicroseconds": 0,
                             "functionName": "onAccepted",
-                            "line": 661,
+                            "line": 659,
                             "message": "Could not find signal \"accepted\"."
                         },
                         {
@@ -1010,7 +1026,7 @@
                             "column": 42,
                             "durationMicroseconds": 0,
                             "functionName": "enabled",
-                            "line": 667,
+                            "line": 665,
                             "message": "Could not find property \"enabled\"."
                         },
                         {
@@ -1018,7 +1034,7 @@
                             "column": 44,
                             "durationMicroseconds": 0,
                             "functionName": "onClicked",
-                            "line": 668,
+                            "line": 666,
                             "message": "Could not find signal \"clicked\"."
                         }
                     ],

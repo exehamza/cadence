@@ -896,3 +896,4 @@ std::vector<UpcomingExam> DatabaseManager::fetchUpcomingExaminations() const {
 
     return results;
 }
+} // namespace cadence

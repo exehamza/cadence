@@ -23,9 +23,9 @@
                         },
                         {
                             "codegenResult": 2,
-                            "column": 36,
+                            "column": 44,
                             "durationMicroseconds": 0,
-                            "functionName": "palette",
+                            "functionName": "intensityColors",
                             "line": 12,
                             "message": "Cannot generate efficient code for storing an array in a non-sequence type"
                         },

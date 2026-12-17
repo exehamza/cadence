@@ -850,7 +850,7 @@
                     {
                         "isClass": false,
                         "isFlag": false,
-                        "lineNumber": 24,
+                        "lineNumber": 25,
                         "name": "ViewMode",
                         "values": [
                             "MonthView",
@@ -858,33 +858,33 @@
                         ]
                     }
                 ],
-                "lineNumber": 13,
+                "lineNumber": 14,
                 "methods": [
                     {
                         "access": "public",
                         "index": 3,
-                        "lineNumber": 43,
+                        "lineNumber": 44,
                         "name": "refresh",
                         "returnType": "void"
                     },
                     {
                         "access": "public",
                         "index": 4,
-                        "lineNumber": 44,
+                        "lineNumber": 45,
                         "name": "nextPeriod",
                         "returnType": "void"
                     },
                     {
                         "access": "public",
                         "index": 5,
-                        "lineNumber": 45,
+                        "lineNumber": 46,
                         "name": "previousPeriod",
                         "returnType": "void"
                     },
                     {
                         "access": "public",
                         "index": 6,
-                        "lineNumber": 46,
+                        "lineNumber": 47,
                         "name": "goToToday",
                         "returnType": "void"
                     },
@@ -925,7 +925,7 @@
                             }
                         ],
                         "index": 7,
-                        "lineNumber": 48,
+                        "lineNumber": 49,
                         "name": "addStandaloneEvent",
                         "returnType": "bool"
                     },
@@ -938,7 +938,7 @@
                             }
                         ],
                         "index": 8,
-                        "lineNumber": 56,
+                        "lineNumber": 57,
                         "name": "removeStandaloneEvent",
                         "returnType": "bool"
                     }
@@ -950,7 +950,7 @@
                         "designable": true,
                         "final": false,
                         "index": 0,
-                        "lineNumber": 16,
+                        "lineNumber": 17,
                         "name": "viewMode",
                         "notify": "viewModeChanged",
                         "override": false,
@@ -968,7 +968,7 @@
                         "designable": true,
                         "final": false,
                         "index": 1,
-                        "lineNumber": 17,
+                        "lineNumber": 18,
                         "name": "headerTitle",
                         "notify": "gridChanged",
                         "override": false,
@@ -985,7 +985,7 @@
                         "designable": true,
                         "final": false,
                         "index": 2,
-                        "lineNumber": 18,
+                        "lineNumber": 19,
                         "name": "selectedDateIso",
                         "notify": "selectedDateChanged",
                         "override": false,
@@ -1003,7 +1003,7 @@
                         "designable": true,
                         "final": false,
                         "index": 3,
-                        "lineNumber": 19,
+                        "lineNumber": 20,
                         "name": "selectedDateFormatted",
                         "notify": "selectedDateChanged",
                         "override": false,
@@ -1020,7 +1020,7 @@
                         "designable": true,
                         "final": false,
                         "index": 4,
-                        "lineNumber": 20,
+                        "lineNumber": 21,
                         "name": "dayCells",
                         "notify": "gridChanged",
                         "override": false,
@@ -1037,7 +1037,7 @@
                         "designable": true,
                         "final": false,
                         "index": 5,
-                        "lineNumber": 21,
+                        "lineNumber": 22,
                         "name": "selectedDayItems",
                         "notify": "gridChanged",
                         "override": false,
@@ -1055,21 +1055,21 @@
                     {
                         "access": "public",
                         "index": 0,
-                        "lineNumber": 59,
+                        "lineNumber": 60,
                         "name": "viewModeChanged",
                         "returnType": "void"
                     },
                     {
                         "access": "public",
                         "index": 1,
-                        "lineNumber": 60,
+                        "lineNumber": 61,
                         "name": "selectedDateChanged",
                         "returnType": "void"
                     },
                     {
                         "access": "public",
                         "index": 2,
-                        "lineNumber": 61,
+                        "lineNumber": 62,
                         "name": "gridChanged",
                         "returnType": "void"
                     }
@@ -1126,56 +1126,56 @@
                 "methods": [
                     {
                         "access": "public",
-                        "index": 12,
+                        "index": 14,
                         "lineNumber": 126,
                         "name": "start",
                         "returnType": "void"
                     },
                     {
                         "access": "public",
-                        "index": 13,
+                        "index": 15,
                         "lineNumber": 127,
                         "name": "pause",
                         "returnType": "void"
                     },
                     {
                         "access": "public",
-                        "index": 14,
+                        "index": 16,
                         "lineNumber": 128,
                         "name": "toggleStartPause",
                         "returnType": "void"
                     },
                     {
                         "access": "public",
-                        "index": 15,
+                        "index": 17,
                         "lineNumber": 129,
                         "name": "reset",
                         "returnType": "void"
                     },
                     {
                         "access": "public",
-                        "index": 16,
+                        "index": 18,
                         "lineNumber": 130,
                         "name": "completeAndLogSession",
                         "returnType": "void"
                     },
                     {
                         "access": "public",
-                        "index": 17,
+                        "index": 19,
                         "lineNumber": 131,
                         "name": "acceptFlowtimeBreak",
                         "returnType": "void"
                     },
                     {
                         "access": "public",
-                        "index": 18,
+                        "index": 20,
                         "lineNumber": 132,
                         "name": "dismissFlowtimeBreak",
                         "returnType": "void"
                     },
                     {
                         "access": "public",
-                        "index": 19,
+                        "index": 21,
                         "lineNumber": 133,
                         "name": "skipBreak",
                         "returnType": "void"
@@ -1196,21 +1196,21 @@
                                 "type": "QString"
                             }
                         ],
-                        "index": 20,
+                        "index": 22,
                         "lineNumber": 135,
                         "name": "selectSubject",
                         "returnType": "void"
                     },
                     {
                         "access": "public",
-                        "index": 21,
+                        "index": 23,
                         "lineNumber": 136,
                         "name": "clearBackgroundMedia",
                         "returnType": "void"
                     },
                     {
                         "access": "public",
-                        "index": 22,
+                        "index": 24,
                         "lineNumber": 137,
                         "name": "clearAudioTrack",
                         "returnType": "void"
@@ -1721,8 +1721,21 @@
                     },
                     {
                         "access": "public",
+                        "arguments": [
+                            {
+                                "name": "minutesLogged",
+                                "type": "int"
+                            }
+                        ],
                         "index": 10,
                         "lineNumber": 151,
+                        "name": "sessionDiscardedUnassigned",
+                        "returnType": "void"
+                    },
+                    {
+                        "access": "public",
+                        "index": 11,
+                        "lineNumber": 152,
                         "name": "breakFinished",
                         "returnType": "void"
                     }
@@ -1730,9 +1743,16 @@
                 "slots": [
                     {
                         "access": "private",
-                        "index": 11,
-                        "lineNumber": 154,
+                        "index": 12,
+                        "lineNumber": 155,
                         "name": "onTick",
+                        "returnType": "void"
+                    },
+                    {
+                        "access": "private",
+                        "index": 13,
+                        "lineNumber": 156,
+                        "name": "syncWithSubjectModel",
                         "returnType": "void"
                     }
                 ],
