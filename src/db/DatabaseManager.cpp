@@ -331,7 +331,7 @@ std::optional<std::int64_t> DatabaseManager::recordStudySession(const StudySessi
     q.bindValue(QStringLiteral(":end"), static_cast<qlonglong>(session.endedAt));
     q.bindValue(QStringLiteral(":dur"), session.durationSeconds);
     q.bindValue(QStringLiteral(":date"), session.studyDate);
-    q.bindValue(QStringLiteral(":notes"), session.notes);
+    q.bindValue(QStringLiteral(":notes"), session.notes.isNull() ? QStringLiteral("") : session.notes);
 
     if (!q.exec()) {
         qWarning() << "[DB] recordStudySession failed:" << q.lastError().text();

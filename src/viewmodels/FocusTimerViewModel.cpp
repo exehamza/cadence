@@ -498,7 +498,7 @@ void FocusTimerViewModel::logCompletedFocusSeconds(int durationSeconds) {
         m_subjectModel.appendStudiedSeconds(m_activeSubjectId, durationSeconds);
         emit focusSessionLogged(m_activeSubjectName, minsLogged);
     } else {
-        emit sessionDiscardedUnassigned(minsLogged);
+        qWarning() << "[FocusTimer] Failed to persist study session to SQLite.";
     }
 }
 
