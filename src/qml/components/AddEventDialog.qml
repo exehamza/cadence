@@ -11,6 +11,9 @@ Popup {
     width: Math.min(440, parent ? parent.width - 48 : 440)
     padding: 22
 
+    property bool isEditMode: false
+    property var editingEventId: -1
+    property var editingSubjectId: -1
     property string defaultDateIso: ""
     property string selectedColor: "#6366F1"
     property string errorMessage: ""
@@ -18,6 +21,52 @@ Popup {
     readonly property var colorSwatches: [
         "#6366F1", "#EC4899", "#10B981", "#F59E0B", "#06B6D4", "#8B5CF6"
     ]
+
+    function selectSubjectById(targetId) {
+        let targetIdx = 0;
+        const items = subjectCombo.model;
+        for (let i = 0; i < items.length; ++i) {
+            if (items[i].id === targetId) {
+                targetIdx = i;
+                break;
+            }
+        }
+        subjectCombo.currentIndex = targetIdx;
+    }
+
+    function openForCreate(dateIso) {
+        isEditMode = false;
+        editingEventId = -1;
+        editingSubjectId = -1;
+        defaultDateIso = dateIso;
+        selectedColor = "#6366F1";
+        errorMessage = "";
+        titleField.clear();
+        locationField.clear();
+        dateField.text = dateIso;
+        startTimeField.text = "09:00";
+        endTimeField.text = "10:00";
+        allDayCheck.checked = false;
+        subjectModelRevision++;
+        open();
+    }
+
+    function openForEdit(item) {
+        isEditMode = true;
+        editingEventId = item.itemId;
+        editingSubjectId = item.subjectId;
+        defaultDateIso = item.eventDate;
+        selectedColor = item.colorHex || "#6366F1";
+        errorMessage = "";
+        titleField.text = item.title;
+        locationField.text = item.location;
+        dateField.text = item.eventDate;
+        allDayCheck.checked = item.isAllDay;
+        startTimeField.text = item.startTime;
+        endTimeField.text = item.endTime;
+        subjectModelRevision++;
+        open();
+    }
 
     Connections {
         target: SubjectModel
@@ -27,15 +76,15 @@ Popup {
     }
 
     onOpened: {
-        titleField.clear();
-        locationField.clear();
-        errorMessage = "";
-        dateField.text = defaultDateIso;
-        startTimeField.text = "09:00";
-        endTimeField.text = "10:00";
-        allDayCheck.checked = false;
-        subjectCombo.currentIndex = 0;
+        selectSubjectById(isEditMode ? editingSubjectId : -1);
         titleField.forceActiveFocus();
+    }
+
+    onClosed: {
+        isEditMode = false;
+        editingEventId = -1;
+        editingSubjectId = -1;
+        errorMessage = "";
     }
 
     background: Rectangle {
@@ -51,7 +100,7 @@ Popup {
         RowLayout {
             Layout.fillWidth: true
             Label {
-                text: "New Calendar Event"
+                text: eventDialog.isEditMode ? "Edit Calendar Event" : "New Calendar Event"
                 color: "#F8FAFC"
                 font.pixelSize: 18
                 font.weight: Font.DemiBold
@@ -150,12 +199,9 @@ Popup {
             spacing: 10
 
             Label {
-
-            visible: eventDialog.errorMessage.length > 0
-            text: eventDialog.errorMessage
-            color: "#FB7185"
-            font.pixelSize: 12
-
+                text: "Subject:"
+                color: "#94A3B8"
+                font.pixelSize: 13
             }
 
             ComboBox {
@@ -163,13 +209,22 @@ Popup {
                 Layout.fillWidth: true
                 model: {
                     void eventDialog.subjectModelRevision;
+                    const archivedLinkId = eventDialog.editingSubjectId;
                     let list = [{ id: -1, name: "None (Custom Color)" }];
+                    let foundLink = false;
                     for (let i = 0; i < SubjectModel.rowCount(); ++i) {
                         const idx = SubjectModel.index(i, 0);
+                        const sid = SubjectModel.data(idx, SubjectModel.IdRole);
+                        if (sid === archivedLinkId) {
+                            foundLink = true;
+                        }
                         list.push({
-                            id: SubjectModel.data(idx, SubjectModel.IdRole),
+                            id: sid,
                             name: SubjectModel.data(idx, SubjectModel.NameRole)
                         });
+                    }
+                    if (eventDialog.isEditMode && archivedLinkId > 0 && !foundLink) {
+                        list.push({ id: archivedLinkId, name: "Current Subject (Archived)" });
                     }
                     return list;
                 }
@@ -201,6 +256,15 @@ Popup {
             }
         }
 
+        Label {
+            visible: eventDialog.errorMessage.length > 0
+            Layout.fillWidth: true
+            wrapMode: Text.WordWrap
+            text: eventDialog.errorMessage
+            color: "#FB7185"
+            font.pixelSize: 12
+        }
+
         RowLayout {
             Layout.fillWidth: true
             Item { Layout.fillWidth: true }
@@ -209,11 +273,17 @@ Popup {
                 onClicked: eventDialog.close()
             }
             Button {
-                text: "Add Event"
+                text: eventDialog.isEditMode ? "Save Changes" : "Add Event"
                 enabled: titleField.text.trim().length > 0 && dateField.text.trim().length === 10
                 onClicked: {
-                    const chosenSubjectId = subjectCombo.model[subjectCombo.currentIndex].id;
-                    if (CalendarVM.addStandaloneEvent(
+                    const chosenSubjectId = (subjectCombo.currentIndex >= 0
+                                             && subjectCombo.currentIndex < subjectCombo.model.length)
+                        ? subjectCombo.model[subjectCombo.currentIndex].id
+                        : -1;
+                    let ok = false;
+                    if (eventDialog.isEditMode) {
+                        ok = CalendarVM.updateStandaloneEvent(
+                            eventDialog.editingEventId,
                             titleField.text,
                             locationField.text,
                             eventDialog.selectedColor,
@@ -221,7 +291,22 @@ Popup {
                             startTimeField.text.trim(),
                             endTimeField.text.trim(),
                             allDayCheck.checked,
-                            chosenSubjectId)) {
+                            chosenSubjectId
+                        );
+                    } else {
+                        ok = CalendarVM.addStandaloneEvent(
+                            titleField.text,
+                            locationField.text,
+                            eventDialog.selectedColor,
+                            dateField.text.trim(),
+                            startTimeField.text.trim(),
+                            endTimeField.text.trim(),
+                            allDayCheck.checked,
+                            chosenSubjectId
+                        );
+                    }
+
+                    if (ok) {
                         eventDialog.errorMessage = "";
                         eventDialog.close();
                     } else {

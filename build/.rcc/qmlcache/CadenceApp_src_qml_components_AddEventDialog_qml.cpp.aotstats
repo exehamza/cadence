@@ -16,7 +16,7 @@
                         {
                             "codegenResult": 2,
                             "column": 42,
-                            "durationMicroseconds": 0,
+                            "durationMicroseconds": 20000,
                             "functionName": "colorSwatches",
                             "line": 18,
                             "message": "Cannot generate efficient code for storing an array in a non-sequence type"

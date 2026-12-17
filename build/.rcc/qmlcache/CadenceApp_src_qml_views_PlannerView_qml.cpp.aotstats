@@ -224,7 +224,7 @@
                         {
                             "codegenResult": 2,
                             "column": 44,
-                            "durationMicroseconds": 0,
+                            "durationMicroseconds": 2000,
                             "functionName": "onClicked",
                             "line": 131,
                             "message": "Cannot access value for name ReminderFilter"
@@ -232,7 +232,7 @@
                         {
                             "codegenResult": 0,
                             "column": 47,
-                            "durationMicroseconds": 0,
+                            "durationMicroseconds": 1000,
                             "functionName": "fill",
                             "line": 129,
                             "message": ""
@@ -304,7 +304,7 @@
                         {
                             "codegenResult": 2,
                             "column": 28,
-                            "durationMicroseconds": 0,
+                            "durationMicroseconds": 1000,
                             "functionName": "model",
                             "line": 239,
                             "message": "Cannot access value for name ReminderFilter"
@@ -584,7 +584,7 @@
                         {
                             "codegenResult": 0,
                             "column": 31,
-                            "durationMicroseconds": 0,
+                            "durationMicroseconds": 1000,
                             "functionName": "fill",
                             "line": 393,
                             "message": ""
@@ -640,7 +640,7 @@
                         {
                             "codegenResult": 2,
                             "column": 28,
-                            "durationMicroseconds": 0,
+                            "durationMicroseconds": 1000,
                             "functionName": "model",
                             "line": 450,
                             "message": "Cannot access value for name ChecklistModel"
@@ -736,7 +736,7 @@
                         {
                             "codegenResult": 2,
                             "column": 44,
-                            "durationMicroseconds": 0,
+                            "durationMicroseconds": 1000,
                             "functionName": "onClicked",
                             "line": 483,
                             "message": "Cannot access value for name ChecklistItemModel"
@@ -760,7 +760,7 @@
                         {
                             "codegenResult": 2,
                             "column": 40,
-                            "durationMicroseconds": 0,
+                            "durationMicroseconds": 9000,
                             "functionName": "onClicked",
                             "line": 504,
                             "message": "Cannot access value for name plannerView"
@@ -816,7 +816,7 @@
                         {
                             "codegenResult": 2,
                             "column": 28,
-                            "durationMicroseconds": 0,
+                            "durationMicroseconds": 3000,
                             "functionName": "model",
                             "line": 551,
                             "message": "Cannot access value for name ChecklistItemModel"

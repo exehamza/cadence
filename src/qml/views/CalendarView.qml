@@ -292,10 +292,7 @@ Item {
 
                     Button {
                         text: "+ Event"
-                        onClicked: {
-                            addEventModal.defaultDateIso = CalendarVM.selectedDateIso;
-                            addEventModal.open();
-                        }
+                        onClicked: addEventModal.openForCreate(CalendarVM.selectedDateIso)
                     }
                 }
 
@@ -364,15 +361,17 @@ Item {
 
                             ToolButton {
                                 visible: !modelData.isReminder
-                                text: "✕"
-                                onClicked: CalendarVM.removeStandaloneEvent(modelData.itemId)
+                                text: "Edit"
+                                onClicked: addEventModal.openForEdit(modelData)
                                 contentItem: Label {
-                                    text: "✕"
-                                    color: "#F87171"
+                                    text: "Edit"
+                                    color: "#38BDF8"
+                                    font.pixelSize: 12
                                     horizontalAlignment: Text.AlignHCenter
                                     verticalAlignment: Text.AlignVCenter
                                 }
                             }
+
                         }
                     }
                 }

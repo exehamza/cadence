@@ -63,10 +63,34 @@
                         },
                         {
                             "codegenResult": 0,
+                            "column": 20,
+                            "durationMicroseconds": 0,
+                            "functionName": "sequences",
+                            "line": 41,
+                            "message": ""
+                        },
+                        {
+                            "codegenResult": 2,
+                            "column": 18,
+                            "durationMicroseconds": 0,
+                            "functionName": "enabled",
+                            "line": 42,
+                            "message": "Cannot retrieve a non-object type by ID: root"
+                        },
+                        {
+                            "codegenResult": 2,
+                            "column": 22,
+                            "durationMicroseconds": 0,
+                            "functionName": "onActivated",
+                            "line": 47,
+                            "message": "Cannot access value for name FocusTimer"
+                        },
+                        {
+                            "codegenResult": 0,
                             "column": 23,
                             "durationMicroseconds": 0,
                             "functionName": "fill",
-                            "line": 41,
+                            "line": 51,
                             "message": ""
                         },
                         {
@@ -74,7 +98,7 @@
                             "column": 22,
                             "durationMicroseconds": 0,
                             "functionName": "visible",
-                            "line": 48,
+                            "line": 58,
                             "message": "Cannot retrieve a non-object type by ID: root"
                         },
                         {
@@ -82,7 +106,7 @@
                             "column": 31,
                             "durationMicroseconds": 0,
                             "functionName": "fill",
-                            "line": 54,
+                            "line": 64,
                             "message": ""
                         },
                         {
@@ -90,7 +114,7 @@
                             "column": 34,
                             "durationMicroseconds": 0,
                             "functionName": "weight",
-                            "line": 63,
+                            "line": 73,
                             "message": "Could not find property \"weight\"."
                         },
                         {
@@ -98,7 +122,7 @@
                             "column": 28,
                             "durationMicroseconds": 0,
                             "functionName": "model",
-                            "line": 71,
+                            "line": 81,
                             "message": "Cannot generate efficient code for storing an array in a non-sequence type"
                         },
                         {
@@ -106,7 +130,7 @@
                             "column": 58,
                             "durationMicroseconds": 0,
                             "functionName": "selected",
-                            "line": 79,
+                            "line": 89,
                             "message": "Cannot access value for name root"
                         },
                         {
@@ -114,7 +138,7 @@
                             "column": 40,
                             "durationMicroseconds": 0,
                             "functionName": "implicitWidth",
-                            "line": 80,
+                            "line": 90,
                             "message": "Cannot retrieve a non-object type by ID: navText"
                         },
                         {
@@ -122,7 +146,7 @@
                             "column": 32,
                             "durationMicroseconds": 0,
                             "functionName": "color",
-                            "line": 83,
+                            "line": 93,
                             "message": ""
                         },
                         {
@@ -130,7 +154,7 @@
                             "column": 39,
                             "durationMicroseconds": 0,
                             "functionName": "color",
-                            "line": 84,
+                            "line": 94,
                             "message": ""
                         },
                         {
@@ -138,7 +162,7 @@
                             "column": 35,
                             "durationMicroseconds": 0,
                             "functionName": "text",
-                            "line": 89,
+                            "line": 99,
                             "message": "Could not find property \"text\"."
                         },
                         {
@@ -146,7 +170,7 @@
                             "column": 36,
                             "durationMicroseconds": 0,
                             "functionName": "color",
-                            "line": 90,
+                            "line": 100,
                             "message": "Could not find property \"color\"."
                         },
                         {
@@ -154,7 +178,7 @@
                             "column": 47,
                             "durationMicroseconds": 0,
                             "functionName": "centerIn",
-                            "line": 88,
+                            "line": 98,
                             "message": "Could not find property \"centerIn\"."
                         },
                         {
@@ -162,7 +186,7 @@
                             "column": 42,
                             "durationMicroseconds": 0,
                             "functionName": "weight",
-                            "line": 92,
+                            "line": 102,
                             "message": "Could not find property \"weight\"."
                         },
                         {
@@ -170,7 +194,7 @@
                             "column": 42,
                             "durationMicroseconds": 0,
                             "functionName": "cursorShape",
-                            "line": 97,
+                            "line": 107,
                             "message": ""
                         },
                         {
@@ -178,7 +202,7 @@
                             "column": 40,
                             "durationMicroseconds": 0,
                             "functionName": "onClicked",
-                            "line": 98,
+                            "line": 108,
                             "message": "Cannot access value for name root"
                         },
                         {
@@ -186,7 +210,7 @@
                             "column": 43,
                             "durationMicroseconds": 0,
                             "functionName": "fill",
-                            "line": 96,
+                            "line": 106,
                             "message": ""
                         },
                         {
@@ -194,7 +218,7 @@
                             "column": 30,
                             "durationMicroseconds": 0,
                             "functionName": "visible",
-                            "line": 107,
+                            "line": 117,
                             "message": "Cannot retrieve a non-object type by ID: root"
                         },
                         {
@@ -202,7 +226,7 @@
                             "column": 36,
                             "durationMicroseconds": 0,
                             "functionName": "implicitWidth",
-                            "line": 108,
+                            "line": 118,
                             "message": ""
                         },
                         {
@@ -210,7 +234,7 @@
                             "column": 35,
                             "durationMicroseconds": 0,
                             "functionName": "color",
-                            "line": 112,
+                            "line": 122,
                             "message": "Cannot access value for name FocusTimer"
                         },
                         {
@@ -218,7 +242,7 @@
                             "column": 43,
                             "durationMicroseconds": 0,
                             "functionName": "centerIn",
-                            "line": 116,
+                            "line": 126,
                             "message": ""
                         },
                         {
@@ -226,7 +250,7 @@
                             "column": 36,
                             "durationMicroseconds": 0,
                             "functionName": "color",
-                            "line": 123,
+                            "line": 133,
                             "message": "Cannot access value for name FocusTimer"
                         },
                         {
@@ -234,7 +258,7 @@
                             "column": 35,
                             "durationMicroseconds": 0,
                             "functionName": "text",
-                            "line": 127,
+                            "line": 137,
                             "message": "Could not find property \"text\"."
                         },
                         {
@@ -242,7 +266,7 @@
                             "column": 42,
                             "durationMicroseconds": 0,
                             "functionName": "weight",
-                            "line": 130,
+                            "line": 140,
                             "message": "Could not find property \"weight\"."
                         },
                         {
@@ -250,7 +274,7 @@
                             "column": 38,
                             "durationMicroseconds": 0,
                             "functionName": "cursorShape",
-                            "line": 136,
+                            "line": 146,
                             "message": ""
                         },
                         {
@@ -258,7 +282,7 @@
                             "column": 36,
                             "durationMicroseconds": 0,
                             "functionName": "onClicked",
-                            "line": 137,
+                            "line": 147,
                             "message": "Cannot retrieve a non-object type by ID: root"
                         },
                         {
@@ -266,7 +290,7 @@
                             "column": 39,
                             "durationMicroseconds": 0,
                             "functionName": "fill",
-                            "line": 135,
+                            "line": 145,
                             "message": ""
                         },
                         {
@@ -274,7 +298,7 @@
                             "column": 27,
                             "durationMicroseconds": 0,
                             "functionName": "text",
-                            "line": 142,
+                            "line": 152,
                             "message": "Could not find property \"text\"."
                         },
                         {
@@ -282,7 +306,7 @@
                             "column": 32,
                             "durationMicroseconds": 0,
                             "functionName": "onClicked",
-                            "line": 143,
+                            "line": 153,
                             "message": "Could not find signal \"clicked\"."
                         },
                         {
@@ -290,7 +314,7 @@
                             "column": 27,
                             "durationMicroseconds": 0,
                             "functionName": "currentIndex",
-                            "line": 152,
+                            "line": 162,
                             "message": "Cannot retrieve a non-object type by ID: root"
                         },
                         {
@@ -298,7 +322,7 @@
                             "column": 31,
                             "durationMicroseconds": 0,
                             "functionName": "isFullscreen",
-                            "line": 155,
+                            "line": 166,
                             "message": "Cannot retrieve a non-object type by ID: root"
                         },
                         {
@@ -306,7 +330,7 @@
                             "column": 46,
                             "durationMicroseconds": 0,
                             "functionName": "onToggleFullscreenRequested",
-                            "line": 156,
+                            "line": 167,
                             "message": "Cannot retrieve a non-object type by ID: root"
                         }
                     ],

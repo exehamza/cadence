@@ -50,8 +50,15 @@ template <> constexpr inline auto cadence::AnalyticsViewModel::qt_create_metaobj
         "activeDaysLastYear",
         "currentStreakDays",
         "longestStreakDays",
-        "subjectDistribution",
+        "weekRangeLabel",
+        "weeklyGoals",
         "QVariantList",
+        "weeklyGoalLoggedSeconds",
+        "weeklyGoalTargetMinutes",
+        "weeklyGoalProgressRatio",
+        "weeklyGoalPercentage",
+        "weeklyGoalsCompletedCount",
+        "subjectDistribution",
         "heatmapCells",
         "heatmapMonthLabels",
         "upcomingExams"
@@ -80,14 +87,28 @@ template <> constexpr inline auto cadence::AnalyticsViewModel::qt_create_metaobj
         QtMocHelpers::PropertyData<int>(10, QMetaType::Int, QMC::DefaultPropertyFlags, 1),
         // property 'longestStreakDays'
         QtMocHelpers::PropertyData<int>(11, QMetaType::Int, QMC::DefaultPropertyFlags, 1),
+        // property 'weekRangeLabel'
+        QtMocHelpers::PropertyData<QString>(12, QMetaType::QString, QMC::DefaultPropertyFlags, 1),
+        // property 'weeklyGoals'
+        QtMocHelpers::PropertyData<QVariantList>(13, 0x80000000 | 14, QMC::DefaultPropertyFlags | QMC::EnumOrFlag, 1),
+        // property 'weeklyGoalLoggedSeconds'
+        QtMocHelpers::PropertyData<qint64>(15, QMetaType::LongLong, QMC::DefaultPropertyFlags, 1),
+        // property 'weeklyGoalTargetMinutes'
+        QtMocHelpers::PropertyData<int>(16, QMetaType::Int, QMC::DefaultPropertyFlags, 1),
+        // property 'weeklyGoalProgressRatio'
+        QtMocHelpers::PropertyData<double>(17, QMetaType::Double, QMC::DefaultPropertyFlags, 1),
+        // property 'weeklyGoalPercentage'
+        QtMocHelpers::PropertyData<int>(18, QMetaType::Int, QMC::DefaultPropertyFlags, 1),
+        // property 'weeklyGoalsCompletedCount'
+        QtMocHelpers::PropertyData<int>(19, QMetaType::Int, QMC::DefaultPropertyFlags, 1),
         // property 'subjectDistribution'
-        QtMocHelpers::PropertyData<QVariantList>(12, 0x80000000 | 13, QMC::DefaultPropertyFlags | QMC::EnumOrFlag, 1),
+        QtMocHelpers::PropertyData<QVariantList>(20, 0x80000000 | 14, QMC::DefaultPropertyFlags | QMC::EnumOrFlag, 1),
         // property 'heatmapCells'
-        QtMocHelpers::PropertyData<QVariantList>(14, 0x80000000 | 13, QMC::DefaultPropertyFlags | QMC::EnumOrFlag, 1),
+        QtMocHelpers::PropertyData<QVariantList>(21, 0x80000000 | 14, QMC::DefaultPropertyFlags | QMC::EnumOrFlag, 1),
         // property 'heatmapMonthLabels'
-        QtMocHelpers::PropertyData<QVariantList>(15, 0x80000000 | 13, QMC::DefaultPropertyFlags | QMC::EnumOrFlag, 1),
+        QtMocHelpers::PropertyData<QVariantList>(22, 0x80000000 | 14, QMC::DefaultPropertyFlags | QMC::EnumOrFlag, 1),
         // property 'upcomingExams'
-        QtMocHelpers::PropertyData<QVariantList>(16, 0x80000000 | 13, QMC::DefaultPropertyFlags | QMC::EnumOrFlag, 2),
+        QtMocHelpers::PropertyData<QVariantList>(23, 0x80000000 | 14, QMC::DefaultPropertyFlags | QMC::EnumOrFlag, 2),
     };
     QtMocHelpers::UintData qt_enums {
     };
@@ -133,10 +154,17 @@ void cadence::AnalyticsViewModel::qt_static_metacall(QObject *_o, QMetaObject::C
         case 2: *reinterpret_cast<int*>(_v) = _t->activeDaysLastYear(); break;
         case 3: *reinterpret_cast<int*>(_v) = _t->currentStreakDays(); break;
         case 4: *reinterpret_cast<int*>(_v) = _t->longestStreakDays(); break;
-        case 5: *reinterpret_cast<QVariantList*>(_v) = _t->subjectDistribution(); break;
-        case 6: *reinterpret_cast<QVariantList*>(_v) = _t->heatmapCells(); break;
-        case 7: *reinterpret_cast<QVariantList*>(_v) = _t->heatmapMonthLabels(); break;
-        case 8: *reinterpret_cast<QVariantList*>(_v) = _t->upcomingExams(); break;
+        case 5: *reinterpret_cast<QString*>(_v) = _t->weekRangeLabel(); break;
+        case 6: *reinterpret_cast<QVariantList*>(_v) = _t->weeklyGoals(); break;
+        case 7: *reinterpret_cast<qint64*>(_v) = _t->weeklyGoalLoggedSeconds(); break;
+        case 8: *reinterpret_cast<int*>(_v) = _t->weeklyGoalTargetMinutes(); break;
+        case 9: *reinterpret_cast<double*>(_v) = _t->weeklyGoalProgressRatio(); break;
+        case 10: *reinterpret_cast<int*>(_v) = _t->weeklyGoalPercentage(); break;
+        case 11: *reinterpret_cast<int*>(_v) = _t->weeklyGoalsCompletedCount(); break;
+        case 12: *reinterpret_cast<QVariantList*>(_v) = _t->subjectDistribution(); break;
+        case 13: *reinterpret_cast<QVariantList*>(_v) = _t->heatmapCells(); break;
+        case 14: *reinterpret_cast<QVariantList*>(_v) = _t->heatmapMonthLabels(); break;
+        case 15: *reinterpret_cast<QVariantList*>(_v) = _t->upcomingExams(); break;
         default: break;
         }
     }
@@ -181,7 +209,7 @@ int cadence::AnalyticsViewModel::qt_metacall(QMetaObject::Call _c, int _id, void
             || _c == QMetaObject::ResetProperty || _c == QMetaObject::BindableProperty
             || _c == QMetaObject::RegisterPropertyMetaType) {
         qt_static_metacall(this, _c, _id, _a);
-        _id -= 9;
+        _id -= 16;
     }
     return _id;
 }

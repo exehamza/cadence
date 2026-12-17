@@ -47,6 +47,7 @@ public:
     [[nodiscard]] std::vector<CalendarEvent> fetchCalendarEventsInRange(const QString& startDateIso,
                                                                         const QString& endDateIso) const;
     [[nodiscard]] std::optional<CalendarEvent> createCalendarEvent(const CalendarEvent& draft);
+    [[nodiscard]] bool updateCalendarEvent(const CalendarEvent& event);
     [[nodiscard]] bool deleteCalendarEvent(std::int64_t id);
 
     // --- Checklists & Nested Items ---

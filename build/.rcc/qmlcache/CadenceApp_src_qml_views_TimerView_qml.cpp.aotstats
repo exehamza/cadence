@@ -7,10 +7,18 @@
                     "entries": [
                         {
                             "codegenResult": 2,
+                            "column": 49,
+                            "durationMicroseconds": 0,
+                            "functionName": "blocksSpaceShortcut",
+                            "line": 14,
+                            "message": "Cannot retrieve a non-object type by ID: subjectPicker"
+                        },
+                        {
+                            "codegenResult": 2,
                             "column": 51,
                             "durationMicroseconds": 0,
                             "functionName": "effectiveAccentColor",
-                            "line": 16,
+                            "line": 17,
                             "message": "Cannot access value for name FocusTimer"
                         },
                         {
@@ -18,7 +26,7 @@
                             "column": 16,
                             "durationMicroseconds": 0,
                             "functionName": "color",
-                            "line": 25,
+                            "line": 26,
                             "message": "Cannot access value for name FocusTimer"
                         },
                         {
@@ -26,23 +34,23 @@
                             "column": 23,
                             "durationMicroseconds": 0,
                             "functionName": "fill",
-                            "line": 24,
+                            "line": 25,
                             "message": ""
                         },
                         {
                             "codegenResult": 2,
                             "column": 18,
-                            "durationMicroseconds": 0,
+                            "durationMicroseconds": 1000,
                             "functionName": "visible",
-                            "line": 30,
+                            "line": 31,
                             "message": "Cannot access value for name FocusTimer"
                         },
                         {
                             "codegenResult": 2,
                             "column": 17,
-                            "durationMicroseconds": 0,
+                            "durationMicroseconds": 1000,
                             "functionName": "source",
-                            "line": 32,
+                            "line": 33,
                             "message": "Cannot access value for name FocusTimer"
                         },
                         {
@@ -50,7 +58,7 @@
                             "column": 19,
                             "durationMicroseconds": 0,
                             "functionName": "fillMode",
-                            "line": 33,
+                            "line": 34,
                             "message": ""
                         },
                         {
@@ -58,7 +66,7 @@
                             "column": 23,
                             "durationMicroseconds": 0,
                             "functionName": "fill",
-                            "line": 29,
+                            "line": 30,
                             "message": ""
                         },
                         {
@@ -66,7 +74,7 @@
                             "column": 45,
                             "durationMicroseconds": 0,
                             "functionName": "activeVideo",
-                            "line": 40,
+                            "line": 41,
                             "message": "Cannot access value for name FocusTimer"
                         },
                         {
@@ -74,7 +82,7 @@
                             "column": 17,
                             "durationMicroseconds": 0,
                             "functionName": "source",
-                            "line": 42,
+                            "line": 43,
                             "message": "Cannot access value for name FocusTimer"
                         },
                         {
@@ -82,7 +90,7 @@
                             "column": 16,
                             "durationMicroseconds": 0,
                             "functionName": "loops",
-                            "line": 43,
+                            "line": 44,
                             "message": ""
                         },
                         {
@@ -90,7 +98,7 @@
                             "column": 22,
                             "durationMicroseconds": 0,
                             "functionName": "videoOutput",
-                            "line": 48,
+                            "line": 49,
                             "message": ""
                         },
                         {
@@ -98,7 +106,7 @@
                             "column": 31,
                             "durationMicroseconds": 0,
                             "functionName": "onActiveVideoChanged",
-                            "line": 50,
+                            "line": 51,
                             "message": ""
                         },
                         {
@@ -106,7 +114,7 @@
                             "column": 26,
                             "durationMicroseconds": 0,
                             "functionName": "onSourceChanged",
-                            "line": 54,
+                            "line": 55,
                             "message": ""
                         },
                         {
@@ -114,7 +122,7 @@
                             "column": 18,
                             "durationMicroseconds": 0,
                             "functionName": "visible",
-                            "line": 62,
+                            "line": 63,
                             "message": ""
                         },
                         {
@@ -122,7 +130,7 @@
                             "column": 19,
                             "durationMicroseconds": 0,
                             "functionName": "fillMode",
-                            "line": 63,
+                            "line": 64,
                             "message": ""
                         },
                         {
@@ -130,7 +138,7 @@
                             "column": 23,
                             "durationMicroseconds": 0,
                             "functionName": "fill",
-                            "line": 61,
+                            "line": 62,
                             "message": ""
                         },
                         {
@@ -138,7 +146,7 @@
                             "column": 18,
                             "durationMicroseconds": 0,
                             "functionName": "visible",
-                            "line": 69,
+                            "line": 70,
                             "message": "Cannot access value for name FocusTimer"
                         },
                         {
@@ -146,7 +154,7 @@
                             "column": 23,
                             "durationMicroseconds": 0,
                             "functionName": "fill",
-                            "line": 68,
+                            "line": 69,
                             "message": ""
                         },
                         {
@@ -154,7 +162,7 @@
                             "column": 17,
                             "durationMicroseconds": 0,
                             "functionName": "volume",
-                            "line": 79,
+                            "line": 80,
                             "message": "Cannot access value for name FocusTimer"
                         },
                         {
@@ -162,7 +170,7 @@
                             "column": 35,
                             "durationMicroseconds": 0,
                             "functionName": "onRunningChanged",
-                            "line": 85,
+                            "line": 86,
                             "message": "Cannot access value for name FocusTimer"
                         },
                         {
@@ -170,7 +178,7 @@
                             "column": 30,
                             "durationMicroseconds": 0,
                             "functionName": "type",
-                            "line": 84,
+                            "line": 85,
                             "message": ""
                         },
                         {
@@ -178,7 +186,7 @@
                             "column": 17,
                             "durationMicroseconds": 0,
                             "functionName": "source",
-                            "line": 96,
+                            "line": 97,
                             "message": "Cannot access value for name FocusTimer"
                         },
                         {
@@ -186,7 +194,7 @@
                             "column": 16,
                             "durationMicroseconds": 0,
                             "functionName": "loops",
-                            "line": 97,
+                            "line": 98,
                             "message": ""
                         },
                         {
@@ -194,7 +202,7 @@
                             "column": 22,
                             "durationMicroseconds": 0,
                             "functionName": "audioOutput",
-                            "line": 98,
+                            "line": 99,
                             "message": ""
                         },
                         {
@@ -202,14 +210,6 @@
                             "column": 17,
                             "durationMicroseconds": 0,
                             "functionName": "target",
-                            "line": 102,
-                            "message": "Cannot access value for name FocusTimer"
-                        },
-                        {
-                            "codegenResult": 2,
-                            "column": 9,
-                            "durationMicroseconds": 0,
-                            "functionName": "onShouldPlayFocusAudioChanged",
                             "line": 103,
                             "message": "Cannot access value for name FocusTimer"
                         },
@@ -217,8 +217,16 @@
                             "codegenResult": 2,
                             "column": 9,
                             "durationMicroseconds": 0,
+                            "functionName": "onShouldPlayFocusAudioChanged",
+                            "line": 104,
+                            "message": "Cannot access value for name FocusTimer"
+                        },
+                        {
+                            "codegenResult": 2,
+                            "column": 9,
+                            "durationMicroseconds": 0,
                             "functionName": "onFocusSessionLogged",
-                            "line": 108,
+                            "line": 109,
                             "message": "Functions without type annotations won't be compiled"
                         },
                         {
@@ -226,15 +234,23 @@
                             "column": 9,
                             "durationMicroseconds": 0,
                             "functionName": "onSessionDiscardedUnassigned",
-                            "line": 111,
+                            "line": 112,
                             "message": "Functions without type annotations won't be compiled"
+                        },
+                        {
+                            "codegenResult": 2,
+                            "column": 9,
+                            "durationMicroseconds": 0,
+                            "functionName": "onBreakFinished",
+                            "line": 115,
+                            "message": "Cannot generate efficient code for call to untyped JavaScript function"
                         },
                         {
                             "codegenResult": 0,
                             "column": 22,
                             "durationMicroseconds": 0,
                             "functionName": "top",
-                            "line": 121,
+                            "line": 125,
                             "message": ""
                         },
                         {
@@ -242,7 +258,7 @@
                             "column": 23,
                             "durationMicroseconds": 0,
                             "functionName": "left",
-                            "line": 122,
+                            "line": 126,
                             "message": ""
                         },
                         {
@@ -250,7 +266,7 @@
                             "column": 24,
                             "durationMicroseconds": 0,
                             "functionName": "right",
-                            "line": 123,
+                            "line": 127,
                             "message": ""
                         },
                         {
@@ -258,7 +274,7 @@
                             "column": 28,
                             "durationMicroseconds": 0,
                             "functionName": "implicitWidth",
-                            "line": 129,
+                            "line": 133,
                             "message": ""
                         },
                         {
@@ -266,7 +282,7 @@
                             "column": 20,
                             "durationMicroseconds": 0,
                             "functionName": "color",
-                            "line": 132,
+                            "line": 136,
                             "message": "Cannot generate efficient code for internal conversion with incompatible or ambiguous types: call to method rgba, returning QVariant -> QColor stored as QVariant"
                         },
                         {
@@ -274,7 +290,7 @@
                             "column": 35,
                             "durationMicroseconds": 0,
                             "functionName": "centerIn",
-                            "line": 138,
+                            "line": 142,
                             "message": ""
                         },
                         {
@@ -282,7 +298,7 @@
                             "column": 28,
                             "durationMicroseconds": 0,
                             "functionName": "model",
-                            "line": 142,
+                            "line": 146,
                             "message": "Cannot access value for name FocusTimer"
                         },
                         {
@@ -290,7 +306,7 @@
                             "column": 58,
                             "durationMicroseconds": 0,
                             "functionName": "selected",
-                            "line": 148,
+                            "line": 152,
                             "message": "Cannot access value for name FocusTimer"
                         },
                         {
@@ -298,7 +314,7 @@
                             "column": 40,
                             "durationMicroseconds": 0,
                             "functionName": "implicitWidth",
-                            "line": 149,
+                            "line": 153,
                             "message": "Cannot retrieve a non-object type by ID: modeText"
                         },
                         {
@@ -306,7 +322,7 @@
                             "column": 32,
                             "durationMicroseconds": 0,
                             "functionName": "color",
-                            "line": 152,
+                            "line": 156,
                             "message": "Cannot access value for name timerView"
                         },
                         {
@@ -314,7 +330,7 @@
                             "column": 35,
                             "durationMicroseconds": 0,
                             "functionName": "text",
-                            "line": 157,
+                            "line": 161,
                             "message": "Could not find property \"text\"."
                         },
                         {
@@ -322,7 +338,7 @@
                             "column": 36,
                             "durationMicroseconds": 0,
                             "functionName": "color",
-                            "line": 158,
+                            "line": 162,
                             "message": "Could not find property \"color\"."
                         },
                         {
@@ -330,7 +346,7 @@
                             "column": 47,
                             "durationMicroseconds": 0,
                             "functionName": "centerIn",
-                            "line": 156,
+                            "line": 160,
                             "message": "Could not find property \"centerIn\"."
                         },
                         {
@@ -338,7 +354,7 @@
                             "column": 42,
                             "durationMicroseconds": 0,
                             "functionName": "weight",
-                            "line": 160,
+                            "line": 164,
                             "message": "Could not find property \"weight\"."
                         },
                         {
@@ -346,7 +362,7 @@
                             "column": 42,
                             "durationMicroseconds": 0,
                             "functionName": "cursorShape",
-                            "line": 165,
+                            "line": 169,
                             "message": ""
                         },
                         {
@@ -354,7 +370,7 @@
                             "column": 40,
                             "durationMicroseconds": 0,
                             "functionName": "onClicked",
-                            "line": 166,
+                            "line": 170,
                             "message": "Cannot access value for name FocusTimer"
                         },
                         {
@@ -362,7 +378,7 @@
                             "column": 43,
                             "durationMicroseconds": 0,
                             "functionName": "fill",
-                            "line": 164,
+                            "line": 168,
                             "message": ""
                         },
                         {
@@ -370,7 +386,7 @@
                             "column": 28,
                             "durationMicroseconds": 0,
                             "functionName": "implicitWidth",
-                            "line": 175,
+                            "line": 179,
                             "message": ""
                         },
                         {
@@ -378,7 +394,7 @@
                             "column": 20,
                             "durationMicroseconds": 0,
                             "functionName": "color",
-                            "line": 178,
+                            "line": 182,
                             "message": "Cannot generate efficient code for internal conversion with incompatible or ambiguous types: call to method rgba, returning QVariant -> QColor stored as QVariant"
                         },
                         {
@@ -386,7 +402,7 @@
                             "column": 27,
                             "durationMicroseconds": 0,
                             "functionName": "color",
-                            "line": 179,
+                            "line": 183,
                             "message": "Cannot access value for name FocusTimer"
                         },
                         {
@@ -394,7 +410,7 @@
                             "column": 35,
                             "durationMicroseconds": 0,
                             "functionName": "centerIn",
-                            "line": 184,
+                            "line": 188,
                             "message": ""
                         },
                         {
@@ -402,7 +418,7 @@
                             "column": 28,
                             "durationMicroseconds": 0,
                             "functionName": "color",
-                            "line": 191,
+                            "line": 195,
                             "message": "Cannot access value for name FocusTimer"
                         },
                         {
@@ -410,7 +426,7 @@
                             "column": 27,
                             "durationMicroseconds": 0,
                             "functionName": "text",
-                            "line": 195,
+                            "line": 199,
                             "message": "Could not find property \"text\"."
                         },
                         {
@@ -418,7 +434,7 @@
                             "column": 34,
                             "durationMicroseconds": 0,
                             "functionName": "weight",
-                            "line": 198,
+                            "line": 202,
                             "message": "Could not find property \"weight\"."
                         },
                         {
@@ -426,7 +442,7 @@
                             "column": 30,
                             "durationMicroseconds": 0,
                             "functionName": "cursorShape",
-                            "line": 210,
+                            "line": 214,
                             "message": ""
                         },
                         {
@@ -434,7 +450,7 @@
                             "column": 28,
                             "durationMicroseconds": 0,
                             "functionName": "onClicked",
-                            "line": 211,
+                            "line": 215,
                             "message": "Cannot retrieve a non-object type by ID: subjectPicker"
                         },
                         {
@@ -442,7 +458,7 @@
                             "column": 31,
                             "durationMicroseconds": 0,
                             "functionName": "fill",
-                            "line": 209,
+                            "line": 213,
                             "message": ""
                         },
                         {
@@ -450,7 +466,7 @@
                             "column": 19,
                             "durationMicroseconds": 0,
                             "functionName": "text",
-                            "line": 219,
+                            "line": 223,
                             "message": "Could not find property \"text\"."
                         },
                         {
@@ -458,7 +474,7 @@
                             "column": 24,
                             "durationMicroseconds": 0,
                             "functionName": "onClicked",
-                            "line": 220,
+                            "line": 224,
                             "message": "Could not find signal \"clicked\"."
                         },
                         {
@@ -466,7 +482,7 @@
                             "column": 24,
                             "durationMicroseconds": 0,
                             "functionName": "color",
-                            "line": 223,
+                            "line": 227,
                             "message": "Cannot access value for name timerView"
                         },
                         {
@@ -474,7 +490,7 @@
                             "column": 23,
                             "durationMicroseconds": 0,
                             "functionName": "text",
-                            "line": 229,
+                            "line": 233,
                             "message": "Could not find property \"text\"."
                         },
                         {
@@ -482,7 +498,7 @@
                             "column": 38,
                             "durationMicroseconds": 0,
                             "functionName": "horizontalAlignment",
-                            "line": 233,
+                            "line": 237,
                             "message": "Could not find property \"horizontalAlignment\"."
                         },
                         {
@@ -490,7 +506,7 @@
                             "column": 36,
                             "durationMicroseconds": 0,
                             "functionName": "verticalAlignment",
-                            "line": 234,
+                            "line": 238,
                             "message": "Could not find property \"verticalAlignment\"."
                         },
                         {
@@ -498,7 +514,7 @@
                             "column": 30,
                             "durationMicroseconds": 0,
                             "functionName": "weight",
-                            "line": 232,
+                            "line": 236,
                             "message": "Could not find property \"weight\"."
                         },
                         {
@@ -506,7 +522,7 @@
                             "column": 19,
                             "durationMicroseconds": 0,
                             "functionName": "text",
-                            "line": 242,
+                            "line": 246,
                             "message": "Could not find property \"text\"."
                         },
                         {
@@ -514,7 +530,7 @@
                             "column": 24,
                             "durationMicroseconds": 0,
                             "functionName": "onClicked",
-                            "line": 243,
+                            "line": 247,
                             "message": "Could not find signal \"clicked\"."
                         },
                         {
@@ -522,7 +538,7 @@
                             "column": 24,
                             "durationMicroseconds": 0,
                             "functionName": "color",
-                            "line": 246,
+                            "line": 250,
                             "message": "Cannot generate efficient code for internal conversion with incompatible or ambiguous types: call to method rgba, returning QVariant -> QColor stored as QVariant"
                         },
                         {
@@ -530,7 +546,7 @@
                             "column": 23,
                             "durationMicroseconds": 0,
                             "functionName": "text",
-                            "line": 250,
+                            "line": 254,
                             "message": "Could not find property \"text\"."
                         },
                         {
@@ -538,7 +554,7 @@
                             "column": 38,
                             "durationMicroseconds": 0,
                             "functionName": "horizontalAlignment",
-                            "line": 254,
+                            "line": 258,
                             "message": "Could not find property \"horizontalAlignment\"."
                         },
                         {
@@ -546,7 +562,7 @@
                             "column": 36,
                             "durationMicroseconds": 0,
                             "functionName": "verticalAlignment",
-                            "line": 255,
+                            "line": 259,
                             "message": "Could not find property \"verticalAlignment\"."
                         },
                         {
@@ -554,7 +570,7 @@
                             "column": 30,
                             "durationMicroseconds": 0,
                             "functionName": "weight",
-                            "line": 253,
+                            "line": 257,
                             "message": "Could not find property \"weight\"."
                         },
                         {
@@ -562,7 +578,7 @@
                             "column": 27,
                             "durationMicroseconds": 0,
                             "functionName": "centerIn",
-                            "line": 266,
+                            "line": 270,
                             "message": ""
                         },
                         {
@@ -570,7 +586,7 @@
                             "column": 23,
                             "durationMicroseconds": 0,
                             "functionName": "progress",
-                            "line": 271,
+                            "line": 275,
                             "message": "Cannot access value for name FocusTimer"
                         },
                         {
@@ -578,7 +594,7 @@
                             "column": 23,
                             "durationMicroseconds": 0,
                             "functionName": "timeText",
-                            "line": 272,
+                            "line": 276,
                             "message": "Cannot access value for name FocusTimer"
                         },
                         {
@@ -586,7 +602,7 @@
                             "column": 25,
                             "durationMicroseconds": 0,
                             "functionName": "phaseLabel",
-                            "line": 273,
+                            "line": 277,
                             "message": "Cannot access value for name FocusTimer"
                         },
                         {
@@ -594,7 +610,7 @@
                             "column": 24,
                             "durationMicroseconds": 0,
                             "functionName": "modeLabel",
-                            "line": 274,
+                            "line": 280,
                             "message": "Cannot access value for name FocusTimer"
                         },
                         {
@@ -602,7 +618,7 @@
                             "column": 26,
                             "durationMicroseconds": 0,
                             "functionName": "subjectName",
-                            "line": 275,
+                            "line": 281,
                             "message": "Cannot access value for name FocusTimer"
                         },
                         {
@@ -610,7 +626,7 @@
                             "column": 26,
                             "durationMicroseconds": 0,
                             "functionName": "accentColor",
-                            "line": 276,
+                            "line": 282,
                             "message": ""
                         },
                         {
@@ -618,15 +634,87 @@
                             "column": 31,
                             "durationMicroseconds": 0,
                             "functionName": "alignment",
-                            "line": 270,
+                            "line": 274,
                             "message": ""
+                        },
+                        {
+                            "codegenResult": 2,
+                            "column": 22,
+                            "durationMicroseconds": 0,
+                            "functionName": "visible",
+                            "line": 288,
+                            "message": "Cannot access value for name FocusTimer"
                         },
                         {
                             "codegenResult": 0,
                             "column": 31,
                             "durationMicroseconds": 0,
                             "functionName": "alignment",
-                            "line": 281,
+                            "line": 287,
+                            "message": ""
+                        },
+                        {
+                            "codegenResult": 0,
+                            "column": 35,
+                            "durationMicroseconds": 0,
+                            "functionName": "alignment",
+                            "line": 292,
+                            "message": ""
+                        },
+                        {
+                            "codegenResult": 2,
+                            "column": 28,
+                            "durationMicroseconds": 0,
+                            "functionName": "model",
+                            "line": 296,
+                            "message": "Cannot access value for name FocusTimer"
+                        },
+                        {
+                            "codegenResult": 2,
+                            "column": 59,
+                            "durationMicroseconds": 0,
+                            "functionName": "completed",
+                            "line": 299,
+                            "message": "Cannot access value for name FocusTimer"
+                        },
+                        {
+                            "codegenResult": 2,
+                            "column": 32,
+                            "durationMicroseconds": 0,
+                            "functionName": "color",
+                            "line": 303,
+                            "message": "Cannot access value for name timerView"
+                        },
+                        {
+                            "codegenResult": 2,
+                            "column": 23,
+                            "durationMicroseconds": 0,
+                            "functionName": "text",
+                            "line": 312,
+                            "message": "Could not find property \"text\"."
+                        },
+                        {
+                            "codegenResult": 0,
+                            "column": 35,
+                            "durationMicroseconds": 0,
+                            "functionName": "alignment",
+                            "line": 311,
+                            "message": ""
+                        },
+                        {
+                            "codegenResult": 2,
+                            "column": 30,
+                            "durationMicroseconds": 0,
+                            "functionName": "weight",
+                            "line": 318,
+                            "message": "Could not find property \"weight\"."
+                        },
+                        {
+                            "codegenResult": 0,
+                            "column": 31,
+                            "durationMicroseconds": 0,
+                            "functionName": "alignment",
+                            "line": 324,
                             "message": ""
                         },
                         {
@@ -634,7 +722,7 @@
                             "column": 28,
                             "durationMicroseconds": 0,
                             "functionName": "onClicked",
-                            "line": 288,
+                            "line": 331,
                             "message": "Could not find signal \"clicked\"."
                         },
                         {
@@ -642,7 +730,7 @@
                             "column": 28,
                             "durationMicroseconds": 0,
                             "functionName": "color",
-                            "line": 292,
+                            "line": 335,
                             "message": "Cannot access value for name timerView"
                         },
                         {
@@ -650,7 +738,7 @@
                             "column": 27,
                             "durationMicroseconds": 0,
                             "functionName": "text",
-                            "line": 295,
+                            "line": 338,
                             "message": "Could not find property \"text\"."
                         },
                         {
@@ -658,7 +746,7 @@
                             "column": 42,
                             "durationMicroseconds": 0,
                             "functionName": "horizontalAlignment",
-                            "line": 303,
+                            "line": 346,
                             "message": "Could not find property \"horizontalAlignment\"."
                         },
                         {
@@ -666,7 +754,7 @@
                             "column": 40,
                             "durationMicroseconds": 0,
                             "functionName": "verticalAlignment",
-                            "line": 304,
+                            "line": 347,
                             "message": "Could not find property \"verticalAlignment\"."
                         },
                         {
@@ -674,7 +762,7 @@
                             "column": 34,
                             "durationMicroseconds": 0,
                             "functionName": "weight",
-                            "line": 302,
+                            "line": 345,
                             "message": "Could not find property \"weight\"."
                         },
                         {
@@ -682,7 +770,7 @@
                             "column": 26,
                             "durationMicroseconds": 0,
                             "functionName": "visible",
-                            "line": 310,
+                            "line": 353,
                             "message": "Could not find property \"visible\"."
                         },
                         {
@@ -690,7 +778,7 @@
                             "column": 28,
                             "durationMicroseconds": 0,
                             "functionName": "onClicked",
-                            "line": 314,
+                            "line": 357,
                             "message": "Could not find signal \"clicked\"."
                         },
                         {
@@ -698,7 +786,7 @@
                             "column": 28,
                             "durationMicroseconds": 0,
                             "functionName": "color",
-                            "line": 318,
+                            "line": 361,
                             "message": "Cannot generate efficient code for internal conversion with incompatible or ambiguous types: call to method rgba, returning QVariant -> QColor stored as QVariant"
                         },
                         {
@@ -706,7 +794,7 @@
                             "column": 27,
                             "durationMicroseconds": 0,
                             "functionName": "text",
-                            "line": 323,
+                            "line": 366,
                             "message": "Could not find property \"text\"."
                         },
                         {
@@ -714,7 +802,7 @@
                             "column": 42,
                             "durationMicroseconds": 0,
                             "functionName": "horizontalAlignment",
-                            "line": 327,
+                            "line": 370,
                             "message": "Could not find property \"horizontalAlignment\"."
                         },
                         {
@@ -722,7 +810,7 @@
                             "column": 40,
                             "durationMicroseconds": 0,
                             "functionName": "verticalAlignment",
-                            "line": 328,
+                            "line": 371,
                             "message": "Could not find property \"verticalAlignment\"."
                         },
                         {
@@ -730,7 +818,7 @@
                             "column": 34,
                             "durationMicroseconds": 0,
                             "functionName": "weight",
-                            "line": 326,
+                            "line": 369,
                             "message": "Could not find property \"weight\"."
                         },
                         {
@@ -738,7 +826,7 @@
                             "column": 26,
                             "durationMicroseconds": 0,
                             "functionName": "visible",
-                            "line": 334,
+                            "line": 377,
                             "message": "Could not find property \"visible\"."
                         },
                         {
@@ -746,7 +834,7 @@
                             "column": 28,
                             "durationMicroseconds": 0,
                             "functionName": "onClicked",
-                            "line": 337,
+                            "line": 380,
                             "message": "Could not find signal \"clicked\"."
                         },
                         {
@@ -754,7 +842,7 @@
                             "column": 28,
                             "durationMicroseconds": 0,
                             "functionName": "color",
-                            "line": 341,
+                            "line": 384,
                             "message": "Cannot generate efficient code for internal conversion with incompatible or ambiguous types: call to method rgba, returning QVariant -> QColor stored as QVariant"
                         },
                         {
@@ -762,7 +850,7 @@
                             "column": 42,
                             "durationMicroseconds": 0,
                             "functionName": "horizontalAlignment",
-                            "line": 348,
+                            "line": 391,
                             "message": "Could not find property \"horizontalAlignment\"."
                         },
                         {
@@ -770,7 +858,7 @@
                             "column": 40,
                             "durationMicroseconds": 0,
                             "functionName": "verticalAlignment",
-                            "line": 349,
+                            "line": 392,
                             "message": "Could not find property \"verticalAlignment\"."
                         },
                         {
@@ -778,7 +866,23 @@
                             "column": 22,
                             "durationMicroseconds": 0,
                             "functionName": "visible",
-                            "line": 357,
+                            "line": 399,
+                            "message": "Could not find property \"visible\"."
+                        },
+                        {
+                            "codegenResult": 0,
+                            "column": 31,
+                            "durationMicroseconds": 0,
+                            "functionName": "alignment",
+                            "line": 398,
+                            "message": ""
+                        },
+                        {
+                            "codegenResult": 2,
+                            "column": 22,
+                            "durationMicroseconds": 0,
+                            "functionName": "visible",
+                            "line": 408,
                             "message": "Cannot access value for name FocusTimer"
                         },
                         {
@@ -786,7 +890,7 @@
                             "column": 28,
                             "durationMicroseconds": 0,
                             "functionName": "implicitWidth",
-                            "line": 358,
+                            "line": 409,
                             "message": ""
                         },
                         {
@@ -794,7 +898,7 @@
                             "column": 20,
                             "durationMicroseconds": 0,
                             "functionName": "color",
-                            "line": 361,
+                            "line": 412,
                             "message": "Cannot generate efficient code for internal conversion with incompatible or ambiguous types: call to method rgba, returning QVariant -> QColor stored as QVariant"
                         },
                         {
@@ -802,7 +906,7 @@
                             "column": 31,
                             "durationMicroseconds": 0,
                             "functionName": "alignment",
-                            "line": 356,
+                            "line": 407,
                             "message": ""
                         },
                         {
@@ -810,7 +914,7 @@
                             "column": 35,
                             "durationMicroseconds": 0,
                             "functionName": "centerIn",
-                            "line": 367,
+                            "line": 418,
                             "message": ""
                         },
                         {
@@ -818,7 +922,7 @@
                             "column": 27,
                             "durationMicroseconds": 0,
                             "functionName": "text",
-                            "line": 371,
+                            "line": 422,
                             "message": "Could not find property \"text\"."
                         },
                         {
@@ -826,7 +930,7 @@
                             "column": 34,
                             "durationMicroseconds": 0,
                             "functionName": "weight",
-                            "line": 374,
+                            "line": 425,
                             "message": "Could not find property \"weight\"."
                         },
                         {
@@ -834,7 +938,7 @@
                             "column": 32,
                             "durationMicroseconds": 0,
                             "functionName": "onClicked",
-                            "line": 379,
+                            "line": 430,
                             "message": "Could not find signal \"clicked\"."
                         },
                         {
@@ -842,7 +946,7 @@
                             "column": 38,
                             "durationMicroseconds": 0,
                             "functionName": "weight",
-                            "line": 388,
+                            "line": 439,
                             "message": "Could not find property \"weight\"."
                         },
                         {
@@ -850,7 +954,7 @@
                             "column": 32,
                             "durationMicroseconds": 0,
                             "functionName": "onClicked",
-                            "line": 396,
+                            "line": 447,
                             "message": "Could not find signal \"clicked\"."
                         },
                         {
@@ -858,7 +962,7 @@
                             "column": 16,
                             "durationMicroseconds": 0,
                             "functionName": "color",
-                            "line": 417,
+                            "line": 468,
                             "message": "Cannot generate efficient code for internal conversion with incompatible or ambiguous types: call to method rgba, returning QVariant -> QColor stored as QVariant"
                         },
                         {
@@ -866,7 +970,7 @@
                             "column": 18,
                             "durationMicroseconds": 0,
                             "functionName": "visible",
-                            "line": 420,
+                            "line": 471,
                             "message": ""
                         },
                         {
@@ -874,7 +978,7 @@
                             "column": 18,
                             "durationMicroseconds": 0,
                             "functionName": "opacity",
-                            "line": 421,
+                            "line": 472,
                             "message": ""
                         },
                         {
@@ -882,7 +986,7 @@
                             "column": 22,
                             "durationMicroseconds": 0,
                             "functionName": "top",
-                            "line": 412,
+                            "line": 463,
                             "message": ""
                         },
                         {
@@ -890,7 +994,7 @@
                             "column": 25,
                             "durationMicroseconds": 0,
                             "functionName": "bottom",
-                            "line": 413,
+                            "line": 464,
                             "message": ""
                         },
                         {
@@ -898,7 +1002,7 @@
                             "column": 24,
                             "durationMicroseconds": 0,
                             "functionName": "right",
-                            "line": 414,
+                            "line": 465,
                             "message": ""
                         },
                         {
@@ -906,7 +1010,7 @@
                             "column": 28,
                             "durationMicroseconds": 0,
                             "functionName": "contentHeight",
-                            "line": 430,
+                            "line": 481,
                             "message": ""
                         },
                         {
@@ -914,7 +1018,7 @@
                             "column": 27,
                             "durationMicroseconds": 0,
                             "functionName": "fill",
-                            "line": 428,
+                            "line": 479,
                             "message": ""
                         },
                         {
@@ -922,7 +1026,7 @@
                             "column": 24,
                             "durationMicroseconds": 0,
                             "functionName": "width",
-                            "line": 435,
+                            "line": 486,
                             "message": ""
                         },
                         {
@@ -930,7 +1034,7 @@
                             "column": 34,
                             "durationMicroseconds": 0,
                             "functionName": "weight",
-                            "line": 442,
+                            "line": 493,
                             "message": "Could not find property \"weight\"."
                         },
                         {
@@ -938,7 +1042,7 @@
                             "column": 32,
                             "durationMicroseconds": 0,
                             "functionName": "value",
-                            "line": 456,
+                            "line": 507,
                             "message": "Could not find property \"value\"."
                         },
                         {
@@ -946,7 +1050,7 @@
                             "column": 42,
                             "durationMicroseconds": 0,
                             "functionName": "onValueModified",
-                            "line": 457,
+                            "line": 508,
                             "message": "Could not find signal \"valueModified\"."
                         },
                         {
@@ -954,7 +1058,7 @@
                             "column": 32,
                             "durationMicroseconds": 0,
                             "functionName": "value",
-                            "line": 472,
+                            "line": 523,
                             "message": "Could not find property \"value\"."
                         },
                         {
@@ -962,7 +1066,7 @@
                             "column": 42,
                             "durationMicroseconds": 0,
                             "functionName": "onValueModified",
-                            "line": 473,
+                            "line": 524,
                             "message": "Could not find signal \"valueModified\"."
                         },
                         {
@@ -970,7 +1074,7 @@
                             "column": 32,
                             "durationMicroseconds": 0,
                             "functionName": "value",
-                            "line": 488,
+                            "line": 539,
                             "message": "Could not find property \"value\"."
                         },
                         {
@@ -978,7 +1082,63 @@
                             "column": 42,
                             "durationMicroseconds": 0,
                             "functionName": "onValueModified",
-                            "line": 489,
+                            "line": 540,
+                            "message": "Could not find signal \"valueModified\"."
+                        },
+                        {
+                            "codegenResult": 2,
+                            "column": 32,
+                            "durationMicroseconds": 0,
+                            "functionName": "value",
+                            "line": 555,
+                            "message": "Could not find property \"value\"."
+                        },
+                        {
+                            "codegenResult": 2,
+                            "column": 42,
+                            "durationMicroseconds": 0,
+                            "functionName": "onValueModified",
+                            "line": 556,
+                            "message": "Could not find signal \"valueModified\"."
+                        },
+                        {
+                            "codegenResult": 2,
+                            "column": 27,
+                            "durationMicroseconds": 0,
+                            "functionName": "text",
+                            "line": 561,
+                            "message": "Could not find property \"text\"."
+                        },
+                        {
+                            "codegenResult": 2,
+                            "column": 30,
+                            "durationMicroseconds": 0,
+                            "functionName": "enabled",
+                            "line": 562,
+                            "message": "Could not find property \"enabled\"."
+                        },
+                        {
+                            "codegenResult": 2,
+                            "column": 32,
+                            "durationMicroseconds": 0,
+                            "functionName": "onClicked",
+                            "line": 564,
+                            "message": "Could not find signal \"clicked\"."
+                        },
+                        {
+                            "codegenResult": 2,
+                            "column": 32,
+                            "durationMicroseconds": 0,
+                            "functionName": "value",
+                            "line": 578,
+                            "message": "Could not find property \"value\"."
+                        },
+                        {
+                            "codegenResult": 2,
+                            "column": 42,
+                            "durationMicroseconds": 0,
+                            "functionName": "onValueModified",
+                            "line": 579,
                             "message": "Could not find signal \"valueModified\"."
                         },
                         {
@@ -986,7 +1146,7 @@
                             "column": 34,
                             "durationMicroseconds": 0,
                             "functionName": "weight",
-                            "line": 499,
+                            "line": 589,
                             "message": "Could not find property \"weight\"."
                         },
                         {
@@ -994,7 +1154,7 @@
                             "column": 32,
                             "durationMicroseconds": 0,
                             "functionName": "model",
-                            "line": 506,
+                            "line": 596,
                             "message": "Cannot generate efficient code for storing an array in a non-sequence type"
                         },
                         {
@@ -1002,15 +1162,15 @@
                             "column": 36,
                             "durationMicroseconds": 0,
                             "functionName": "color",
-                            "line": 512,
+                            "line": 602,
                             "message": ""
                         },
                         {
                             "codegenResult": 2,
                             "column": 43,
-                            "durationMicroseconds": 0,
+                            "durationMicroseconds": 1000,
                             "functionName": "color",
-                            "line": 513,
+                            "line": 603,
                             "message": "Cannot access value for name FocusTimer"
                         },
                         {
@@ -1018,15 +1178,15 @@
                             "column": 46,
                             "durationMicroseconds": 0,
                             "functionName": "cursorShape",
-                            "line": 520,
+                            "line": 610,
                             "message": ""
                         },
                         {
                             "codegenResult": 2,
                             "column": 44,
-                            "durationMicroseconds": 0,
+                            "durationMicroseconds": 1000,
                             "functionName": "onClicked",
-                            "line": 521,
+                            "line": 611,
                             "message": "Cannot access value for name FocusTimer"
                         },
                         {
@@ -1034,7 +1194,7 @@
                             "column": 47,
                             "durationMicroseconds": 0,
                             "functionName": "fill",
-                            "line": 519,
+                            "line": 609,
                             "message": ""
                         },
                         {
@@ -1042,7 +1202,7 @@
                             "column": 36,
                             "durationMicroseconds": 0,
                             "functionName": "onClicked",
-                            "line": 537,
+                            "line": 627,
                             "message": "Could not find signal \"clicked\"."
                         },
                         {
@@ -1050,7 +1210,7 @@
                             "column": 36,
                             "durationMicroseconds": 0,
                             "functionName": "onClicked",
-                            "line": 542,
+                            "line": 632,
                             "message": "Could not find signal \"clicked\"."
                         },
                         {
@@ -1058,7 +1218,7 @@
                             "column": 30,
                             "durationMicroseconds": 0,
                             "functionName": "visible",
-                            "line": 547,
+                            "line": 637,
                             "message": "Could not find property \"visible\"."
                         },
                         {
@@ -1066,7 +1226,7 @@
                             "column": 32,
                             "durationMicroseconds": 0,
                             "functionName": "onClicked",
-                            "line": 550,
+                            "line": 640,
                             "message": "Could not find signal \"clicked\"."
                         },
                         {
@@ -1074,47 +1234,55 @@
                             "column": 34,
                             "durationMicroseconds": 0,
                             "functionName": "weight",
-                            "line": 559,
+                            "line": 649,
                             "message": "Could not find property \"weight\"."
                         },
                         {
                             "codegenResult": 2,
-                            "column": 27,
+                            "column": 34,
                             "durationMicroseconds": 0,
-                            "functionName": "text",
-                            "line": 563,
-                            "message": "Could not find property \"text\"."
-                        },
-                        {
-                            "codegenResult": 2,
-                            "column": 28,
-                            "durationMicroseconds": 0,
-                            "functionName": "elide",
-                            "line": 566,
-                            "message": "Could not find property \"elide\"."
+                            "functionName": "checked",
+                            "line": 658,
+                            "message": "Could not find property \"checked\"."
                         },
                         {
                             "codegenResult": 2,
                             "column": 36,
                             "durationMicroseconds": 0,
-                            "functionName": "onClicked",
-                            "line": 577,
-                            "message": "Could not find signal \"clicked\"."
+                            "functionName": "onToggled",
+                            "line": 661,
+                            "message": "Could not find signal \"toggled\"."
                         },
                         {
                             "codegenResult": 2,
-                            "column": 31,
+                            "column": 35,
                             "durationMicroseconds": 0,
                             "functionName": "text",
-                            "line": 580,
+                            "line": 663,
                             "message": "Could not find property \"text\"."
+                        },
+                        {
+                            "codegenResult": 2,
+                            "column": 42,
+                            "durationMicroseconds": 0,
+                            "functionName": "leftPadding",
+                            "line": 666,
+                            "message": "Could not find property \"leftPadding\"."
+                        },
+                        {
+                            "codegenResult": 2,
+                            "column": 48,
+                            "durationMicroseconds": 0,
+                            "functionName": "verticalAlignment",
+                            "line": 667,
+                            "message": "Could not find property \"verticalAlignment\"."
                         },
                         {
                             "codegenResult": 2,
                             "column": 34,
                             "durationMicroseconds": 0,
                             "functionName": "enabled",
-                            "line": 581,
+                            "line": 673,
                             "message": "Could not find property \"enabled\"."
                         },
                         {
@@ -1122,7 +1290,55 @@
                             "column": 36,
                             "durationMicroseconds": 0,
                             "functionName": "onClicked",
-                            "line": 582,
+                            "line": 674,
+                            "message": "Could not find signal \"clicked\"."
+                        },
+                        {
+                            "codegenResult": 2,
+                            "column": 27,
+                            "durationMicroseconds": 0,
+                            "functionName": "text",
+                            "line": 679,
+                            "message": "Could not find property \"text\"."
+                        },
+                        {
+                            "codegenResult": 2,
+                            "column": 28,
+                            "durationMicroseconds": 0,
+                            "functionName": "elide",
+                            "line": 682,
+                            "message": "Could not find property \"elide\"."
+                        },
+                        {
+                            "codegenResult": 2,
+                            "column": 36,
+                            "durationMicroseconds": 0,
+                            "functionName": "onClicked",
+                            "line": 693,
+                            "message": "Could not find signal \"clicked\"."
+                        },
+                        {
+                            "codegenResult": 2,
+                            "column": 31,
+                            "durationMicroseconds": 0,
+                            "functionName": "text",
+                            "line": 696,
+                            "message": "Could not find property \"text\"."
+                        },
+                        {
+                            "codegenResult": 2,
+                            "column": 34,
+                            "durationMicroseconds": 0,
+                            "functionName": "enabled",
+                            "line": 697,
+                            "message": "Could not find property \"enabled\"."
+                        },
+                        {
+                            "codegenResult": 2,
+                            "column": 36,
+                            "durationMicroseconds": 0,
+                            "functionName": "onClicked",
+                            "line": 698,
                             "message": "Could not find signal \"clicked\"."
                         },
                         {
@@ -1130,7 +1346,7 @@
                             "column": 32,
                             "durationMicroseconds": 0,
                             "functionName": "value",
-                            "line": 597,
+                            "line": 713,
                             "message": "Could not find property \"value\"."
                         },
                         {
@@ -1138,7 +1354,7 @@
                             "column": 34,
                             "durationMicroseconds": 0,
                             "functionName": "onMoved",
-                            "line": 598,
+                            "line": 714,
                             "message": "Could not find signal \"moved\"."
                         },
                         {
@@ -1146,7 +1362,7 @@
                             "column": 24,
                             "durationMicroseconds": 0,
                             "functionName": "implicitWidth",
-                            "line": 611,
+                            "line": 727,
                             "message": "Cannot retrieve a non-object type by ID: toastLabel"
                         },
                         {
@@ -1154,7 +1370,7 @@
                             "column": 18,
                             "durationMicroseconds": 0,
                             "functionName": "visible",
-                            "line": 617,
+                            "line": 733,
                             "message": ""
                         },
                         {
@@ -1162,7 +1378,7 @@
                             "column": 9,
                             "durationMicroseconds": 0,
                             "functionName": "show",
-                            "line": 619,
+                            "line": 735,
                             "message": "Functions without type annotations won't be compiled"
                         },
                         {
@@ -1170,7 +1386,7 @@
                             "column": 25,
                             "durationMicroseconds": 0,
                             "functionName": "bottom",
-                            "line": 608,
+                            "line": 724,
                             "message": ""
                         },
                         {
@@ -1178,7 +1394,7 @@
                             "column": 35,
                             "durationMicroseconds": 0,
                             "functionName": "horizontalCenter",
-                            "line": 609,
+                            "line": 725,
                             "message": ""
                         },
                         {
@@ -1186,7 +1402,7 @@
                             "column": 39,
                             "durationMicroseconds": 0,
                             "functionName": "target",
-                            "line": 626,
+                            "line": 742,
                             "message": ""
                         },
                         {
@@ -1194,7 +1410,7 @@
                             "column": 39,
                             "durationMicroseconds": 0,
                             "functionName": "target",
-                            "line": 628,
+                            "line": 744,
                             "message": ""
                         },
                         {
@@ -1202,7 +1418,7 @@
                             "column": 31,
                             "durationMicroseconds": 0,
                             "functionName": "centerIn",
-                            "line": 633,
+                            "line": 749,
                             "message": "Could not find property \"centerIn\"."
                         },
                         {
@@ -1210,7 +1426,7 @@
                             "column": 26,
                             "durationMicroseconds": 0,
                             "functionName": "weight",
-                            "line": 636,
+                            "line": 752,
                             "message": "Could not find property \"weight\"."
                         },
                         {
@@ -1218,7 +1434,7 @@
                             "column": 22,
                             "durationMicroseconds": 0,
                             "functionName": "nameFilters",
-                            "line": 647,
+                            "line": 763,
                             "message": ""
                         },
                         {
@@ -1226,7 +1442,7 @@
                             "column": 21,
                             "durationMicroseconds": 0,
                             "functionName": "onAccepted",
-                            "line": 648,
+                            "line": 764,
                             "message": "Cannot access value for name FocusTimer"
                         },
                         {
@@ -1234,7 +1450,7 @@
                             "column": 22,
                             "durationMicroseconds": 0,
                             "functionName": "nameFilters",
-                            "line": 657,
+                            "line": 773,
                             "message": ""
                         },
                         {
@@ -1242,7 +1458,7 @@
                             "column": 21,
                             "durationMicroseconds": 0,
                             "functionName": "onAccepted",
-                            "line": 658,
+                            "line": 774,
                             "message": "Cannot access value for name FocusTimer"
                         },
                         {
@@ -1250,7 +1466,7 @@
                             "column": 22,
                             "durationMicroseconds": 0,
                             "functionName": "nameFilters",
-                            "line": 667,
+                            "line": 783,
                             "message": ""
                         },
                         {
@@ -1258,7 +1474,7 @@
                             "column": 21,
                             "durationMicroseconds": 0,
                             "functionName": "onAccepted",
-                            "line": 668,
+                            "line": 784,
                             "message": "Cannot access value for name FocusTimer"
                         }
                     ],

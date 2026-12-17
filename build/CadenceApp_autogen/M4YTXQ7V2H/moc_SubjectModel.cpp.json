@@ -6,7 +6,7 @@
                 {
                     "isClass": false,
                     "isFlag": false,
-                    "lineNumber": 17,
+                    "lineNumber": 20,
                     "name": "Roles",
                     "values": [
                         "IdRole",
@@ -18,12 +18,12 @@
                     ]
                 }
             ],
-            "lineNumber": 12,
+            "lineNumber": 13,
             "methods": [
                 {
                     "access": "public",
-                    "index": 1,
-                    "lineNumber": 33,
+                    "index": 2,
+                    "lineNumber": 39,
                     "name": "reload",
                     "returnType": "void"
                 },
@@ -43,8 +43,8 @@
                             "type": "int"
                         }
                     ],
-                    "index": 2,
-                    "lineNumber": 34,
+                    "index": 3,
+                    "lineNumber": 40,
                     "name": "addSubject",
                     "returnType": "bool"
                 },
@@ -60,9 +60,9 @@
                             "type": "QString"
                         }
                     ],
-                    "index": 3,
+                    "index": 4,
                     "isCloned": true,
-                    "lineNumber": 34,
+                    "lineNumber": 40,
                     "name": "addSubject",
                     "returnType": "bool"
                 },
@@ -86,8 +86,8 @@
                             "type": "int"
                         }
                     ],
-                    "index": 4,
-                    "lineNumber": 35,
+                    "index": 5,
+                    "lineNumber": 41,
                     "name": "editSubject",
                     "returnType": "bool"
                 },
@@ -99,8 +99,34 @@
                             "type": "qint64"
                         }
                     ],
-                    "index": 5,
-                    "lineNumber": 36,
+                    "index": 6,
+                    "lineNumber": 42,
+                    "name": "archiveSubject",
+                    "returnType": "bool"
+                },
+                {
+                    "access": "public",
+                    "arguments": [
+                        {
+                            "name": "id",
+                            "type": "qint64"
+                        }
+                    ],
+                    "index": 7,
+                    "lineNumber": 43,
+                    "name": "restoreSubject",
+                    "returnType": "bool"
+                },
+                {
+                    "access": "public",
+                    "arguments": [
+                        {
+                            "name": "id",
+                            "type": "qint64"
+                        }
+                    ],
+                    "index": 8,
+                    "lineNumber": 44,
                     "name": "removeSubject",
                     "returnType": "bool"
                 }
@@ -112,7 +138,7 @@
                     "designable": true,
                     "final": false,
                     "index": 0,
-                    "lineNumber": 14,
+                    "lineNumber": 15,
                     "name": "count",
                     "notify": "countChanged",
                     "override": false,
@@ -123,6 +149,40 @@
                     "type": "int",
                     "user": false,
                     "virtual": false
+                },
+                {
+                    "constant": false,
+                    "designable": true,
+                    "final": false,
+                    "index": 1,
+                    "lineNumber": 16,
+                    "name": "archivedCount",
+                    "notify": "archivedSubjectsChanged",
+                    "override": false,
+                    "read": "archivedCount",
+                    "required": false,
+                    "scriptable": true,
+                    "stored": true,
+                    "type": "int",
+                    "user": false,
+                    "virtual": false
+                },
+                {
+                    "constant": false,
+                    "designable": true,
+                    "final": false,
+                    "index": 2,
+                    "lineNumber": 17,
+                    "name": "archivedSubjects",
+                    "notify": "archivedSubjectsChanged",
+                    "override": false,
+                    "read": "archivedSubjects",
+                    "required": false,
+                    "scriptable": true,
+                    "stored": true,
+                    "type": "QVariantList",
+                    "user": false,
+                    "virtual": false
                 }
             ],
             "qualifiedClassName": "cadence::SubjectModel",
@@ -130,8 +190,15 @@
                 {
                     "access": "public",
                     "index": 0,
-                    "lineNumber": 42,
+                    "lineNumber": 50,
                     "name": "countChanged",
+                    "returnType": "void"
+                },
+                {
+                    "access": "public",
+                    "index": 1,
+                    "lineNumber": 51,
+                    "name": "archivedSubjectsChanged",
                     "returnType": "void"
                 }
             ],

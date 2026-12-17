@@ -611,6 +611,35 @@ std::optional<CalendarEvent> DatabaseManager::createCalendarEvent(const Calendar
     return created;
 }
 
+bool DatabaseManager::updateCalendarEvent(const CalendarEvent& event) {
+    QSqlQuery q(m_db);
+    q.prepare(QStringLiteral(
+        "UPDATE calendar_events "
+        "SET subject_id = :sub_id, title = :title, location = :loc, "
+        "    color_hex = :color, start_at = :start, end_at = :end, "
+        "    is_all_day = :all_day, event_date = :edate "
+        "WHERE id = :id;"));
+
+    q.bindValue(QStringLiteral(":sub_id"),
+                event.subjectId ? QVariant(static_cast<qlonglong>(*event.subjectId)) : QVariant());
+    q.bindValue(QStringLiteral(":title"), event.title.trimmed());
+    q.bindValue(QStringLiteral(":loc"),
+                event.location.trimmed().isEmpty() ? QStringLiteral("") : event.location.trimmed());
+    q.bindValue(QStringLiteral(":color"),
+                event.colorHex.isEmpty() ? QVariant() : QVariant(event.colorHex));
+    q.bindValue(QStringLiteral(":start"), static_cast<qlonglong>(event.startAt));
+    q.bindValue(QStringLiteral(":end"), static_cast<qlonglong>(event.endAt));
+    q.bindValue(QStringLiteral(":all_day"), event.isAllDay ? 1 : 0);
+    q.bindValue(QStringLiteral(":edate"), event.eventDate);
+    q.bindValue(QStringLiteral(":id"), static_cast<qlonglong>(event.id));
+
+    if (!q.exec()) {
+        qWarning() << "[DB] updateCalendarEvent failed:" << q.lastError().text();
+        return false;
+    }
+    return q.numRowsAffected() > 0;
+}
+
 bool DatabaseManager::deleteCalendarEvent(std::int64_t id) {
     QSqlQuery q(m_db);
     q.prepare(QStringLiteral("DELETE FROM calendar_events WHERE id = :id;"));

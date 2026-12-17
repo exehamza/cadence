@@ -6,8 +6,48 @@
 #include <QTime>
 #include <QVariantMap>
 #include <algorithm>
+#include <optional>
 
 namespace cadence {
+
+namespace {
+
+std::optional<CalendarEvent> buildCalendarEventDraft(const QString& title,
+                                                     const QString& location,
+                                                     const QString& colorHex,
+                                                     const QString& dateIso,
+                                                     const QString& startTimeStr,
+                                                     const QString& endTimeStr,
+                                                     bool isAllDay,
+                                                     qint64 subjectId) {
+    if (title.trimmed().isEmpty()) return std::nullopt;
+
+    const QDate eventDate = QDate::fromString(dateIso, Qt::ISODate);
+    if (!eventDate.isValid()) return std::nullopt;
+
+    QTime startTime = QTime::fromString(startTimeStr, QStringLiteral("HH:mm"));
+    QTime endTime   = QTime::fromString(endTimeStr, QStringLiteral("HH:mm"));
+
+    if (isAllDay || !startTime.isValid()) {
+        startTime = QTime(0, 0);
+        endTime   = QTime(23, 59);
+    } else if (!endTime.isValid() || endTime <= startTime) {
+        endTime = startTime.addSecs(3600);
+    }
+
+    CalendarEvent draft;
+    draft.subjectId = subjectId > 0 ? std::optional<std::int64_t>(subjectId) : std::nullopt;
+    draft.title     = title;
+    draft.location  = location;
+    draft.colorHex  = (subjectId > 0) ? QString() : colorHex;
+    draft.startAt   = QDateTime(eventDate, startTime).toSecsSinceEpoch();
+    draft.endAt     = QDateTime(eventDate, endTime).toSecsSinceEpoch();
+    draft.isAllDay  = isAllDay;
+    draft.eventDate = dateIso;
+    return draft;
+}
+
+} // namespace
 
 CalendarViewModel::CalendarViewModel(DatabaseManager& db, QObject* parent)
     : QObject(parent),
@@ -128,32 +168,35 @@ bool CalendarViewModel::addStandaloneEvent(const QString& title,
                                            const QString& endTimeStr,
                                            bool isAllDay,
                                            qint64 subjectId) {
-    if (title.trimmed().isEmpty()) return false;
+    auto draft = buildCalendarEventDraft(
+        title, location, colorHex, dateIso, startTimeStr, endTimeStr, isAllDay, subjectId);
+    if (!draft.has_value()) return false;
 
-    const QDate eventDate = QDate::fromString(dateIso, Qt::ISODate);
-    if (!eventDate.isValid()) return false;
-
-    QTime startTime = QTime::fromString(startTimeStr, QStringLiteral("HH:mm"));
-    QTime endTime   = QTime::fromString(endTimeStr, QStringLiteral("HH:mm"));
-
-    if (isAllDay || !startTime.isValid()) {
-        startTime = QTime(0, 0);
-        endTime   = QTime(23, 59);
-    } else if (!endTime.isValid() || endTime <= startTime) {
-        endTime = startTime.addSecs(3600);
+    if (!m_db.createCalendarEvent(*draft).has_value()) {
+        return false;
     }
 
-    CalendarEvent draft;
-    draft.subjectId = subjectId > 0 ? std::optional<std::int64_t>(subjectId) : std::nullopt;
-    draft.title     = title;
-    draft.location  = location;
-    draft.colorHex  = (subjectId > 0) ? QString() : colorHex;
-    draft.startAt   = QDateTime(eventDate, startTime).toSecsSinceEpoch();
-    draft.endAt     = QDateTime(eventDate, endTime).toSecsSinceEpoch();
-    draft.isAllDay  = isAllDay;
-    draft.eventDate = dateIso;
+    rebuildGrid();
+    return true;
+}
 
-    if (!m_db.createCalendarEvent(draft).has_value()) {
+bool CalendarViewModel::updateStandaloneEvent(qint64 eventId,
+                                              const QString& title,
+                                              const QString& location,
+                                              const QString& colorHex,
+                                              const QString& dateIso,
+                                              const QString& startTimeStr,
+                                              const QString& endTimeStr,
+                                              bool isAllDay,
+                                              qint64 subjectId) {
+    if (eventId <= 0) return false;
+
+    auto draft = buildCalendarEventDraft(
+        title, location, colorHex, dateIso, startTimeStr, endTimeStr, isAllDay, subjectId);
+    if (!draft.has_value()) return false;
+
+    draft->id = eventId;
+    if (!m_db.updateCalendarEvent(*draft)) {
         return false;
     }
 
@@ -212,19 +255,27 @@ std::unordered_map<QString, QVariantList> CalendarViewModel::fetchUnifiedItemsFo
 
     // 2. Standalone Calendar Events
     for (const CalendarEvent& ev : events) {
-        QString timeText = QStringLiteral("All Day");
+        QString timeText     = QStringLiteral("All Day");
+        QString startTimeStr = QStringLiteral("09:00");
+        QString endTimeStr   = QStringLiteral("10:00");
         if (!ev.isAllDay && ev.startAt > 0) {
             const QDateTime startDt = QDateTime::fromSecsSinceEpoch(ev.startAt);
             const QDateTime endDt   = QDateTime::fromSecsSinceEpoch(ev.endAt);
-            timeText = QStringLiteral("%1 – %2")
-                .arg(startDt.time().toString(QStringLiteral("HH:mm")),
-                     endDt.time().toString(QStringLiteral("HH:mm")));
+            startTimeStr = startDt.time().toString(QStringLiteral("HH:mm"));
+            endTimeStr   = endDt.time().toString(QStringLiteral("HH:mm"));
+            timeText = QStringLiteral("%1 – %2").arg(startTimeStr, endTimeStr);
         }
 
         QVariantMap entry;
         entry.insert(QStringLiteral("itemId"),        static_cast<qlonglong>(ev.id));
         entry.insert(QStringLiteral("isReminder"),    false);
         entry.insert(QStringLiteral("title"),         ev.title);
+        entry.insert(QStringLiteral("location"),      ev.location);
+        entry.insert(QStringLiteral("eventDate"),     ev.eventDate);
+        entry.insert(QStringLiteral("startTime"),     startTimeStr);
+        entry.insert(QStringLiteral("endTime"),       endTimeStr);
+        entry.insert(QStringLiteral("isAllDay"),      ev.isAllDay);
+        entry.insert(QStringLiteral("subjectId"),     ev.subjectId ? static_cast<qlonglong>(*ev.subjectId) : static_cast<qlonglong>(-1));
         entry.insert(QStringLiteral("subtitle"),      ev.location.isEmpty() ? QStringLiteral("Event") : ev.location);
         entry.insert(QStringLiteral("categoryLabel"), QStringLiteral("Event"));
         entry.insert(QStringLiteral("timeLabel"),     timeText);

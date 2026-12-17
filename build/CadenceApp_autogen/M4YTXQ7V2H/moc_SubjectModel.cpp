@@ -41,6 +41,7 @@ template <> constexpr inline auto cadence::SubjectModel::qt_create_metaobjectdat
         "cadence::SubjectModel",
         "countChanged",
         "",
+        "archivedSubjectsChanged",
         "reload",
         "addSubject",
         "name",
@@ -48,8 +49,13 @@ template <> constexpr inline auto cadence::SubjectModel::qt_create_metaobjectdat
         "targetWeeklyMinutes",
         "editSubject",
         "id",
+        "archiveSubject",
+        "restoreSubject",
         "removeSubject",
         "count",
+        "archivedCount",
+        "archivedSubjects",
+        "QVariantList",
         "Roles",
         "IdRole",
         "NameRole",
@@ -62,38 +68,52 @@ template <> constexpr inline auto cadence::SubjectModel::qt_create_metaobjectdat
     QtMocHelpers::UintData qt_methods {
         // Signal 'countChanged'
         QtMocHelpers::SignalData<void()>(1, 2, QMC::AccessPublic, QMetaType::Void),
+        // Signal 'archivedSubjectsChanged'
+        QtMocHelpers::SignalData<void()>(3, 2, QMC::AccessPublic, QMetaType::Void),
         // Method 'reload'
-        QtMocHelpers::MethodData<void()>(3, 2, QMC::AccessPublic, QMetaType::Void),
+        QtMocHelpers::MethodData<void()>(4, 2, QMC::AccessPublic, QMetaType::Void),
         // Method 'addSubject'
-        QtMocHelpers::MethodData<bool(const QString &, const QString &, int)>(4, 2, QMC::AccessPublic, QMetaType::Bool, {{
-            { QMetaType::QString, 5 }, { QMetaType::QString, 6 }, { QMetaType::Int, 7 },
+        QtMocHelpers::MethodData<bool(const QString &, const QString &, int)>(5, 2, QMC::AccessPublic, QMetaType::Bool, {{
+            { QMetaType::QString, 6 }, { QMetaType::QString, 7 }, { QMetaType::Int, 8 },
         }}),
         // Method 'addSubject'
-        QtMocHelpers::MethodData<bool(const QString &, const QString &)>(4, 2, QMC::AccessPublic | QMC::MethodCloned, QMetaType::Bool, {{
-            { QMetaType::QString, 5 }, { QMetaType::QString, 6 },
+        QtMocHelpers::MethodData<bool(const QString &, const QString &)>(5, 2, QMC::AccessPublic | QMC::MethodCloned, QMetaType::Bool, {{
+            { QMetaType::QString, 6 }, { QMetaType::QString, 7 },
         }}),
         // Method 'editSubject'
-        QtMocHelpers::MethodData<bool(qint64, const QString &, const QString &, int)>(8, 2, QMC::AccessPublic, QMetaType::Bool, {{
-            { QMetaType::LongLong, 9 }, { QMetaType::QString, 5 }, { QMetaType::QString, 6 }, { QMetaType::Int, 7 },
+        QtMocHelpers::MethodData<bool(qint64, const QString &, const QString &, int)>(9, 2, QMC::AccessPublic, QMetaType::Bool, {{
+            { QMetaType::LongLong, 10 }, { QMetaType::QString, 6 }, { QMetaType::QString, 7 }, { QMetaType::Int, 8 },
+        }}),
+        // Method 'archiveSubject'
+        QtMocHelpers::MethodData<bool(qint64)>(11, 2, QMC::AccessPublic, QMetaType::Bool, {{
+            { QMetaType::LongLong, 10 },
+        }}),
+        // Method 'restoreSubject'
+        QtMocHelpers::MethodData<bool(qint64)>(12, 2, QMC::AccessPublic, QMetaType::Bool, {{
+            { QMetaType::LongLong, 10 },
         }}),
         // Method 'removeSubject'
-        QtMocHelpers::MethodData<bool(qint64)>(10, 2, QMC::AccessPublic, QMetaType::Bool, {{
-            { QMetaType::LongLong, 9 },
+        QtMocHelpers::MethodData<bool(qint64)>(13, 2, QMC::AccessPublic, QMetaType::Bool, {{
+            { QMetaType::LongLong, 10 },
         }}),
     };
     QtMocHelpers::UintData qt_properties {
         // property 'count'
-        QtMocHelpers::PropertyData<int>(11, QMetaType::Int, QMC::DefaultPropertyFlags, 0),
+        QtMocHelpers::PropertyData<int>(14, QMetaType::Int, QMC::DefaultPropertyFlags, 0),
+        // property 'archivedCount'
+        QtMocHelpers::PropertyData<int>(15, QMetaType::Int, QMC::DefaultPropertyFlags, 1),
+        // property 'archivedSubjects'
+        QtMocHelpers::PropertyData<QVariantList>(16, 0x80000000 | 17, QMC::DefaultPropertyFlags | QMC::EnumOrFlag, 1),
     };
     QtMocHelpers::UintData qt_enums {
         // enum 'Roles'
-        QtMocHelpers::EnumData<enum Roles>(12, 12, QMC::EnumFlags{}).add({
-            {   13, Roles::IdRole },
-            {   14, Roles::NameRole },
-            {   15, Roles::ColorHexRole },
-            {   16, Roles::TotalSecondsRole },
-            {   17, Roles::TotalHoursRole },
-            {   18, Roles::TargetWeeklyMinutesRole },
+        QtMocHelpers::EnumData<enum Roles>(18, 18, QMC::EnumFlags{}).add({
+            {   19, Roles::IdRole },
+            {   20, Roles::NameRole },
+            {   21, Roles::ColorHexRole },
+            {   22, Roles::TotalSecondsRole },
+            {   23, Roles::TotalHoursRole },
+            {   24, Roles::TargetWeeklyMinutesRole },
         }),
     };
     return QtMocHelpers::metaObjectData<SubjectModel, qt_meta_tag_ZN7cadence12SubjectModelE_t>(QMC::MetaObjectFlag{}, qt_stringData,
@@ -115,14 +135,19 @@ void cadence::SubjectModel::qt_static_metacall(QObject *_o, QMetaObject::Call _c
     if (_c == QMetaObject::InvokeMetaMethod) {
         switch (_id) {
         case 0: _t->countChanged(); break;
-        case 1: _t->reload(); break;
-        case 2: { bool _r = _t->addSubject((*reinterpret_cast<std::add_pointer_t<QString>>(_a[1])),(*reinterpret_cast<std::add_pointer_t<QString>>(_a[2])),(*reinterpret_cast<std::add_pointer_t<int>>(_a[3])));
+        case 1: _t->archivedSubjectsChanged(); break;
+        case 2: _t->reload(); break;
+        case 3: { bool _r = _t->addSubject((*reinterpret_cast<std::add_pointer_t<QString>>(_a[1])),(*reinterpret_cast<std::add_pointer_t<QString>>(_a[2])),(*reinterpret_cast<std::add_pointer_t<int>>(_a[3])));
             if (_a[0]) *reinterpret_cast<bool*>(_a[0]) = std::move(_r); }  break;
-        case 3: { bool _r = _t->addSubject((*reinterpret_cast<std::add_pointer_t<QString>>(_a[1])),(*reinterpret_cast<std::add_pointer_t<QString>>(_a[2])));
+        case 4: { bool _r = _t->addSubject((*reinterpret_cast<std::add_pointer_t<QString>>(_a[1])),(*reinterpret_cast<std::add_pointer_t<QString>>(_a[2])));
             if (_a[0]) *reinterpret_cast<bool*>(_a[0]) = std::move(_r); }  break;
-        case 4: { bool _r = _t->editSubject((*reinterpret_cast<std::add_pointer_t<qint64>>(_a[1])),(*reinterpret_cast<std::add_pointer_t<QString>>(_a[2])),(*reinterpret_cast<std::add_pointer_t<QString>>(_a[3])),(*reinterpret_cast<std::add_pointer_t<int>>(_a[4])));
+        case 5: { bool _r = _t->editSubject((*reinterpret_cast<std::add_pointer_t<qint64>>(_a[1])),(*reinterpret_cast<std::add_pointer_t<QString>>(_a[2])),(*reinterpret_cast<std::add_pointer_t<QString>>(_a[3])),(*reinterpret_cast<std::add_pointer_t<int>>(_a[4])));
             if (_a[0]) *reinterpret_cast<bool*>(_a[0]) = std::move(_r); }  break;
-        case 5: { bool _r = _t->removeSubject((*reinterpret_cast<std::add_pointer_t<qint64>>(_a[1])));
+        case 6: { bool _r = _t->archiveSubject((*reinterpret_cast<std::add_pointer_t<qint64>>(_a[1])));
+            if (_a[0]) *reinterpret_cast<bool*>(_a[0]) = std::move(_r); }  break;
+        case 7: { bool _r = _t->restoreSubject((*reinterpret_cast<std::add_pointer_t<qint64>>(_a[1])));
+            if (_a[0]) *reinterpret_cast<bool*>(_a[0]) = std::move(_r); }  break;
+        case 8: { bool _r = _t->removeSubject((*reinterpret_cast<std::add_pointer_t<qint64>>(_a[1])));
             if (_a[0]) *reinterpret_cast<bool*>(_a[0]) = std::move(_r); }  break;
         default: ;
         }
@@ -130,11 +155,15 @@ void cadence::SubjectModel::qt_static_metacall(QObject *_o, QMetaObject::Call _c
     if (_c == QMetaObject::IndexOfMethod) {
         if (QtMocHelpers::indexOfMethod<void (SubjectModel::*)()>(_a, &SubjectModel::countChanged, 0))
             return;
+        if (QtMocHelpers::indexOfMethod<void (SubjectModel::*)()>(_a, &SubjectModel::archivedSubjectsChanged, 1))
+            return;
     }
     if (_c == QMetaObject::ReadProperty) {
         void *_v = _a[0];
         switch (_id) {
         case 0: *reinterpret_cast<int*>(_v) = _t->rowCount(); break;
+        case 1: *reinterpret_cast<int*>(_v) = _t->archivedCount(); break;
+        case 2: *reinterpret_cast<QVariantList*>(_v) = _t->archivedSubjects(); break;
         default: break;
         }
     }
@@ -159,20 +188,20 @@ int cadence::SubjectModel::qt_metacall(QMetaObject::Call _c, int _id, void **_a)
     if (_id < 0)
         return _id;
     if (_c == QMetaObject::InvokeMetaMethod) {
-        if (_id < 6)
+        if (_id < 9)
             qt_static_metacall(this, _c, _id, _a);
-        _id -= 6;
+        _id -= 9;
     }
     if (_c == QMetaObject::RegisterMethodArgumentMetaType) {
-        if (_id < 6)
+        if (_id < 9)
             *reinterpret_cast<QMetaType *>(_a[0]) = QMetaType();
-        _id -= 6;
+        _id -= 9;
     }
     if (_c == QMetaObject::ReadProperty || _c == QMetaObject::WriteProperty
             || _c == QMetaObject::ResetProperty || _c == QMetaObject::BindableProperty
             || _c == QMetaObject::RegisterPropertyMetaType) {
         qt_static_metacall(this, _c, _id, _a);
-        _id -= 1;
+        _id -= 3;
     }
     return _id;
 }
@@ -181,5 +210,11 @@ int cadence::SubjectModel::qt_metacall(QMetaObject::Call _c, int _id, void **_a)
 void cadence::SubjectModel::countChanged()
 {
     QMetaObject::activate(this, &staticMetaObject, 0, nullptr);
+}
+
+// SIGNAL 1
+void cadence::SubjectModel::archivedSubjectsChanged()
+{
+    QMetaObject::activate(this, &staticMetaObject, 1, nullptr);
 }
 QT_WARNING_POP

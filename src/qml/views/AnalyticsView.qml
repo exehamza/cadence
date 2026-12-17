@@ -7,6 +7,26 @@ import "../components"
 Item {
     id: analyticsView
 
+    function formatMinutes(totalMinutes) {
+        const mins = Math.max(0, Math.round(totalMinutes));
+        const h = Math.floor(mins / 60);
+        const m = mins % 60;
+        if (h === 0) return m + "m";
+        if (m === 0) return h + "h";
+        return h + "h " + m + "m";
+    }
+
+    function formatLoggedSeconds(totalSeconds) {
+        if (totalSeconds > 0 && totalSeconds < 60) return "<1m";
+        return formatMinutes(Math.floor(totalSeconds / 60));
+    }
+
+    onVisibleChanged: {
+        if (visible) {
+            AnalyticsVM.refresh();
+        }
+    }
+
     Flickable {
         anchors.fill: parent
         anchors.margins: 24
@@ -239,7 +259,220 @@ Item {
             }
 
             // =================================================================
-            // ROW 3: Annual GitHub-Style Activity Heatmap
+            // ROW 3: Weekly Subject Goals Progress
+            // =================================================================
+            Rectangle {
+                Layout.fillWidth: true
+                implicitHeight: goalsCol.implicitHeight + 40
+                radius: 16
+                color: "#141822"
+                border.color: "#232A3B"
+
+                ColumnLayout {
+                    id: goalsCol
+                    anchors.left: parent.left
+                    anchors.right: parent.right
+                    anchors.top: parent.top
+                    anchors.margins: 20
+                    spacing: 14
+
+                    RowLayout {
+                        Layout.fillWidth: true
+                        spacing: 10
+
+                        Label {
+                            text: "Weekly Study Goals"
+                            color: "#F8FAFC"
+                            font.pixelSize: 18
+                            font.weight: Font.DemiBold
+                        }
+
+                        Rectangle {
+                            implicitWidth: weekRangeLbl.implicitWidth + 16
+                            implicitHeight: 22
+                            radius: 11
+                            color: "#0F121A"
+                            border.color: "#252D40"
+
+                            Label {
+                                id: weekRangeLbl
+                                anchors.centerIn: parent
+                                text: AnalyticsVM.weekRangeLabel
+                                color: "#94A3B8"
+                                font.pixelSize: 11
+                                font.weight: Font.Medium
+                            }
+                        }
+
+                        Item { Layout.fillWidth: true }
+
+                        Label {
+                            visible: AnalyticsVM.weeklyGoals.length > 0
+                            text: AnalyticsVM.weeklyGoalsCompletedCount + "/" + AnalyticsVM.weeklyGoals.length
+                                  + " met  •  "
+                                  + analyticsView.formatLoggedSeconds(AnalyticsVM.weeklyGoalLoggedSeconds)
+                                  + " / " + analyticsView.formatMinutes(AnalyticsVM.weeklyGoalTargetMinutes)
+                                  + " (" + AnalyticsVM.weeklyGoalPercentage + "%)"
+                            color: AnalyticsVM.weeklyGoalPercentage >= 100 ? "#34D399" : "#CBD5E1"
+                            font.pixelSize: 12
+                            font.weight: Font.Medium
+                            font.features: { "tnum": 1 }
+                        }
+                    }
+
+                    // Overall Weekly Progress Bar
+                    Rectangle {
+                        Layout.fillWidth: true
+                        visible: AnalyticsVM.weeklyGoals.length > 0
+                        height: 6
+                        radius: 3
+                        color: "#1B2232"
+
+                        Rectangle {
+                            width: parent.width * AnalyticsVM.weeklyGoalProgressRatio
+                            height: parent.height
+                            radius: 3
+                            color: AnalyticsVM.weeklyGoalPercentage >= 100 ? "#10B981" : "#6366F1"
+
+                            Behavior on width {
+                                NumberAnimation { duration: 280; easing.type: Easing.OutCubic }
+                            }
+                        }
+                    }
+
+                    Label {
+                        visible: AnalyticsVM.weeklyGoals.length === 0
+                        Layout.fillWidth: true
+                        Layout.topMargin: 6
+                        Layout.bottomMargin: 6
+                        text: "No weekly goals set yet. Open Subjects and assign a Weekly Goal (m) to track your progress here."
+                        color: "#64748B"
+                        font.pixelSize: 13
+                        horizontalAlignment: Text.AlignHCenter
+                        wrapMode: Text.WordWrap
+                    }
+
+                    GridLayout {
+                        Layout.fillWidth: true
+                        visible: AnalyticsVM.weeklyGoals.length > 0
+                        columns: dashboardCol.width >= 820 ? 2 : 1
+                        columnSpacing: 14
+                        rowSpacing: 12
+
+                        Repeater {
+                            model: AnalyticsVM.weeklyGoals
+
+                            delegate: Rectangle {
+                                required property var modelData
+                                readonly property color accentColor: modelData.isCompleted ? "#10B981" : modelData.colorHex
+
+                                Layout.fillWidth: true
+                                implicitHeight: tileCol.implicitHeight + 24
+                                radius: 12
+                                color: "#10141E"
+                                border.color: modelData.isCompleted ? "#065F46" : "#222A3B"
+                                border.width: 1
+
+                                ColumnLayout {
+                                    id: tileCol
+                                    anchors.left: parent.left
+                                    anchors.right: parent.right
+                                    anchors.top: parent.top
+                                    anchors.margins: 12
+                                    spacing: 8
+
+                                    RowLayout {
+                                        Layout.fillWidth: true
+                                        spacing: 8
+
+                                        Rectangle {
+                                            width: 10
+                                            height: 10
+                                            radius: 5
+                                            color: accentColor
+                                        }
+
+                                        Label {
+                                            text: modelData.name
+                                            color: "#F8FAFC"
+                                            font.pixelSize: 14
+                                            font.weight: Font.Medium
+                                            elide: Text.ElideRight
+                                            Layout.fillWidth: true
+                                        }
+
+                                        Rectangle {
+                                            implicitWidth: pctLbl.implicitWidth + 14
+                                            implicitHeight: 20
+                                            radius: 10
+                                            color: Qt.rgba(Qt.color(accentColor).r,
+                                                           Qt.color(accentColor).g,
+                                                           Qt.color(accentColor).b,
+                                                           0.18)
+
+                                            Label {
+                                                id: pctLbl
+                                                anchors.centerIn: parent
+                                                text: modelData.isCompleted
+                                                      ? (modelData.percentage > 100 ? "DONE • " + modelData.percentage + "%" : "DONE")
+                                                      : modelData.percentage + "%"
+                                                color: accentColor
+                                                font.pixelSize: 10
+                                                font.weight: Font.Bold
+                                                font.features: { "tnum": 1 }
+                                            }
+                                        }
+                                    }
+
+                                    Rectangle {
+                                        Layout.fillWidth: true
+                                        height: 8
+                                        radius: 4
+                                        color: "#1B2232"
+
+                                        Rectangle {
+                                            width: parent.width * modelData.ratio
+                                            height: parent.height
+                                            radius: 4
+                                            color: accentColor
+
+                                            Behavior on width {
+                                                NumberAnimation { duration: 280; easing.type: Easing.OutCubic }
+                                            }
+                                        }
+                                    }
+
+                                    RowLayout {
+                                        Layout.fillWidth: true
+
+                                        Label {
+                                            text: analyticsView.formatLoggedSeconds(modelData.loggedSeconds)
+                                                  + " / " + analyticsView.formatMinutes(modelData.targetMinutes)
+                                            color: "#CBD5E1"
+                                            font.pixelSize: 12
+                                            font.features: { "tnum": 1 }
+                                            Layout.fillWidth: true
+                                        }
+
+                                        Label {
+                                            text: modelData.isCompleted
+                                                  ? "Target reached"
+                                                  : analyticsView.formatMinutes(modelData.remainingMinutes) + " left"
+                                            color: modelData.isCompleted ? "#34D399" : "#94A3B8"
+                                            font.pixelSize: 11
+                                            font.weight: modelData.isCompleted ? Font.Medium : Font.Normal
+                                            font.features: { "tnum": 1 }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+
+            // =================================================================
+            // ROW 4: Annual GitHub-Style Activity Heatmap
             // =================================================================
             Rectangle {
                 Layout.fillWidth: true

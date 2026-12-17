@@ -11,6 +11,7 @@ Item {
 
     property bool isFullscreen: false
     property bool drawerOpen: false
+    readonly property bool blocksSpaceShortcut: drawerOpen || subjectPicker.opened
     signal toggleFullscreenRequested()
 
     readonly property color effectiveAccentColor: FocusTimer.phase === FocusTimer.Break
@@ -110,6 +111,9 @@ Item {
         }
         function onSessionDiscardedUnassigned(minutesLogged) {
             toastBanner.show("Session (" + minutesLogged + " min) not saved — create/select a subject first");
+        }
+        function onBreakFinished() {
+            toastBanner.show("Break finished — ready to focus");
         }
     }
 
@@ -260,20 +264,59 @@ Item {
     }
 
     // =========================================================================
-    // 4. Center Focus Gauge & Transport Controls
+    // 4. Center Focus Gauge, Cycle Dots & Transport Controls
     // =========================================================================
     ColumnLayout {
         anchors.centerIn: parent
-        spacing: 28
+        spacing: 22
 
         CircularTimerGauge {
             Layout.alignment: Qt.AlignHCenter
             progress: FocusTimer.progress
             timeText: FocusTimer.formattedTime
-            phaseLabel: FocusTimer.phase === FocusTimer.Focus ? "FOCUS" : "BREAK"
+            phaseLabel: FocusTimer.phase === FocusTimer.Focus
+                        ? "FOCUS"
+                        : (FocusTimer.isLongBreak ? "LONG BREAK" : "BREAK")
             modeLabel: FocusTimer.mode === FocusTimer.Pomodoro ? "POMODORO" : "FLOWTIME"
             subjectName: FocusTimer.activeSubjectName
             accentColor: timerView.effectiveAccentColor
+        }
+
+        // Pomodoro Long-Break Cycle Progress Pills
+        ColumnLayout {
+            Layout.alignment: Qt.AlignHCenter
+            visible: FocusTimer.mode === FocusTimer.Pomodoro
+            spacing: 6
+
+            RowLayout {
+                Layout.alignment: Qt.AlignHCenter
+                spacing: 8
+
+                Repeater {
+                    model: FocusTimer.pomodorosUntilLongBreak
+                    delegate: Rectangle {
+                        required property int index
+                        readonly property bool completed: index < FocusTimer.completedPomodorosInCycle
+                        width: 24
+                        height: 6
+                        radius: 3
+                        color: completed
+                               ? timerView.effectiveAccentColor
+                               : Qt.rgba(1, 1, 1, 0.16)
+                    }
+                }
+            }
+
+            Label {
+                Layout.alignment: Qt.AlignHCenter
+                text: FocusTimer.isLongBreak
+                      ? "Cycle complete — enjoy your " + FocusTimer.pomodoroLongBreakMinutes + "m long break"
+                      : "Session " + FocusTimer.completedPomodorosInCycle + " / " + FocusTimer.pomodorosUntilLongBreak
+                        + " until long break"
+                color: "#94A3B8"
+                font.pixelSize: 11
+                font.weight: Font.Medium
+            }
         }
 
         // Primary Transport Row
@@ -351,6 +394,14 @@ Item {
             }
         }
 
+        Label {
+            Layout.alignment: Qt.AlignHCenter
+            visible: !timerView.drawerOpen
+            text: "Press Space to start / pause • F11 for fullscreen"
+            color: "#64748B"
+            font.pixelSize: 11
+        }
+
         // Flowtime Proportional Break Offer Card
         Rectangle {
             Layout.alignment: Qt.AlignHCenter
@@ -404,7 +455,7 @@ Item {
     }
 
     // =========================================================================
-    // 5. Slide-Out Studio Drawer (Durations, Backdrop & Audio)
+    // 5. Slide-Out Studio Drawer (Durations, Long Break, Backdrop & Audio)
     // =========================================================================
     Rectangle {
         id: studioDrawer
@@ -461,7 +512,7 @@ Item {
                 RowLayout {
                     Layout.fillWidth: true
                     Label {
-                        text: "Pomodoro Break (min)"
+                        text: "Short Break (min)"
                         color: "#CBD5E1"
                         font.pixelSize: 13
                         Layout.fillWidth: true
@@ -472,6 +523,45 @@ Item {
                         value: FocusTimer.pomodoroBreakMinutes
                         onValueModified: FocusTimer.pomodoroBreakMinutes = value
                     }
+                }
+
+                RowLayout {
+                    Layout.fillWidth: true
+                    Label {
+                        text: "Long Break (min)"
+                        color: "#CBD5E1"
+                        font.pixelSize: 13
+                        Layout.fillWidth: true
+                    }
+                    SpinBox {
+                        from: 1
+                        to: 90
+                        value: FocusTimer.pomodoroLongBreakMinutes
+                        onValueModified: FocusTimer.pomodoroLongBreakMinutes = value
+                    }
+                }
+
+                RowLayout {
+                    Layout.fillWidth: true
+                    Label {
+                        text: "Sessions Before Long Break"
+                        color: "#CBD5E1"
+                        font.pixelSize: 13
+                        Layout.fillWidth: true
+                    }
+                    SpinBox {
+                        from: 2
+                        to: 12
+                        value: FocusTimer.pomodorosUntilLongBreak
+                        onValueModified: FocusTimer.pomodorosUntilLongBreak = value
+                    }
+                }
+
+                Button {
+                    text: "Reset Cycle Counter (" + FocusTimer.completedPomodorosInCycle + "/" + FocusTimer.pomodorosUntilLongBreak + ")"
+                    enabled: FocusTimer.completedPomodorosInCycle > 0 || FocusTimer.isLongBreak
+                    Layout.fillWidth: true
+                    onClicked: FocusTimer.resetPomodoroCycle()
                 }
 
                 RowLayout {
@@ -553,10 +643,36 @@ Item {
                 Rectangle { Layout.fillWidth: true; height: 1; color: "#232B3B" }
 
                 Label {
-                    text: "Ambient Focus Audio"
+                    text: "Completion Chime & Audio"
                     color: "#F8FAFC"
                     font.pixelSize: 15
                     font.weight: Font.DemiBold
+                }
+
+                RowLayout {
+                    Layout.fillWidth: true
+                    spacing: 8
+
+                    CheckBox {
+                        id: chimeToggle
+                        checked: FocusTimer.chimeEnabled
+                        text: "Completion chime"
+                        Layout.fillWidth: true
+                        onToggled: FocusTimer.chimeEnabled = checked
+                        contentItem: Label {
+                            text: chimeToggle.text
+                            color: "#CBD5E1"
+                            font.pixelSize: 13
+                            leftPadding: chimeToggle.indicator.width + 6
+                            verticalAlignment: Text.AlignVCenter
+                        }
+                    }
+
+                    Button {
+                        text: "Test"
+                        enabled: FocusTimer.chimeEnabled
+                        onClicked: FocusTimer.previewChime()
+                    }
                 }
 
                 Label {

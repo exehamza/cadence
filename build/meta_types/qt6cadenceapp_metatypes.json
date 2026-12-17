@@ -487,7 +487,7 @@
                     {
                         "isClass": false,
                         "isFlag": false,
-                        "lineNumber": 17,
+                        "lineNumber": 20,
                         "name": "Roles",
                         "values": [
                             "IdRole",
@@ -499,12 +499,12 @@
                         ]
                     }
                 ],
-                "lineNumber": 12,
+                "lineNumber": 13,
                 "methods": [
                     {
                         "access": "public",
-                        "index": 1,
-                        "lineNumber": 33,
+                        "index": 2,
+                        "lineNumber": 39,
                         "name": "reload",
                         "returnType": "void"
                     },
@@ -524,8 +524,8 @@
                                 "type": "int"
                             }
                         ],
-                        "index": 2,
-                        "lineNumber": 34,
+                        "index": 3,
+                        "lineNumber": 40,
                         "name": "addSubject",
                         "returnType": "bool"
                     },
@@ -541,9 +541,9 @@
                                 "type": "QString"
                             }
                         ],
-                        "index": 3,
+                        "index": 4,
                         "isCloned": true,
-                        "lineNumber": 34,
+                        "lineNumber": 40,
                         "name": "addSubject",
                         "returnType": "bool"
                     },
@@ -567,8 +567,8 @@
                                 "type": "int"
                             }
                         ],
-                        "index": 4,
-                        "lineNumber": 35,
+                        "index": 5,
+                        "lineNumber": 41,
                         "name": "editSubject",
                         "returnType": "bool"
                     },
@@ -580,8 +580,34 @@
                                 "type": "qint64"
                             }
                         ],
-                        "index": 5,
-                        "lineNumber": 36,
+                        "index": 6,
+                        "lineNumber": 42,
+                        "name": "archiveSubject",
+                        "returnType": "bool"
+                    },
+                    {
+                        "access": "public",
+                        "arguments": [
+                            {
+                                "name": "id",
+                                "type": "qint64"
+                            }
+                        ],
+                        "index": 7,
+                        "lineNumber": 43,
+                        "name": "restoreSubject",
+                        "returnType": "bool"
+                    },
+                    {
+                        "access": "public",
+                        "arguments": [
+                            {
+                                "name": "id",
+                                "type": "qint64"
+                            }
+                        ],
+                        "index": 8,
+                        "lineNumber": 44,
                         "name": "removeSubject",
                         "returnType": "bool"
                     }
@@ -593,7 +619,7 @@
                         "designable": true,
                         "final": false,
                         "index": 0,
-                        "lineNumber": 14,
+                        "lineNumber": 15,
                         "name": "count",
                         "notify": "countChanged",
                         "override": false,
@@ -604,6 +630,40 @@
                         "type": "int",
                         "user": false,
                         "virtual": false
+                    },
+                    {
+                        "constant": false,
+                        "designable": true,
+                        "final": false,
+                        "index": 1,
+                        "lineNumber": 16,
+                        "name": "archivedCount",
+                        "notify": "archivedSubjectsChanged",
+                        "override": false,
+                        "read": "archivedCount",
+                        "required": false,
+                        "scriptable": true,
+                        "stored": true,
+                        "type": "int",
+                        "user": false,
+                        "virtual": false
+                    },
+                    {
+                        "constant": false,
+                        "designable": true,
+                        "final": false,
+                        "index": 2,
+                        "lineNumber": 17,
+                        "name": "archivedSubjects",
+                        "notify": "archivedSubjectsChanged",
+                        "override": false,
+                        "read": "archivedSubjects",
+                        "required": false,
+                        "scriptable": true,
+                        "stored": true,
+                        "type": "QVariantList",
+                        "user": false,
+                        "virtual": false
                     }
                 ],
                 "qualifiedClassName": "cadence::SubjectModel",
@@ -611,8 +671,15 @@
                     {
                         "access": "public",
                         "index": 0,
-                        "lineNumber": 42,
+                        "lineNumber": 50,
                         "name": "countChanged",
+                        "returnType": "void"
+                    },
+                    {
+                        "access": "public",
+                        "index": 1,
+                        "lineNumber": 51,
+                        "name": "archivedSubjectsChanged",
                         "returnType": "void"
                     }
                 ],
@@ -636,7 +703,7 @@
                     {
                         "access": "public",
                         "index": 4,
-                        "lineNumber": 47,
+                        "lineNumber": 64,
                         "name": "refresh",
                         "returnType": "void"
                     }
@@ -735,6 +802,125 @@
                         "final": false,
                         "index": 5,
                         "lineNumber": 26,
+                        "name": "weekRangeLabel",
+                        "notify": "analyticsChanged",
+                        "override": false,
+                        "read": "weekRangeLabel",
+                        "required": false,
+                        "scriptable": true,
+                        "stored": true,
+                        "type": "QString",
+                        "user": false,
+                        "virtual": false
+                    },
+                    {
+                        "constant": false,
+                        "designable": true,
+                        "final": false,
+                        "index": 6,
+                        "lineNumber": 27,
+                        "name": "weeklyGoals",
+                        "notify": "analyticsChanged",
+                        "override": false,
+                        "read": "weeklyGoals",
+                        "required": false,
+                        "scriptable": true,
+                        "stored": true,
+                        "type": "QVariantList",
+                        "user": false,
+                        "virtual": false
+                    },
+                    {
+                        "constant": false,
+                        "designable": true,
+                        "final": false,
+                        "index": 7,
+                        "lineNumber": 28,
+                        "name": "weeklyGoalLoggedSeconds",
+                        "notify": "analyticsChanged",
+                        "override": false,
+                        "read": "weeklyGoalLoggedSeconds",
+                        "required": false,
+                        "scriptable": true,
+                        "stored": true,
+                        "type": "qint64",
+                        "user": false,
+                        "virtual": false
+                    },
+                    {
+                        "constant": false,
+                        "designable": true,
+                        "final": false,
+                        "index": 8,
+                        "lineNumber": 29,
+                        "name": "weeklyGoalTargetMinutes",
+                        "notify": "analyticsChanged",
+                        "override": false,
+                        "read": "weeklyGoalTargetMinutes",
+                        "required": false,
+                        "scriptable": true,
+                        "stored": true,
+                        "type": "int",
+                        "user": false,
+                        "virtual": false
+                    },
+                    {
+                        "constant": false,
+                        "designable": true,
+                        "final": false,
+                        "index": 9,
+                        "lineNumber": 30,
+                        "name": "weeklyGoalProgressRatio",
+                        "notify": "analyticsChanged",
+                        "override": false,
+                        "read": "weeklyGoalProgressRatio",
+                        "required": false,
+                        "scriptable": true,
+                        "stored": true,
+                        "type": "double",
+                        "user": false,
+                        "virtual": false
+                    },
+                    {
+                        "constant": false,
+                        "designable": true,
+                        "final": false,
+                        "index": 10,
+                        "lineNumber": 31,
+                        "name": "weeklyGoalPercentage",
+                        "notify": "analyticsChanged",
+                        "override": false,
+                        "read": "weeklyGoalPercentage",
+                        "required": false,
+                        "scriptable": true,
+                        "stored": true,
+                        "type": "int",
+                        "user": false,
+                        "virtual": false
+                    },
+                    {
+                        "constant": false,
+                        "designable": true,
+                        "final": false,
+                        "index": 11,
+                        "lineNumber": 32,
+                        "name": "weeklyGoalsCompletedCount",
+                        "notify": "analyticsChanged",
+                        "override": false,
+                        "read": "weeklyGoalsCompletedCount",
+                        "required": false,
+                        "scriptable": true,
+                        "stored": true,
+                        "type": "int",
+                        "user": false,
+                        "virtual": false
+                    },
+                    {
+                        "constant": false,
+                        "designable": true,
+                        "final": false,
+                        "index": 12,
+                        "lineNumber": 35,
                         "name": "subjectDistribution",
                         "notify": "analyticsChanged",
                         "override": false,
@@ -750,8 +936,8 @@
                         "constant": false,
                         "designable": true,
                         "final": false,
-                        "index": 6,
-                        "lineNumber": 27,
+                        "index": 13,
+                        "lineNumber": 36,
                         "name": "heatmapCells",
                         "notify": "analyticsChanged",
                         "override": false,
@@ -767,8 +953,8 @@
                         "constant": false,
                         "designable": true,
                         "final": false,
-                        "index": 7,
-                        "lineNumber": 28,
+                        "index": 14,
+                        "lineNumber": 37,
                         "name": "heatmapMonthLabels",
                         "notify": "analyticsChanged",
                         "override": false,
@@ -784,8 +970,8 @@
                         "constant": false,
                         "designable": true,
                         "final": false,
-                        "index": 8,
-                        "lineNumber": 29,
+                        "index": 15,
+                        "lineNumber": 38,
                         "name": "upcomingExams",
                         "notify": "countdownChanged",
                         "override": false,
@@ -803,21 +989,21 @@
                     {
                         "access": "public",
                         "index": 0,
-                        "lineNumber": 50,
+                        "lineNumber": 67,
                         "name": "timeframeChanged",
                         "returnType": "void"
                     },
                     {
                         "access": "public",
                         "index": 1,
-                        "lineNumber": 51,
+                        "lineNumber": 68,
                         "name": "analyticsChanged",
                         "returnType": "void"
                     },
                     {
                         "access": "public",
                         "index": 2,
-                        "lineNumber": 52,
+                        "lineNumber": 69,
                         "name": "countdownChanged",
                         "returnType": "void"
                     }
@@ -826,7 +1012,7 @@
                     {
                         "access": "private",
                         "index": 3,
-                        "lineNumber": 55,
+                        "lineNumber": 72,
                         "name": "updateExamCountdowns",
                         "returnType": "void"
                     }
@@ -1093,7 +1279,7 @@
                     {
                         "isClass": false,
                         "isFlag": false,
-                        "lineNumber": 56,
+                        "lineNumber": 66,
                         "name": "TimerMode",
                         "values": [
                             "Pomodoro",
@@ -1103,7 +1289,7 @@
                     {
                         "isClass": false,
                         "isFlag": false,
-                        "lineNumber": 62,
+                        "lineNumber": 72,
                         "name": "TimerPhase",
                         "values": [
                             "Focus",
@@ -1113,7 +1299,7 @@
                     {
                         "isClass": false,
                         "isFlag": false,
-                        "lineNumber": 68,
+                        "lineNumber": 78,
                         "name": "BackgroundType",
                         "values": [
                             "SolidColor",
@@ -1122,61 +1308,68 @@
                         ]
                     }
                 ],
-                "lineNumber": 16,
+                "lineNumber": 19,
                 "methods": [
                     {
                         "access": "public",
-                        "index": 14,
-                        "lineNumber": 126,
+                        "index": 15,
+                        "lineNumber": 145,
                         "name": "start",
                         "returnType": "void"
                     },
                     {
                         "access": "public",
-                        "index": 15,
-                        "lineNumber": 127,
+                        "index": 16,
+                        "lineNumber": 146,
                         "name": "pause",
                         "returnType": "void"
                     },
                     {
                         "access": "public",
-                        "index": 16,
-                        "lineNumber": 128,
+                        "index": 17,
+                        "lineNumber": 147,
                         "name": "toggleStartPause",
                         "returnType": "void"
                     },
                     {
                         "access": "public",
-                        "index": 17,
-                        "lineNumber": 129,
+                        "index": 18,
+                        "lineNumber": 148,
                         "name": "reset",
                         "returnType": "void"
                     },
                     {
                         "access": "public",
-                        "index": 18,
-                        "lineNumber": 130,
-                        "name": "completeAndLogSession",
-                        "returnType": "void"
-                    },
-                    {
-                        "access": "public",
                         "index": 19,
-                        "lineNumber": 131,
-                        "name": "acceptFlowtimeBreak",
+                        "lineNumber": 149,
+                        "name": "resetPomodoroCycle",
                         "returnType": "void"
                     },
                     {
                         "access": "public",
                         "index": 20,
-                        "lineNumber": 132,
-                        "name": "dismissFlowtimeBreak",
+                        "lineNumber": 150,
+                        "name": "completeAndLogSession",
                         "returnType": "void"
                     },
                     {
                         "access": "public",
                         "index": 21,
-                        "lineNumber": 133,
+                        "lineNumber": 151,
+                        "name": "acceptFlowtimeBreak",
+                        "returnType": "void"
+                    },
+                    {
+                        "access": "public",
+                        "index": 22,
+                        "lineNumber": 152,
+                        "name": "dismissFlowtimeBreak",
+                        "returnType": "void"
+                    },
+                    {
+                        "access": "public",
+                        "index": 23,
+                        "lineNumber": 153,
                         "name": "skipBreak",
                         "returnType": "void"
                     },
@@ -1196,23 +1389,30 @@
                                 "type": "QString"
                             }
                         ],
-                        "index": 22,
-                        "lineNumber": 135,
+                        "index": 24,
+                        "lineNumber": 155,
                         "name": "selectSubject",
                         "returnType": "void"
                     },
                     {
                         "access": "public",
-                        "index": 23,
-                        "lineNumber": 136,
+                        "index": 25,
+                        "lineNumber": 156,
                         "name": "clearBackgroundMedia",
                         "returnType": "void"
                     },
                     {
                         "access": "public",
-                        "index": 24,
-                        "lineNumber": 137,
+                        "index": 26,
+                        "lineNumber": 157,
                         "name": "clearAudioTrack",
+                        "returnType": "void"
+                    },
+                    {
+                        "access": "public",
+                        "index": 27,
+                        "lineNumber": 158,
+                        "name": "previewChime",
                         "returnType": "void"
                     }
                 ],
@@ -1223,7 +1423,7 @@
                         "designable": true,
                         "final": false,
                         "index": 0,
-                        "lineNumber": 20,
+                        "lineNumber": 23,
                         "name": "mode",
                         "notify": "modeChanged",
                         "override": false,
@@ -1241,7 +1441,7 @@
                         "designable": true,
                         "final": false,
                         "index": 1,
-                        "lineNumber": 21,
+                        "lineNumber": 24,
                         "name": "phase",
                         "notify": "phaseChanged",
                         "override": false,
@@ -1258,7 +1458,7 @@
                         "designable": true,
                         "final": false,
                         "index": 2,
-                        "lineNumber": 22,
+                        "lineNumber": 25,
                         "name": "isRunning",
                         "notify": "runningChanged",
                         "override": false,
@@ -1275,7 +1475,7 @@
                         "designable": true,
                         "final": false,
                         "index": 3,
-                        "lineNumber": 23,
+                        "lineNumber": 26,
                         "name": "isPaused",
                         "notify": "runningChanged",
                         "override": false,
@@ -1292,7 +1492,7 @@
                         "designable": true,
                         "final": false,
                         "index": 4,
-                        "lineNumber": 26,
+                        "lineNumber": 29,
                         "name": "elapsedSeconds",
                         "notify": "timeChanged",
                         "override": false,
@@ -1309,7 +1509,7 @@
                         "designable": true,
                         "final": false,
                         "index": 5,
-                        "lineNumber": 27,
+                        "lineNumber": 30,
                         "name": "remainingSeconds",
                         "notify": "timeChanged",
                         "override": false,
@@ -1326,7 +1526,7 @@
                         "designable": true,
                         "final": false,
                         "index": 6,
-                        "lineNumber": 28,
+                        "lineNumber": 31,
                         "name": "formattedTime",
                         "notify": "timeChanged",
                         "override": false,
@@ -1343,7 +1543,7 @@
                         "designable": true,
                         "final": false,
                         "index": 7,
-                        "lineNumber": 29,
+                        "lineNumber": 32,
                         "name": "progress",
                         "notify": "timeChanged",
                         "override": false,
@@ -1360,7 +1560,7 @@
                         "designable": true,
                         "final": false,
                         "index": 8,
-                        "lineNumber": 32,
+                        "lineNumber": 35,
                         "name": "pomodoroFocusMinutes",
                         "notify": "configChanged",
                         "override": false,
@@ -1378,7 +1578,7 @@
                         "designable": true,
                         "final": false,
                         "index": 9,
-                        "lineNumber": 33,
+                        "lineNumber": 36,
                         "name": "pomodoroBreakMinutes",
                         "notify": "configChanged",
                         "override": false,
@@ -1396,7 +1596,43 @@
                         "designable": true,
                         "final": false,
                         "index": 10,
-                        "lineNumber": 34,
+                        "lineNumber": 37,
+                        "name": "pomodoroLongBreakMinutes",
+                        "notify": "configChanged",
+                        "override": false,
+                        "read": "pomodoroLongBreakMinutes",
+                        "required": false,
+                        "scriptable": true,
+                        "stored": true,
+                        "type": "int",
+                        "user": false,
+                        "virtual": false,
+                        "write": "setPomodoroLongBreakMinutes"
+                    },
+                    {
+                        "constant": false,
+                        "designable": true,
+                        "final": false,
+                        "index": 11,
+                        "lineNumber": 38,
+                        "name": "pomodorosUntilLongBreak",
+                        "notify": "configChanged",
+                        "override": false,
+                        "read": "pomodorosUntilLongBreak",
+                        "required": false,
+                        "scriptable": true,
+                        "stored": true,
+                        "type": "int",
+                        "user": false,
+                        "virtual": false,
+                        "write": "setPomodorosUntilLongBreak"
+                    },
+                    {
+                        "constant": false,
+                        "designable": true,
+                        "final": false,
+                        "index": 12,
+                        "lineNumber": 39,
                         "name": "flowtimeBreakDivisor",
                         "notify": "configChanged",
                         "override": false,
@@ -1413,8 +1649,42 @@
                         "constant": false,
                         "designable": true,
                         "final": false,
-                        "index": 11,
-                        "lineNumber": 37,
+                        "index": 13,
+                        "lineNumber": 42,
+                        "name": "completedPomodorosInCycle",
+                        "notify": "cycleChanged",
+                        "override": false,
+                        "read": "completedPomodorosInCycle",
+                        "required": false,
+                        "scriptable": true,
+                        "stored": true,
+                        "type": "int",
+                        "user": false,
+                        "virtual": false
+                    },
+                    {
+                        "constant": false,
+                        "designable": true,
+                        "final": false,
+                        "index": 14,
+                        "lineNumber": 43,
+                        "name": "isLongBreak",
+                        "notify": "cycleChanged",
+                        "override": false,
+                        "read": "isLongBreak",
+                        "required": false,
+                        "scriptable": true,
+                        "stored": true,
+                        "type": "bool",
+                        "user": false,
+                        "virtual": false
+                    },
+                    {
+                        "constant": false,
+                        "designable": true,
+                        "final": false,
+                        "index": 15,
+                        "lineNumber": 46,
                         "name": "hasPendingBreakOffer",
                         "notify": "breakOfferChanged",
                         "override": false,
@@ -1430,8 +1700,8 @@
                         "constant": false,
                         "designable": true,
                         "final": false,
-                        "index": 12,
-                        "lineNumber": 38,
+                        "index": 16,
+                        "lineNumber": 47,
                         "name": "suggestedBreakMinutes",
                         "notify": "breakOfferChanged",
                         "override": false,
@@ -1447,8 +1717,8 @@
                         "constant": false,
                         "designable": true,
                         "final": false,
-                        "index": 13,
-                        "lineNumber": 41,
+                        "index": 17,
+                        "lineNumber": 50,
                         "name": "activeSubjectId",
                         "notify": "activeSubjectChanged",
                         "override": false,
@@ -1464,8 +1734,8 @@
                         "constant": false,
                         "designable": true,
                         "final": false,
-                        "index": 14,
-                        "lineNumber": 42,
+                        "index": 18,
+                        "lineNumber": 51,
                         "name": "activeSubjectName",
                         "notify": "activeSubjectChanged",
                         "override": false,
@@ -1481,8 +1751,8 @@
                         "constant": false,
                         "designable": true,
                         "final": false,
-                        "index": 15,
-                        "lineNumber": 43,
+                        "index": 19,
+                        "lineNumber": 52,
                         "name": "activeSubjectColor",
                         "notify": "activeSubjectChanged",
                         "override": false,
@@ -1498,8 +1768,8 @@
                         "constant": false,
                         "designable": true,
                         "final": false,
-                        "index": 16,
-                        "lineNumber": 46,
+                        "index": 20,
+                        "lineNumber": 55,
                         "name": "backgroundType",
                         "notify": "mediaSettingsChanged",
                         "override": false,
@@ -1516,8 +1786,8 @@
                         "constant": false,
                         "designable": true,
                         "final": false,
-                        "index": 17,
-                        "lineNumber": 47,
+                        "index": 21,
+                        "lineNumber": 56,
                         "name": "backgroundColor",
                         "notify": "mediaSettingsChanged",
                         "override": false,
@@ -1534,8 +1804,8 @@
                         "constant": false,
                         "designable": true,
                         "final": false,
-                        "index": 18,
-                        "lineNumber": 48,
+                        "index": 22,
+                        "lineNumber": 57,
                         "name": "backgroundMediaUrl",
                         "notify": "mediaSettingsChanged",
                         "override": false,
@@ -1552,8 +1822,8 @@
                         "constant": false,
                         "designable": true,
                         "final": false,
-                        "index": 19,
-                        "lineNumber": 49,
+                        "index": 23,
+                        "lineNumber": 58,
                         "name": "audioTrackUrl",
                         "notify": "mediaSettingsChanged",
                         "override": false,
@@ -1570,8 +1840,8 @@
                         "constant": false,
                         "designable": true,
                         "final": false,
-                        "index": 20,
-                        "lineNumber": 50,
+                        "index": 24,
+                        "lineNumber": 59,
                         "name": "audioTrackName",
                         "notify": "mediaSettingsChanged",
                         "override": false,
@@ -1587,8 +1857,8 @@
                         "constant": false,
                         "designable": true,
                         "final": false,
-                        "index": 21,
-                        "lineNumber": 51,
+                        "index": 25,
+                        "lineNumber": 60,
                         "name": "audioVolume",
                         "notify": "mediaSettingsChanged",
                         "override": false,
@@ -1605,8 +1875,8 @@
                         "constant": false,
                         "designable": true,
                         "final": false,
-                        "index": 22,
-                        "lineNumber": 52,
+                        "index": 26,
+                        "lineNumber": 61,
                         "name": "audioMuted",
                         "notify": "mediaSettingsChanged",
                         "override": false,
@@ -1623,8 +1893,26 @@
                         "constant": false,
                         "designable": true,
                         "final": false,
-                        "index": 23,
-                        "lineNumber": 53,
+                        "index": 27,
+                        "lineNumber": 62,
+                        "name": "chimeEnabled",
+                        "notify": "mediaSettingsChanged",
+                        "override": false,
+                        "read": "chimeEnabled",
+                        "required": false,
+                        "scriptable": true,
+                        "stored": true,
+                        "type": "bool",
+                        "user": false,
+                        "virtual": false,
+                        "write": "setChimeEnabled"
+                    },
+                    {
+                        "constant": false,
+                        "designable": true,
+                        "final": false,
+                        "index": 28,
+                        "lineNumber": 63,
                         "name": "shouldPlayFocusAudio",
                         "notify": "audioPlaybackStateChanged",
                         "override": false,
@@ -1642,63 +1930,70 @@
                     {
                         "access": "public",
                         "index": 0,
-                        "lineNumber": 140,
+                        "lineNumber": 161,
                         "name": "modeChanged",
                         "returnType": "void"
                     },
                     {
                         "access": "public",
                         "index": 1,
-                        "lineNumber": 141,
+                        "lineNumber": 162,
                         "name": "phaseChanged",
                         "returnType": "void"
                     },
                     {
                         "access": "public",
                         "index": 2,
-                        "lineNumber": 142,
+                        "lineNumber": 163,
                         "name": "runningChanged",
                         "returnType": "void"
                     },
                     {
                         "access": "public",
                         "index": 3,
-                        "lineNumber": 143,
+                        "lineNumber": 164,
                         "name": "timeChanged",
                         "returnType": "void"
                     },
                     {
                         "access": "public",
                         "index": 4,
-                        "lineNumber": 144,
+                        "lineNumber": 165,
                         "name": "configChanged",
                         "returnType": "void"
                     },
                     {
                         "access": "public",
                         "index": 5,
-                        "lineNumber": 145,
-                        "name": "breakOfferChanged",
+                        "lineNumber": 166,
+                        "name": "cycleChanged",
                         "returnType": "void"
                     },
                     {
                         "access": "public",
                         "index": 6,
-                        "lineNumber": 146,
-                        "name": "activeSubjectChanged",
+                        "lineNumber": 167,
+                        "name": "breakOfferChanged",
                         "returnType": "void"
                     },
                     {
                         "access": "public",
                         "index": 7,
-                        "lineNumber": 147,
-                        "name": "mediaSettingsChanged",
+                        "lineNumber": 168,
+                        "name": "activeSubjectChanged",
                         "returnType": "void"
                     },
                     {
                         "access": "public",
                         "index": 8,
-                        "lineNumber": 148,
+                        "lineNumber": 169,
+                        "name": "mediaSettingsChanged",
+                        "returnType": "void"
+                    },
+                    {
+                        "access": "public",
+                        "index": 9,
+                        "lineNumber": 170,
                         "name": "audioPlaybackStateChanged",
                         "returnType": "void"
                     },
@@ -1714,8 +2009,8 @@
                                 "type": "int"
                             }
                         ],
-                        "index": 9,
-                        "lineNumber": 150,
+                        "index": 10,
+                        "lineNumber": 172,
                         "name": "focusSessionLogged",
                         "returnType": "void"
                     },
@@ -1727,15 +2022,15 @@
                                 "type": "int"
                             }
                         ],
-                        "index": 10,
-                        "lineNumber": 151,
+                        "index": 11,
+                        "lineNumber": 173,
                         "name": "sessionDiscardedUnassigned",
                         "returnType": "void"
                     },
                     {
                         "access": "public",
-                        "index": 11,
-                        "lineNumber": 152,
+                        "index": 12,
+                        "lineNumber": 174,
                         "name": "breakFinished",
                         "returnType": "void"
                     }
@@ -1743,15 +2038,15 @@
                 "slots": [
                     {
                         "access": "private",
-                        "index": 12,
-                        "lineNumber": 155,
+                        "index": 13,
+                        "lineNumber": 177,
                         "name": "onTick",
                         "returnType": "void"
                     },
                     {
                         "access": "private",
-                        "index": 13,
-                        "lineNumber": 156,
+                        "index": 14,
+                        "lineNumber": 178,
                         "name": "syncWithSubjectModel",
                         "returnType": "void"
                     }

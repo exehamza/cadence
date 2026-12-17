@@ -22,6 +22,15 @@ class AnalyticsViewModel : public QObject {
     Q_PROPERTY(int currentStreakDays READ currentStreakDays NOTIFY analyticsChanged)
     Q_PROPERTY(int longestStreakDays READ longestStreakDays NOTIFY analyticsChanged)
 
+    // Weekly Goal Metrics (Current Monday–Sunday Week)
+    Q_PROPERTY(QString weekRangeLabel READ weekRangeLabel NOTIFY analyticsChanged)
+    Q_PROPERTY(QVariantList weeklyGoals READ weeklyGoals NOTIFY analyticsChanged)
+    Q_PROPERTY(qint64 weeklyGoalLoggedSeconds READ weeklyGoalLoggedSeconds NOTIFY analyticsChanged)
+    Q_PROPERTY(int weeklyGoalTargetMinutes READ weeklyGoalTargetMinutes NOTIFY analyticsChanged)
+    Q_PROPERTY(double weeklyGoalProgressRatio READ weeklyGoalProgressRatio NOTIFY analyticsChanged)
+    Q_PROPERTY(int weeklyGoalPercentage READ weeklyGoalPercentage NOTIFY analyticsChanged)
+    Q_PROPERTY(int weeklyGoalsCompletedCount READ weeklyGoalsCompletedCount NOTIFY analyticsChanged)
+
     // Visualization Datasets
     Q_PROPERTY(QVariantList subjectDistribution READ subjectDistribution NOTIFY analyticsChanged)
     Q_PROPERTY(QVariantList heatmapCells READ heatmapCells NOTIFY analyticsChanged)
@@ -38,6 +47,14 @@ public:
     [[nodiscard]] int activeDaysLastYear() const noexcept { return m_activeDaysLastYear; }
     [[nodiscard]] int currentStreakDays() const noexcept { return m_currentStreakDays; }
     [[nodiscard]] int longestStreakDays() const noexcept { return m_longestStreakDays; }
+
+    [[nodiscard]] QString weekRangeLabel() const noexcept { return m_weekRangeLabel; }
+    [[nodiscard]] QVariantList weeklyGoals() const noexcept { return m_weeklyGoals; }
+    [[nodiscard]] qint64 weeklyGoalLoggedSeconds() const noexcept { return m_weeklyGoalLoggedSeconds; }
+    [[nodiscard]] int weeklyGoalTargetMinutes() const noexcept { return m_weeklyGoalTargetMinutes; }
+    [[nodiscard]] double weeklyGoalProgressRatio() const noexcept;
+    [[nodiscard]] int weeklyGoalPercentage() const noexcept;
+    [[nodiscard]] int weeklyGoalsCompletedCount() const noexcept { return m_weeklyGoalsCompletedCount; }
 
     [[nodiscard]] QVariantList subjectDistribution() const noexcept { return m_subjectDistribution; }
     [[nodiscard]] QVariantList heatmapCells() const noexcept { return m_heatmapCells; }
@@ -56,6 +73,7 @@ private slots:
 
 private:
     void rebuildSubjectDistribution();
+    void rebuildWeeklyGoals();
     void rebuildActivityHeatmap();
     void reloadUpcomingExams();
 
@@ -67,6 +85,12 @@ private:
     int    m_activeDaysLastYear{0};
     int    m_currentStreakDays{0};
     int    m_longestStreakDays{0};
+
+    QString      m_weekRangeLabel;
+    QVariantList m_weeklyGoals;
+    qint64       m_weeklyGoalLoggedSeconds{0};
+    int          m_weeklyGoalTargetMinutes{0};
+    int          m_weeklyGoalsCompletedCount{0};
 
     QVariantList              m_subjectDistribution;
     QVariantList              m_heatmapCells;

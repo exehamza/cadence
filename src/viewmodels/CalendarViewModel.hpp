@@ -54,6 +54,15 @@ public:
                                         const QString& endTimeStr,
                                         bool isAllDay,
                                         qint64 subjectId);
+    Q_INVOKABLE bool updateStandaloneEvent(qint64 eventId,
+                                           const QString& title,
+                                           const QString& location,
+                                           const QString& colorHex,
+                                           const QString& dateIso,
+                                           const QString& startTimeStr,
+                                           const QString& endTimeStr,
+                                           bool isAllDay,
+                                           qint64 subjectId);
     Q_INVOKABLE bool removeStandaloneEvent(qint64 eventId);
 
 signals:
