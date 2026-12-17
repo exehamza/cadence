@@ -311,6 +311,19 @@ bool DatabaseManager::deleteSubject(std::int64_t id) {
     return q.numRowsAffected() > 0;
 }
 
+bool DatabaseManager::setSubjectArchived(std::int64_t id, bool archived) {
+    QSqlQuery q(m_db);
+    q.prepare(QStringLiteral("UPDATE subjects SET archived = :archived WHERE id = :id;"));
+    q.bindValue(QStringLiteral(":archived"), archived ? 1 : 0);
+    q.bindValue(QStringLiteral(":id"), static_cast<qlonglong>(id));
+
+    if (!q.exec()) {
+        qWarning() << "[DB] setSubjectArchived failed:" << q.lastError().text();
+        return false;
+    }
+    return q.numRowsAffected() > 0;
+}
+
 // ============================================================================
 // Study Sessions
 // ============================================================================
@@ -433,7 +446,7 @@ std::optional<Reminder> DatabaseManager::createReminder(const Reminder& draft) {
     q.bindValue(QStringLiteral(":sub_id"),
                 draft.subjectId ? QVariant(static_cast<qlonglong>(*draft.subjectId)) : QVariant());
     q.bindValue(QStringLiteral(":title"), draft.title.trimmed());
-    q.bindValue(QStringLiteral(":desc"), draft.description);
+    q.bindValue(QStringLiteral(":desc"), draft.description.isNull() ? QStringLiteral("") : draft.description);
     q.bindValue(QStringLiteral(":cat"), QString::fromUtf8(catSv.data(), static_cast<qsizetype>(catSv.size())));
     q.bindValue(QStringLiteral(":due_at"),
                 draft.dueAt ? QVariant(static_cast<qlonglong>(*draft.dueAt)) : QVariant());
@@ -580,7 +593,7 @@ std::optional<CalendarEvent> DatabaseManager::createCalendarEvent(const Calendar
     q.bindValue(QStringLiteral(":sub_id"),
                 draft.subjectId ? QVariant(static_cast<qlonglong>(*draft.subjectId)) : QVariant());
     q.bindValue(QStringLiteral(":title"), draft.title.trimmed());
-    q.bindValue(QStringLiteral(":loc"), draft.location.trimmed());
+    q.bindValue(QStringLiteral(":loc"), draft.location.trimmed().isEmpty() ? QStringLiteral("") : draft.location.trimmed());
     q.bindValue(QStringLiteral(":color"), draft.colorHex.isEmpty() ? QVariant() : QVariant(draft.colorHex));
     q.bindValue(QStringLiteral(":start"), static_cast<qlonglong>(draft.startAt));
     q.bindValue(QStringLiteral(":end"), static_cast<qlonglong>(draft.endAt));
@@ -786,29 +799,51 @@ bool DatabaseManager::deleteChecklistItem(std::int64_t itemId) {
 // ============================================================================
 
 std::vector<SubjectStudyStat> DatabaseManager::fetchSubjectStudyDistribution(
-    const QString& startDateIso) const {
+    const QString& startDateIso,
+    bool includeArchivedWithHistory) const {
     std::vector<SubjectStudyStat> results;
     QSqlQuery q(m_db);
 
     if (startDateIso.isEmpty()) {
-        q.prepare(QStringLiteral(
-            "SELECT s.id, s.name, s.color_hex, s.target_weekly_minutes, "
-            "       COALESCE(SUM(ss.duration_seconds), 0) AS total_secs "
-            "FROM subjects s "
-            "LEFT JOIN study_sessions ss ON ss.subject_id = s.id "
-            "WHERE s.archived = 0 "
-            "GROUP BY s.id "
-            "ORDER BY total_secs DESC, s.name ASC;"));
+        const QString sql = includeArchivedWithHistory
+            ? QStringLiteral(
+                  "SELECT s.id, s.name, s.color_hex, s.target_weekly_minutes, "
+                  "       COALESCE(SUM(ss.duration_seconds), 0) AS total_secs "
+                  "FROM subjects s "
+                  "LEFT JOIN study_sessions ss ON ss.subject_id = s.id "
+                  "GROUP BY s.id "
+                  "HAVING MAX(s.archived) = 0 OR COALESCE(SUM(ss.duration_seconds), 0) > 0 "
+                  "ORDER BY total_secs DESC, s.name ASC;")
+            : QStringLiteral(
+                  "SELECT s.id, s.name, s.color_hex, s.target_weekly_minutes, "
+                  "       COALESCE(SUM(ss.duration_seconds), 0) AS total_secs "
+                  "FROM subjects s "
+                  "LEFT JOIN study_sessions ss ON ss.subject_id = s.id "
+                  "WHERE s.archived = 0 "
+                  "GROUP BY s.id "
+                  "ORDER BY total_secs DESC, s.name ASC;");
+        q.prepare(sql);
     } else {
-        q.prepare(QStringLiteral(
-            "SELECT s.id, s.name, s.color_hex, s.target_weekly_minutes, "
-            "       COALESCE(SUM(ss.duration_seconds), 0) AS total_secs "
-            "FROM subjects s "
-            "LEFT JOIN study_sessions ss "
-            "       ON ss.subject_id = s.id AND ss.study_date >= :start "
-            "WHERE s.archived = 0 "
-            "GROUP BY s.id "
-            "ORDER BY total_secs DESC, s.name ASC;"));
+        const QString sql = includeArchivedWithHistory
+            ? QStringLiteral(
+                  "SELECT s.id, s.name, s.color_hex, s.target_weekly_minutes, "
+                  "       COALESCE(SUM(ss.duration_seconds), 0) AS total_secs "
+                  "FROM subjects s "
+                  "LEFT JOIN study_sessions ss "
+                  "       ON ss.subject_id = s.id AND ss.study_date >= :start "
+                  "GROUP BY s.id "
+                  "HAVING MAX(s.archived) = 0 OR COALESCE(SUM(ss.duration_seconds), 0) > 0 "
+                  "ORDER BY total_secs DESC, s.name ASC;")
+            : QStringLiteral(
+                  "SELECT s.id, s.name, s.color_hex, s.target_weekly_minutes, "
+                  "       COALESCE(SUM(ss.duration_seconds), 0) AS total_secs "
+                  "FROM subjects s "
+                  "LEFT JOIN study_sessions ss "
+                  "       ON ss.subject_id = s.id AND ss.study_date >= :start "
+                  "WHERE s.archived = 0 "
+                  "GROUP BY s.id "
+                  "ORDER BY total_secs DESC, s.name ASC;");
+        q.prepare(sql);
         q.bindValue(QStringLiteral(":start"), startDateIso);
     }
 

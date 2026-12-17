@@ -50,7 +50,13 @@ int main(int argc, char* argv[]) {
                      &analyticsViewModel, &cadence::AnalyticsViewModel::refresh);
     QObject::connect(&subjectModel, &QAbstractItemModel::dataChanged,
                      &analyticsViewModel, &cadence::AnalyticsViewModel::refresh);
+    QObject::connect(&subjectModel, &QAbstractItemModel::rowsInserted,
+                     &analyticsViewModel, &cadence::AnalyticsViewModel::refresh);
     QObject::connect(&subjectModel, &QAbstractItemModel::rowsRemoved,
+                     &analyticsViewModel, &cadence::AnalyticsViewModel::refresh);
+    QObject::connect(&subjectModel, &QAbstractItemModel::modelReset,
+                     &analyticsViewModel, &cadence::AnalyticsViewModel::refresh);
+    QObject::connect(&subjectModel, &cadence::SubjectModel::archivedSubjectsChanged,
                      &analyticsViewModel, &cadence::AnalyticsViewModel::refresh);
 
     qmlRegisterSingletonInstance("Cadence", 1, 0, "SubjectModel",       &subjectModel);

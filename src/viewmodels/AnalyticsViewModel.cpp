@@ -5,6 +5,7 @@
 #include <QLocale>
 #include <QVariantMap>
 #include <algorithm>
+#include <cmath>
 #include <unordered_map>
 
 namespace cadence {
@@ -27,8 +28,21 @@ void AnalyticsViewModel::setTimeframeIndex(int idx) {
     emit analyticsChanged();
 }
 
+double AnalyticsViewModel::weeklyGoalProgressRatio() const noexcept {
+    if (m_weeklyGoalTargetMinutes <= 0) return 0.0;
+    const double targetSecs = static_cast<double>(m_weeklyGoalTargetMinutes) * 60.0;
+    return std::clamp(static_cast<double>(m_weeklyGoalLoggedSeconds) / targetSecs, 0.0, 1.0);
+}
+
+int AnalyticsViewModel::weeklyGoalPercentage() const noexcept {
+    if (m_weeklyGoalTargetMinutes <= 0) return 0;
+    const double targetSecs = static_cast<double>(m_weeklyGoalTargetMinutes) * 60.0;
+    return static_cast<int>(std::round((static_cast<double>(m_weeklyGoalLoggedSeconds) / targetSecs) * 100.0));
+}
+
 void AnalyticsViewModel::refresh() {
     rebuildSubjectDistribution();
+    rebuildWeeklyGoals();
     rebuildActivityHeatmap();
     reloadUpcomingExams();
     emit analyticsChanged();
@@ -43,7 +57,7 @@ void AnalyticsViewModel::rebuildSubjectDistribution() {
         startDateIso = today.addDays(-6).toString(Qt::ISODate);
     }
 
-    const auto stats = m_db.fetchSubjectStudyDistribution(startDateIso);
+    const auto stats = m_db.fetchSubjectStudyDistribution(startDateIso, true);
 
     std::int64_t grandTotalSecs = 0;
     for (const auto& s : stats) {
@@ -72,6 +86,89 @@ void AnalyticsViewModel::rebuildSubjectDistribution() {
     }
 
     m_subjectDistribution = std::move(list);
+}
+
+void AnalyticsViewModel::rebuildWeeklyGoals() {
+    const QDate today     = QDate::currentDate();
+    const QDate weekStart = today.addDays(-(today.dayOfWeek() - 1));
+    const QDate weekEnd   = weekStart.addDays(6);
+
+    const QLocale locale;
+    if (weekStart.month() == weekEnd.month()) {
+        m_weekRangeLabel = QStringLiteral("%1 %2 – %3")
+            .arg(locale.monthName(weekStart.month(), QLocale::ShortFormat))
+            .arg(weekStart.day())
+            .arg(weekEnd.day());
+    } else {
+        m_weekRangeLabel = QStringLiteral("%1 %2 – %3 %4")
+            .arg(locale.monthName(weekStart.month(), QLocale::ShortFormat))
+            .arg(weekStart.day())
+            .arg(locale.monthName(weekEnd.month(), QLocale::ShortFormat))
+            .arg(weekEnd.day());
+    }
+
+    const auto allStats = m_db.fetchSubjectStudyDistribution(weekStart.toString(Qt::ISODate));
+
+    std::vector<SubjectStudyStat> goalStats;
+    goalStats.reserve(allStats.size());
+    for (const auto& s : allStats) {
+        if (s.targetWeeklyMinutes > 0) {
+            goalStats.push_back(s);
+        }
+    }
+
+    std::sort(goalStats.begin(), goalStats.end(),
+              [](const SubjectStudyStat& a, const SubjectStudyStat& b) {
+                  const double ratioA = static_cast<double>(a.totalSeconds)
+                      / static_cast<double>(static_cast<std::int64_t>(a.targetWeeklyMinutes) * 60LL);
+                  const double ratioB = static_cast<double>(b.totalSeconds)
+                      / static_cast<double>(static_cast<std::int64_t>(b.targetWeeklyMinutes) * 60LL);
+                  if (std::abs(ratioA - ratioB) > 0.0001) {
+                      return ratioA > ratioB;
+                  }
+                  return a.subjectName.compare(b.subjectName, Qt::CaseInsensitive) < 0;
+              });
+
+    std::int64_t totalLoggedSecs = 0;
+    std::int64_t totalTargetSecs = 0;
+    int completedCount = 0;
+
+    QVariantList list;
+    list.reserve(static_cast<int>(goalStats.size()));
+
+    for (const auto& s : goalStats) {
+        const std::int64_t targetSecs = static_cast<std::int64_t>(s.targetWeeklyMinutes) * 60LL;
+        const double rawRatio = static_cast<double>(s.totalSeconds) / static_cast<double>(targetSecs);
+        const double clampedRatio = std::clamp(rawRatio, 0.0, 1.0);
+        const int pct = static_cast<int>(std::round(rawRatio * 100.0));
+        const int loggedMins = static_cast<int>(s.totalSeconds / 60LL);
+        const int remainingMins = std::max(0, s.targetWeeklyMinutes - loggedMins);
+        const bool completed = s.totalSeconds >= targetSecs;
+
+        totalLoggedSecs += s.totalSeconds;
+        totalTargetSecs += targetSecs;
+        if (completed) {
+            ++completedCount;
+        }
+
+        QVariantMap row;
+        row.insert(QStringLiteral("subjectId"),        static_cast<qlonglong>(s.subjectId));
+        row.insert(QStringLiteral("name"),             s.subjectName);
+        row.insert(QStringLiteral("colorHex"),         s.colorHex);
+        row.insert(QStringLiteral("loggedSeconds"),    static_cast<qlonglong>(s.totalSeconds));
+        row.insert(QStringLiteral("loggedMinutes"),    loggedMins);
+        row.insert(QStringLiteral("targetMinutes"),    s.targetWeeklyMinutes);
+        row.insert(QStringLiteral("remainingMinutes"), remainingMins);
+        row.insert(QStringLiteral("ratio"),            clampedRatio);
+        row.insert(QStringLiteral("percentage"),       pct);
+        row.insert(QStringLiteral("isCompleted"),      completed);
+        list.push_back(std::move(row));
+    }
+
+    m_weeklyGoals               = std::move(list);
+    m_weeklyGoalLoggedSeconds   = static_cast<qint64>(totalLoggedSecs);
+    m_weeklyGoalTargetMinutes   = static_cast<int>(totalTargetSecs / 60LL);
+    m_weeklyGoalsCompletedCount = completedCount;
 }
 
 void AnalyticsViewModel::rebuildActivityHeatmap() {
@@ -201,9 +298,9 @@ void AnalyticsViewModel::updateExamCountdowns() {
         const bool isOverdue = deltaSecs <= 0;
         const std::int64_t absSecs = std::max<std::int64_t>(0, deltaSecs);
 
-        const int days    = static_cast<int>(absSecs / 86400);
-        const int hours   = static_cast<int>((absSecs % 86400) / 3600);
-        const int minutes = static_cast<int>((absSecs % 3600) / 60);
+        const int days       = static_cast<int>(absSecs / 86400);
+        const int hours      = static_cast<int>((absSecs % 86400) / 3600);
+        const int minutes    = static_cast<int>((absSecs % 3600) / 60);
         const int totalHours = static_cast<int>(absSecs / 3600);
 
         const QDateTime dueDt = QDateTime::fromSecsSinceEpoch(exam.dueAtEpoch);

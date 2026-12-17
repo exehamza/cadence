@@ -28,6 +28,7 @@ public:
                                      const QString& name,
                                      const QString& colorHex,
                                      int targetWeeklyMinutes);
+    [[nodiscard]] bool setSubjectArchived(std::int64_t id, bool archived);
     [[nodiscard]] bool deleteSubject(std::int64_t id);
 
     // --- Study Sessions ---
@@ -64,7 +65,8 @@ public:
 
     // --- Phase 4 Analytics Aggregations ---
     [[nodiscard]] std::vector<SubjectStudyStat> fetchSubjectStudyDistribution(
-        const QString& startDateIso = QString()) const;
+        const QString& startDateIso = QString(),
+        bool includeArchivedWithHistory = false) const;
     [[nodiscard]] std::vector<DailyStudyStat> fetchDailyStudyActivity(
         const QString& startDateIso,
         const QString& endDateIso) const;
