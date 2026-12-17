@@ -736,6 +736,22 @@ std::optional<Checklist> DatabaseManager::createChecklist(const QString& title,
     return c;
 }
 
+bool DatabaseManager::renameChecklist(std::int64_t checklistId, const QString& title) {
+    const QString trimmed = title.trimmed();
+    if (trimmed.isEmpty()) return false;
+
+    QSqlQuery q(m_db);
+    q.prepare(QStringLiteral("UPDATE checklists SET title = :title WHERE id = :id;"));
+    q.bindValue(QStringLiteral(":title"), trimmed);
+    q.bindValue(QStringLiteral(":id"), static_cast<qlonglong>(checklistId));
+
+    if (!q.exec()) {
+        qWarning() << "[DB] renameChecklist failed:" << q.lastError().text();
+        return false;
+    }
+    return q.numRowsAffected() > 0;
+}
+
 bool DatabaseManager::deleteChecklist(std::int64_t checklistId) {
     QSqlQuery q(m_db);
     q.prepare(QStringLiteral("DELETE FROM checklists WHERE id = :id;"));
@@ -835,6 +851,22 @@ std::optional<ChecklistItem> DatabaseManager::createChecklistItem(
     item.title        = title.trimmed();
     item.isCompleted  = false;
     return item;
+}
+
+bool DatabaseManager::renameChecklistItem(std::int64_t itemId, const QString& title) {
+    const QString trimmed = title.trimmed();
+    if (trimmed.isEmpty()) return false;
+
+    QSqlQuery q(m_db);
+    q.prepare(QStringLiteral("UPDATE checklist_items SET title = :title WHERE id = :id;"));
+    q.bindValue(QStringLiteral(":title"), trimmed);
+    q.bindValue(QStringLiteral(":id"), static_cast<qlonglong>(itemId));
+
+    if (!q.exec()) {
+        qWarning() << "[DB] renameChecklistItem failed:" << q.lastError().text();
+        return false;
+    }
+    return q.numRowsAffected() > 0;
 }
 
 bool DatabaseManager::setChecklistItemCompleted(std::int64_t itemId, bool completed) {

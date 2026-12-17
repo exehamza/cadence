@@ -55,6 +55,7 @@ public:
     [[nodiscard]] std::vector<Checklist> fetchAllChecklists() const;
     [[nodiscard]] std::optional<Checklist> createChecklist(const QString& title,
                                                            std::optional<std::int64_t> subjectId);
+    [[nodiscard]] bool renameChecklist(std::int64_t checklistId, const QString& title);
     [[nodiscard]] bool deleteChecklist(std::int64_t checklistId);
 
     [[nodiscard]] std::vector<ChecklistItem> fetchChecklistTree(std::int64_t checklistId) const;
@@ -62,9 +63,10 @@ public:
         std::int64_t checklistId,
         std::optional<std::int64_t> parentItemId,
         const QString& title);
+    [[nodiscard]] bool renameChecklistItem(std::int64_t itemId, const QString& title);
     [[nodiscard]] bool setChecklistItemCompleted(std::int64_t itemId, bool completed);
     [[nodiscard]] bool deleteChecklistItem(std::int64_t itemId);
-
+    
     // --- Phase 4 Analytics Aggregations ---
     [[nodiscard]] std::vector<SubjectStudyStat> fetchSubjectStudyDistribution(
         const QString& startDateIso = QString(),

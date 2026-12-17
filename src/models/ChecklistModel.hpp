@@ -32,6 +32,7 @@ public:
 
     Q_INVOKABLE void reload();
     Q_INVOKABLE bool addChecklist(const QString& title, qint64 subjectId = -1);
+    Q_INVOKABLE bool renameChecklist(qint64 checklistId, const QString& title);
     Q_INVOKABLE bool removeChecklist(qint64 checklistId);
 
 signals:
@@ -69,6 +70,7 @@ public:
 
     Q_INVOKABLE void reload();
     Q_INVOKABLE bool addItem(const QString& title, qint64 parentItemId = -1);
+    Q_INVOKABLE bool renameItem(qint64 itemId, const QString& title);
     Q_INVOKABLE bool toggleItem(qint64 itemId);
     Q_INVOKABLE bool removeItem(qint64 itemId);
 

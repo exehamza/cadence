@@ -14,6 +14,7 @@ Item {
     }
 
     property var activeSubGoalParentId: -1
+    property var editingItemId: -1
     property int subjectModelRevision: 0
 
     function parseLocalDateTimeEpoch(dateStr, timeStr) {
@@ -45,6 +46,14 @@ Item {
         function onCountChanged() { plannerView.subjectModelRevision++; }
         function onDataChanged() { plannerView.subjectModelRevision++; }
         function onModelReset() { plannerView.subjectModelRevision++; }
+    }
+
+    Connections {
+        target: ChecklistItemModel
+        function onActiveChecklistIdChanged() {
+            plannerView.activeSubGoalParentId = -1;
+            plannerView.editingItemId = -1;
+        }
     }
 
     Popup {
@@ -762,6 +771,22 @@ Item {
                             }
 
                             MouseArea {
+                                visible: selected
+                                Layout.preferredWidth: renameTabLbl.implicitWidth + 4
+                                Layout.preferredHeight: 18
+                                cursorShape: Qt.PointingHandCursor
+                                onClicked: renameChecklistDialog.openForRename(model.checklistId, model.title)
+                                Label {
+                                    id: renameTabLbl
+                                    anchors.centerIn: parent
+                                    text: "Edit"
+                                    color: "#38BDF8"
+                                    font.pixelSize: 11
+                                    font.weight: Font.Medium
+                                }
+                            }
+
+                            MouseArea {
                                 Layout.preferredWidth: 14
                                 Layout.preferredHeight: 14
                                 cursorShape: Qt.PointingHandCursor
@@ -769,6 +794,8 @@ Item {
                                     const deletingActive = (ChecklistItemModel.activeChecklistId === model.checklistId);
                                     ChecklistModel.removeChecklist(model.checklistId);
                                     if (deletingActive) {
+                                        plannerView.activeSubGoalParentId = -1;
+                                        plannerView.editingItemId = -1;
                                         ChecklistItemModel.activeChecklistId = -1;
                                         plannerView.ensureChecklistSelected();
                                     }
@@ -788,6 +815,7 @@ Item {
                             cursorShape: Qt.PointingHandCursor
                             onClicked: {
                                 plannerView.activeSubGoalParentId = -1;
+                                plannerView.editingItemId = -1;
                                 ChecklistItemModel.activeChecklistId = model.checklistId;
                             }
                         }
@@ -844,8 +872,21 @@ Item {
                     }
 
                     delegate: ColumnLayout {
+                        id: treeItemDelegate
                         width: treeList.width
                         spacing: 4
+
+                        readonly property bool isEditing: plannerView.editingItemId === model.itemId
+
+                        function beginEdit() {
+                            plannerView.activeSubGoalParentId = -1;
+                            plannerView.editingItemId = model.itemId;
+                            editItemField.text = model.title;
+                            Qt.callLater(function() {
+                                editItemField.forceActiveFocus();
+                                editItemField.selectAll();
+                            });
+                        }
 
                         Rectangle {
                             Layout.fillWidth: true
@@ -853,7 +894,9 @@ Item {
                             height: 44
                             radius: 9
                             color: model.depth === 0 ? "#181E2C" : "#121722"
-                            border.color: model.depth === 0 ? "#273147" : "#1D2434"
+                            border.color: treeItemDelegate.isEditing
+                                          ? "#38BDF8"
+                                          : (model.depth === 0 ? "#273147" : "#1D2434")
 
                             RowLayout {
                                 anchors.fill: parent
@@ -874,6 +917,7 @@ Item {
                                 }
 
                                 Label {
+                                    visible: !treeItemDelegate.isEditing
                                     text: model.title
                                     color: model.isCompleted ? "#64748B" : "#F8FAFC"
                                     font.pixelSize: model.depth === 0 ? 14 : 13
@@ -881,18 +925,103 @@ Item {
                                     font.strikeout: model.isCompleted
                                     elide: Text.ElideRight
                                     Layout.fillWidth: true
+
+                                    MouseArea {
+                                        anchors.fill: parent
+                                        onDoubleClicked: treeItemDelegate.beginEdit()
+                                    }
+                                }
+
+                                TextField {
+                                    id: editItemField
+                                    visible: treeItemDelegate.isEditing
+                                    Layout.fillWidth: true
+                                    Layout.preferredHeight: 30
+                                    color: "#F8FAFC"
+                                    font.pixelSize: model.depth === 0 ? 14 : 13
+                                    leftPadding: 8
+                                    rightPadding: 8
+                                    topPadding: 0
+                                    bottomPadding: 0
+                                    verticalAlignment: Text.AlignVCenter
+                                    background: Rectangle {
+                                        radius: 6
+                                        color: "#0F121A"
+                                        border.color: "#38BDF8"
+                                    }
+                                    Keys.onEscapePressed: plannerView.editingItemId = -1
+                                    onAccepted: {
+                                        if (editItemField.text.trim().length > 0
+                                                && ChecklistItemModel.renameItem(model.itemId, editItemField.text)) {
+                                            plannerView.editingItemId = -1;
+                                        }
+                                    }
                                 }
 
                                 Button {
+                                    id: saveItemBtn
+                                    visible: treeItemDelegate.isEditing
+                                    text: "Save"
+                                    implicitHeight: 26
+                                    enabled: editItemField.text.trim().length > 0
+                                    onClicked: {
+                                        if (ChecklistItemModel.renameItem(model.itemId, editItemField.text)) {
+                                            plannerView.editingItemId = -1;
+                                        }
+                                    }
+                                    background: Rectangle {
+                                        radius: 5
+                                        color: saveItemBtn.enabled ? "#0284C7" : "#1E293B"
+                                    }
+                                    contentItem: Label {
+                                        text: "Save"
+                                        color: saveItemBtn.enabled ? "#FFFFFF" : "#64748B"
+                                        font.pixelSize: 11
+                                        font.weight: Font.Medium
+                                        leftPadding: 8
+                                        rightPadding: 8
+                                        verticalAlignment: Text.AlignVCenter
+                                    }
+                                }
+
+                                ToolButton {
+                                    visible: treeItemDelegate.isEditing
+                                    text: "Cancel"
+                                    onClicked: plannerView.editingItemId = -1
+                                    contentItem: Label {
+                                        text: "Cancel"
+                                        color: "#94A3B8"
+                                        font.pixelSize: 11
+                                        horizontalAlignment: Text.AlignHCenter
+                                        verticalAlignment: Text.AlignVCenter
+                                    }
+                                }
+
+                                ToolButton {
+                                    visible: !treeItemDelegate.isEditing
+                                    text: "Edit"
+                                    onClicked: treeItemDelegate.beginEdit()
+                                    contentItem: Label {
+                                        text: "Edit"
+                                        color: "#38BDF8"
+                                        font.pixelSize: 11
+                                        horizontalAlignment: Text.AlignHCenter
+                                        verticalAlignment: Text.AlignVCenter
+                                    }
+                                }
+
+                                Button {
+                                    visible: !treeItemDelegate.isEditing
                                     text: "+ Sub"
                                     implicitHeight: 24
                                     onClicked: {
+                                        plannerView.editingItemId = -1;
                                         if (plannerView.activeSubGoalParentId === model.itemId) {
                                             plannerView.activeSubGoalParentId = -1;
                                         } else {
                                             plannerView.activeSubGoalParentId = model.itemId;
                                             subGoalField.clear();
-                                            subGoalField.forceActiveFocus();
+                                            Qt.callLater(function() { subGoalField.forceActiveFocus(); });
                                         }
                                     }
                                     background: Rectangle {
@@ -910,8 +1039,17 @@ Item {
                                 }
 
                                 ToolButton {
+                                    visible: !treeItemDelegate.isEditing
                                     text: "✕"
-                                    onClicked: ChecklistItemModel.removeItem(model.itemId)
+                                    onClicked: {
+                                        if (plannerView.editingItemId === model.itemId) {
+                                            plannerView.editingItemId = -1;
+                                        }
+                                        if (plannerView.activeSubGoalParentId === model.itemId) {
+                                            plannerView.activeSubGoalParentId = -1;
+                                        }
+                                        ChecklistItemModel.removeItem(model.itemId);
+                                    }
                                     contentItem: Label {
                                         text: "✕"
                                         color: "#64748B"
@@ -921,6 +1059,7 @@ Item {
                                     }
                                 }
                             }
+
                         }
 
                         // Inline Sub-Goal Creator Row
@@ -955,6 +1094,119 @@ Item {
                                     }
                                 }
                             }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    Popup {
+        id: renameChecklistDialog
+        modal: true
+        focus: true
+        anchors.centerIn: Overlay.overlay
+        width: Math.min(400, parent ? parent.width - 48 : 400)
+        padding: 22
+
+        property var editingChecklistId: -1
+        property string errorMessage: ""
+
+        function openForRename(id, currentTitle) {
+            editingChecklistId = id;
+            errorMessage = "";
+            renameChecklistField.text = currentTitle;
+            open();
+        }
+
+        onOpened: {
+            Qt.callLater(function() {
+                renameChecklistField.forceActiveFocus();
+                renameChecklistField.selectAll();
+            });
+        }
+
+        onClosed: {
+            editingChecklistId = -1;
+            errorMessage = "";
+        }
+
+        background: Rectangle {
+            color: "#161B26"
+            radius: 16
+            border.color: "#2A3244"
+            border.width: 1
+        }
+
+        contentItem: ColumnLayout {
+            spacing: 14
+
+            RowLayout {
+                Layout.fillWidth: true
+                Label {
+                    text: "Rename Checklist"
+                    color: "#F8FAFC"
+                    font.pixelSize: 18
+                    font.weight: Font.DemiBold
+                    Layout.fillWidth: true
+                }
+                ToolButton {
+                    text: "✕"
+                    onClicked: renameChecklistDialog.close()
+                    contentItem: Label {
+                        text: "✕"
+                        color: "#94A3B8"
+                        horizontalAlignment: Text.AlignHCenter
+                        verticalAlignment: Text.AlignVCenter
+                    }
+                }
+            }
+
+            TextField {
+                id: renameChecklistField
+                Layout.fillWidth: true
+                placeholderText: "Checklist title"
+                color: "#F8FAFC"
+                placeholderTextColor: "#64748B"
+                background: Rectangle {
+                    radius: 8
+                    color: "#0F1117"
+                    border.color: renameChecklistField.activeFocus ? "#38BDF8" : "#2A3244"
+                }
+                onAccepted: {
+                    if (saveChecklistBtn.enabled) {
+                        saveChecklistBtn.clicked();
+                    }
+                }
+            }
+
+            Label {
+                visible: renameChecklistDialog.errorMessage.length > 0
+                Layout.fillWidth: true
+                wrapMode: Text.WordWrap
+                text: renameChecklistDialog.errorMessage
+                color: "#FB7185"
+                font.pixelSize: 12
+            }
+
+            RowLayout {
+                Layout.fillWidth: true
+                Item { Layout.fillWidth: true }
+                Button {
+                    text: "Cancel"
+                    onClicked: renameChecklistDialog.close()
+                }
+                Button {
+                    id: saveChecklistBtn
+                    text: "Save"
+                    enabled: renameChecklistField.text.trim().length > 0
+                    onClicked: {
+                        if (ChecklistModel.renameChecklist(
+        renameChecklistDialog.editingChecklistId,
+        renameChecklistField.text)) {
+    renameChecklistDialog.close();
+                        } else {
+    renameChecklistDialog.errorMessage = "Could not rename checklist.";
                         }
                     }
                 }

@@ -62,6 +62,24 @@ bool ChecklistModel::addChecklist(const QString& title, qint64 subjectId) {
     return true;
 }
 
+bool ChecklistModel::renameChecklist(qint64 checklistId, const QString& title) {
+    const QString trimmed = title.trimmed();
+    if (checklistId <= 0 || trimmed.isEmpty()) return false;
+
+    const auto it = std::find_if(m_lists.begin(), m_lists.end(),
+                                 [checklistId](const Checklist& c) { return c.id == checklistId; });
+    if (it == m_lists.end()) return false;
+
+    if (it->title == trimmed) return true;
+    if (!m_db.renameChecklist(checklistId, trimmed)) return false;
+
+    it->title = trimmed;
+    const int row = static_cast<int>(std::distance(m_lists.begin(), it));
+    const QModelIndex idx = index(row);
+    emit dataChanged(idx, idx, {TitleRole});
+    return true;
+}
+
 bool ChecklistModel::removeChecklist(qint64 checklistId) {
     if (!m_db.deleteChecklist(checklistId)) return false;
 
@@ -143,6 +161,24 @@ bool ChecklistItemModel::addItem(const QString& title, qint64 parentItemId) {
 
     reload();
     m_parentLists.reload();
+    return true;
+}
+
+bool ChecklistItemModel::renameItem(qint64 itemId, const QString& title) {
+    const QString trimmed = title.trimmed();
+    if (itemId <= 0 || trimmed.isEmpty()) return false;
+
+    const auto it = std::find_if(m_items.begin(), m_items.end(),
+                                 [itemId](const ChecklistItem& i) { return i.id == itemId; });
+    if (it == m_items.end()) return false;
+
+    if (it->title == trimmed) return true;
+    if (!m_db.renameChecklistItem(itemId, trimmed)) return false;
+
+    it->title = trimmed;
+    const int row = static_cast<int>(std::distance(m_items.begin(), it));
+    const QModelIndex idx = index(row);
+    emit dataChanged(idx, idx, {TitleRole});
     return true;
 }
 
