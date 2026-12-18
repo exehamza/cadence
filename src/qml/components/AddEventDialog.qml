@@ -73,6 +73,7 @@ Popup {
         function onCountChanged() { eventDialog.subjectModelRevision++; }
         function onDataChanged() { eventDialog.subjectModelRevision++; }
         function onModelReset() { eventDialog.subjectModelRevision++; }
+        function onArchivedSubjectsChanged() { eventDialog.subjectModelRevision++; }
     }
 
     onOpened: {
@@ -224,7 +225,15 @@ Popup {
                         });
                     }
                     if (eventDialog.isEditMode && archivedLinkId > 0 && !foundLink) {
-                        list.push({ id: archivedLinkId, name: "Current Subject (Archived)" });
+                        let archivedName = "Current Subject (Archived)";
+                        const archList = SubjectModel.archivedSubjects || [];
+                        for (let i = 0; i < archList.length; ++i) {
+                            if (archList[i].subjectId === archivedLinkId) {
+                                archivedName = archList[i].name + " (Archived)";
+                                break;
+                            }
+                        }
+                        list.push({ id: archivedLinkId, name: archivedName });
                     }
                     return list;
                 }

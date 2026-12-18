@@ -7,6 +7,21 @@ import "../components"
 Item {
     id: calendarView
 
+    property var pendingDeleteEventId: -1
+
+    onVisibleChanged: {
+        if (!visible) {
+            pendingDeleteEventId = -1;
+        }
+    }
+
+    Connections {
+        target: CalendarVM
+        function onSelectedDateChanged() { calendarView.pendingDeleteEventId = -1; }
+        function onViewModeChanged() { calendarView.pendingDeleteEventId = -1; }
+        function onGridChanged() { calendarView.pendingDeleteEventId = -1; }
+    }
+
     RowLayout {
         anchors.fill: parent
         anchors.margins: 24
@@ -292,7 +307,10 @@ Item {
 
                     Button {
                         text: "+ Event"
-                        onClicked: addEventModal.openForCreate(CalendarVM.selectedDateIso)
+                        onClicked: {
+                            calendarView.pendingDeleteEventId = -1;
+                            addEventModal.openForCreate(CalendarVM.selectedDateIso);
+                        }
                     }
                 }
 
@@ -315,18 +333,22 @@ Item {
                     }
 
                     delegate: Rectangle {
+                        id: agendaRow
                         required property var modelData
+                        readonly property bool isPendingDelete: !modelData.isReminder
+                                                                && calendarView.pendingDeleteEventId === modelData.itemId
+
                         width: agendaList.width
                         height: 68
                         radius: 10
-                        color: "#181E2C"
-                        border.color: "#263044"
+                        color: agendaRow.isPendingDelete ? "#2A151B" : "#181E2C"
+                        border.color: agendaRow.isPendingDelete ? "#FB7185" : "#263044"
 
                         RowLayout {
                             anchors.fill: parent
                             anchors.leftMargin: 12
                             anchors.rightMargin: 10
-                            spacing: 10
+                            spacing: 8
 
                             Rectangle {
                                 width: 4
@@ -360,9 +382,12 @@ Item {
                             }
 
                             ToolButton {
-                                visible: !modelData.isReminder
+                                visible: !modelData.isReminder && !agendaRow.isPendingDelete
                                 text: "Edit"
-                                onClicked: addEventModal.openForEdit(modelData)
+                                onClicked: {
+                                    calendarView.pendingDeleteEventId = -1;
+                                    addEventModal.openForEdit(modelData);
+                                }
                                 contentItem: Label {
                                     text: "Edit"
                                     color: "#38BDF8"
@@ -372,6 +397,55 @@ Item {
                                 }
                             }
 
+                            ToolButton {
+                                visible: !modelData.isReminder && !agendaRow.isPendingDelete
+                                text: "✕"
+                                onClicked: calendarView.pendingDeleteEventId = modelData.itemId
+                                contentItem: Label {
+                                    text: "✕"
+                                    color: "#64748B"
+                                    horizontalAlignment: Text.AlignHCenter
+                                    verticalAlignment: Text.AlignVCenter
+                                }
+                            }
+
+                            ToolButton {
+                                visible: agendaRow.isPendingDelete
+                                text: "Cancel"
+                                leftPadding: 4
+                                rightPadding: 4
+                                onClicked: calendarView.pendingDeleteEventId = -1
+                                contentItem: Label {
+                                    text: "Cancel"
+                                    color: "#CBD5E1"
+                                    font.pixelSize: 11
+                                    horizontalAlignment: Text.AlignHCenter
+                                    verticalAlignment: Text.AlignVCenter
+                                }
+                            }
+
+                            Button {
+                                visible: agendaRow.isPendingDelete
+                                text: "Delete"
+                                implicitHeight: 26
+                                onClicked: {
+                                    calendarView.pendingDeleteEventId = -1;
+                                    CalendarVM.removeStandaloneEvent(modelData.itemId);
+                                }
+                                background: Rectangle {
+                                    radius: 6
+                                    color: "#DC2626"
+                                }
+                                contentItem: Label {
+                                    text: "Delete"
+                                    color: "#FFFFFF"
+                                    font.pixelSize: 11
+                                    font.weight: Font.DemiBold
+                                    leftPadding: 8
+                                    rightPadding: 8
+                                    verticalAlignment: Text.AlignVCenter
+                                }
+                            }
                         }
                     }
                 }

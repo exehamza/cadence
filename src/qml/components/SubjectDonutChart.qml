@@ -9,7 +9,23 @@ Item {
     property real totalHours: 0.0
     property int hoveredIndex: -1
 
+    function formatDuration(totalSeconds) {
+        const secs = Math.max(0, Math.round(Number(totalSeconds) || 0));
+        if (secs === 0) return "0m";
+        if (secs < 60) return secs + "s";
+        const h = Math.floor(secs / 3600);
+        const m = Math.floor((secs % 3600) / 60);
+        if (h === 0) return m + "m";
+        return m === 0 ? h + "h" : h + "h " + m + "m";
+    }
+
+    function itemSeconds(item) {
+        if (!item) return 0;
+        return item.seconds !== undefined ? item.seconds : Math.round((Number(item.hours) || 0) * 3600);
+    }
+
     onDistributionModelChanged: donutCanvas.requestPaint()
+    onTotalHoursChanged: donutCanvas.requestPaint()
     onHoveredIndexChanged: donutCanvas.requestPaint()
     onWidthChanged: donutCanvas.requestPaint()
 
@@ -46,13 +62,13 @@ Item {
                     ctx.stroke();
 
                     const items = root.distributionModel;
-                    if (!items || items.length === 0 || root.totalHours <= 0.0001) {
+                    if (!items || items.length === 0 || Math.round(root.totalHours * 3600) <= 0) {
                         return;
                     }
 
                     let activeSlices = 0;
                     for (let i = 0; i < items.length; ++i) {
-                        if (items[i].hours > 0) activeSlices++;
+                        if (root.itemSeconds(items[i]) > 0) activeSlices++;
                     }
 
                     const gapAngle = activeSlices > 1 ? 0.025 : 0.0;
@@ -87,14 +103,14 @@ Item {
                     Layout.alignment: Qt.AlignHCenter
                     text: {
                         if (root.hoveredIndex >= 0 && root.hoveredIndex < root.distributionModel.length) {
-                            return root.distributionModel[root.hoveredIndex].hours.toFixed(1) + "h";
+                            return root.formatDuration(root.itemSeconds(root.distributionModel[root.hoveredIndex]));
                         }
-                        return root.totalHours.toFixed(1) + "h";
+                        return root.formatDuration(Math.round(root.totalHours * 3600));
                     }
                     color: "#F8FAFC"
-                    font.pixelSize: 28
+                    font.pixelSize: text.length >= 7 ? 21 : (text.length >= 5 ? 24 : 28)
                     font.weight: Font.DemiBold
-                    font.features: { "tnum": 1 }
+                    font.features: ({ "tnum": 1 })
                 }
 
                 Label {
@@ -180,10 +196,11 @@ Item {
                         }
 
                         Label {
-                            text: modelData.hours.toFixed(1) + " hrs (" + Math.round(modelData.percentage) + "%)"
+                            text: root.formatDuration(root.itemSeconds(modelData))
+                                  + " (" + Math.round(modelData.percentage) + "%)"
                             color: "#CBD5E1"
                             font.pixelSize: 12
-                            font.features: { "tnum": 1 }
+                            font.features: ({ "tnum": 1 })
                         }
                     }
 

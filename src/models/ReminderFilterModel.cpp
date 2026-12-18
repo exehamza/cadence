@@ -8,25 +8,27 @@ ReminderFilterModel::ReminderFilterModel(QObject* parent)
     : QSortFilterProxyModel(parent) {
     setDynamicSortFilter(true);
 
-    connect(this, &QAbstractItemModel::rowsInserted, this, &ReminderFilterModel::filteredCountChanged);
-    connect(this, &QAbstractItemModel::rowsRemoved,  this, &ReminderFilterModel::filteredCountChanged);
-    connect(this, &QAbstractItemModel::modelReset,   this, &ReminderFilterModel::filteredCountChanged);
+    connect(this, &QAbstractItemModel::rowsInserted,  this, &ReminderFilterModel::filteredCountChanged);
+    connect(this, &QAbstractItemModel::rowsRemoved,   this, &ReminderFilterModel::filteredCountChanged);
+    connect(this, &QAbstractItemModel::modelReset,    this, &ReminderFilterModel::filteredCountChanged);
     connect(this, &QAbstractItemModel::layoutChanged, this, &ReminderFilterModel::filteredCountChanged);
 }
 
 void ReminderFilterModel::setCategoryFilter(const QString& category) {
     const QString normalized = category.trimmed().toLower();
     if (m_categoryFilter == normalized) return;
+    beginFilterChange();
     m_categoryFilter = normalized;
-    invalidateFilter();
+    endFilterChange(QSortFilterProxyModel::Direction::Rows);
     emit filterChanged();
     emit filteredCountChanged();
 }
 
 void ReminderFilterModel::setShowCompleted(bool show) {
     if (m_showCompleted == show) return;
+    beginFilterChange();
     m_showCompleted = show;
-    invalidateFilter();
+    endFilterChange(QSortFilterProxyModel::Direction::Rows);
     emit filterChanged();
     emit filteredCountChanged();
 }

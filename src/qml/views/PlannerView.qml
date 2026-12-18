@@ -15,22 +15,47 @@ Item {
 
     property var activeSubGoalParentId: -1
     property var editingItemId: -1
+    property var pendingDeleteChecklistId: -1
+    property string pendingDeleteChecklistTitle: ""
+    property int pendingDeleteChecklistTotal: 0
+    property var pendingDeleteReminderId: -1
+    property var pendingDeleteItemId: -1
+    property string quickAddError: ""
     property int subjectModelRevision: 0
 
+    function isValidIsoDate(dateStr) {
+        const dMatch = /^(\d{4})-(\d{2})-(\d{2})$/.exec(dateStr);
+        if (!dMatch) return false;
+        const y = parseInt(dMatch[1], 10);
+        const m = parseInt(dMatch[2], 10);
+        const d = parseInt(dMatch[3], 10);
+        const dt = new Date(y, m - 1, d);
+        return !isNaN(dt.getTime())
+               && dt.getFullYear() === y
+               && (dt.getMonth() + 1) === m
+               && dt.getDate() === d;
+    }
+
     function parseLocalDateTimeEpoch(dateStr, timeStr) {
-            const dMatch = /^(\d{4})-(\d{2})-(\d{2})$/.exec(dateStr);
-            if (!dMatch) return 0;
-            const tMatch = /^(\d{1,2}):(\d{2})$/.exec(timeStr);
-            const hh = tMatch ? parseInt(tMatch[1], 10) : 9;
-            const mm = tMatch ? parseInt(tMatch[2], 10) : 0;
-            const dt = new Date(
-                parseInt(dMatch[1], 10),
-                parseInt(dMatch[2], 10) - 1,
-                parseInt(dMatch[3], 10),
-                hh, mm, 0, 0
-            );
-            return isNaN(dt.getTime()) ? 0 : Math.floor(dt.getTime() / 1000);
-        }
+        const dMatch = /^(\d{4})-(\d{2})-(\d{2})$/.exec(dateStr);
+        if (!dMatch) return 0;
+        const tMatch = /^(\d{1,2}):(\d{2})$/.exec(timeStr);
+        const hh = tMatch ? parseInt(tMatch[1], 10) : 9;
+        const mm = tMatch ? parseInt(tMatch[2], 10) : 0;
+        const dt = new Date(
+            parseInt(dMatch[1], 10),
+            parseInt(dMatch[2], 10) - 1,
+            parseInt(dMatch[3], 10),
+            hh, mm, 0, 0
+        );
+        return isNaN(dt.getTime()) ? 0 : Math.floor(dt.getTime() / 1000);
+    }
+
+    function clearPendingChecklistDelete() {
+        pendingDeleteChecklistId = -1;
+        pendingDeleteChecklistTitle = "";
+        pendingDeleteChecklistTotal = 0;
+    }
 
     function ensureChecklistSelected() {
         if (ChecklistItemModel.activeChecklistId <= 0 && ChecklistModel.rowCount() > 0) {
@@ -46,6 +71,7 @@ Item {
         function onCountChanged() { plannerView.subjectModelRevision++; }
         function onDataChanged() { plannerView.subjectModelRevision++; }
         function onModelReset() { plannerView.subjectModelRevision++; }
+        function onArchivedSubjectsChanged() { plannerView.subjectModelRevision++; }
     }
 
     Connections {
@@ -53,6 +79,7 @@ Item {
         function onActiveChecklistIdChanged() {
             plannerView.activeSubGoalParentId = -1;
             plannerView.editingItemId = -1;
+            plannerView.pendingDeleteItemId = -1;
         }
     }
 
@@ -71,6 +98,7 @@ Item {
         property string errorMessage: ""
 
         function openForEdit(item) {
+            plannerView.pendingDeleteReminderId = -1;
             editingReminderId = item.reminderId;
             editingSubjectId = item.subjectId;
             editingCategory = item.category || "task";
@@ -159,7 +187,7 @@ Item {
                     color: "#0F1117"
                     border.color: editRemTitle.activeFocus ? "#6366F1" : "#2A3244"
                 }
-                onAccepted: saveRemBtn.clicked()
+                onAccepted: if (saveRemBtn.enabled) saveRemBtn.clicked()
             }
 
             RowLayout {
@@ -197,7 +225,15 @@ Item {
                             });
                         }
                         if (editReminderDialog.editingReminderId > 0 && archivedLinkId > 0 && !foundLink) {
-                            items.push({ id: archivedLinkId, name: "Current Subject (Archived)" });
+                            let archivedName = "Current Subject (Archived)";
+                            const archList = SubjectModel.archivedSubjects || [];
+                            for (let i = 0; i < archList.length; ++i) {
+                                if (archList[i].subjectId === archivedLinkId) {
+                                    archivedName = archList[i].name + " (Archived)";
+                                    break;
+                                }
+                            }
+                            items.push({ id: archivedLinkId, name: archivedName });
                         }
                         return items;
                     }
@@ -217,6 +253,7 @@ Item {
                     placeholderTextColor: "#64748B"
                     font.pixelSize: 12
                     background: Rectangle { radius: 8; color: "#0F1117"; border.color: "#2A3244" }
+                    onTextEdited: editReminderDialog.errorMessage = ""
                 }
 
                 TextField {
@@ -227,6 +264,7 @@ Item {
                     placeholderTextColor: "#64748B"
                     font.pixelSize: 12
                     background: Rectangle { radius: 8; color: "#0F1117"; border.color: "#2A3244" }
+                    onTextEdited: editReminderDialog.errorMessage = ""
                 }
 
                 ToolButton {
@@ -270,7 +308,10 @@ Item {
                     onClicked: {
                         const dateStr = editRemDate.text.trim();
                         let timeStr = editRemTime.text.trim();
-                        const catVal = editRemCategory.model[editRemCategory.currentIndex].val;
+                        const catVal = (editRemCategory.currentIndex >= 0
+                                        && editRemCategory.currentIndex < editRemCategory.model.length)
+                            ? editRemCategory.model[editRemCategory.currentIndex].val
+                            : "task";
                         const subId = (editRemSubject.currentIndex >= 0
                                        && editRemSubject.currentIndex < editRemSubject.model.length)
                             ? editRemSubject.model[editRemSubject.currentIndex].id
@@ -278,6 +319,10 @@ Item {
 
                         let epochSec = 0;
                         if (dateStr.length > 0) {
+                            if (!plannerView.isValidIsoDate(dateStr)) {
+                                editReminderDialog.errorMessage = "Invalid date format (use YYYY-MM-DD, or leave blank for undated).";
+                                return;
+                            }
                             if (timeStr.length === 0 && catVal === "examination") {
                                 timeStr = "23:59";
                             }
@@ -389,7 +434,10 @@ Item {
                             MouseArea {
                                 anchors.fill: parent
                                 cursorShape: Qt.PointingHandCursor
-                                onClicked: ReminderFilter.categoryFilter = modelData.val
+                                onClicked: {
+                                    plannerView.pendingDeleteReminderId = -1;
+                                    ReminderFilter.categoryFilter = modelData.val;
+                                }
                             }
                         }
                     }
@@ -401,7 +449,7 @@ Item {
                     implicitHeight: addFormCol.implicitHeight + 20
                     radius: 12
                     color: "#0F121A"
-                    border.color: "#22293A"
+                    border.color: plannerView.quickAddError.length > 0 ? "#FB7185" : "#22293A"
 
                     ColumnLayout {
                         id: addFormCol
@@ -424,7 +472,8 @@ Item {
                                     color: "#161B26"
                                     border.color: remTitleInput.activeFocus ? "#6366F1" : "#273043"
                                 }
-                                onAccepted: addRemBtn.clicked()
+                                onTextEdited: plannerView.quickAddError = ""
+                                onAccepted: if (addRemBtn.enabled) addRemBtn.clicked()
                             }
 
                             ComboBox {
@@ -467,8 +516,10 @@ Item {
                                 text: plannerView.todayIso
                                 placeholderText: "YYYY-MM-DD"
                                 color: "#F8FAFC"
+                                placeholderTextColor: "#64748B"
                                 font.pixelSize: 12
                                 background: Rectangle { radius: 8; color: "#161B26"; border.color: "#273043" }
+                                onTextEdited: plannerView.quickAddError = ""
                             }
 
                             TextField {
@@ -477,8 +528,10 @@ Item {
                                 text: "23:59"
                                 placeholderText: "HH:mm"
                                 color: "#F8FAFC"
+                                placeholderTextColor: "#64748B"
                                 font.pixelSize: 12
                                 background: Rectangle { radius: 8; color: "#161B26"; border.color: "#273043" }
+                                onTextEdited: plannerView.quickAddError = ""
                             }
 
                             Button {
@@ -487,18 +540,52 @@ Item {
                                 enabled: remTitleInput.text.trim().length > 0
                                 onClicked: {
                                     const dateStr = remDateInput.text.trim();
-                                    const epochSec = plannerView.parseLocalDateTimeEpoch(dateStr, remTimeInput.text.trim());
+                                    let timeStr = remTimeInput.text.trim();
+                                    const catVal = (remCategoryBox.currentIndex >= 0
+                                                    && remCategoryBox.currentIndex < remCategoryBox.model.length)
+                                        ? remCategoryBox.model[remCategoryBox.currentIndex].val
+                                        : "task";
                                     const subId = (remSubjectBox.currentIndex >= 0
                                                    && remSubjectBox.currentIndex < remSubjectBox.model.length)
                                         ? remSubjectBox.model[remSubjectBox.currentIndex].id
                                         : -1;
-                                    const catVal = remCategoryBox.model[remCategoryBox.currentIndex].val;
+
+                                    let epochSec = 0;
+                                    if (dateStr.length > 0) {
+                                        if (!plannerView.isValidIsoDate(dateStr)) {
+                                            plannerView.quickAddError = "Invalid date format (use YYYY-MM-DD, or leave blank for undated).";
+                                            return;
+                                        }
+                                        if (timeStr.length === 0 && catVal === "examination") {
+                                            timeStr = "23:59";
+                                        }
+                                        if (timeStr.length > 0 && !/^([01]?\d|2[0-3]):([0-5]\d)$/.test(timeStr)) {
+                                            plannerView.quickAddError = "Invalid time format (use 24-hour HH:mm).";
+                                            return;
+                                        }
+                                        if (timeStr.length > 0) {
+                                            epochSec = plannerView.parseLocalDateTimeEpoch(dateStr, timeStr);
+                                        }
+                                    }
 
                                     if (ReminderModel.addReminder(remTitleInput.text, "", catVal, subId, epochSec, dateStr)) {
                                         remTitleInput.clear();
+                                        plannerView.quickAddError = "";
+                                        plannerView.pendingDeleteReminderId = -1;
+                                    } else {
+                                        plannerView.quickAddError = "Could not add reminder. Check date and time format.";
                                     }
                                 }
                             }
+                        }
+
+                        Label {
+                            visible: plannerView.quickAddError.length > 0
+                            Layout.fillWidth: true
+                            wrapMode: Text.WordWrap
+                            text: plannerView.quickAddError
+                            color: "#FB7185"
+                            font.pixelSize: 12
                         }
                     }
                 }
@@ -521,13 +608,20 @@ Item {
                     }
 
                     delegate: Rectangle {
+                        id: remRow
+                        readonly property bool isPendingDelete: plannerView.pendingDeleteReminderId === model.reminderId
+
                         width: remindersList.width
                         height: 64
                         radius: 11
-                        color: model.isCompleted ? "#10141D" : "#181E2C"
-                        border.color: model.category === "examination" && !model.isCompleted
-                                      ? "#F43F5E"
-                                      : "#252E42"
+                        color: remRow.isPendingDelete
+                               ? "#2A151B"
+                               : (model.isCompleted ? "#10141D" : "#181E2C")
+                        border.color: remRow.isPendingDelete
+                                      ? "#FB7185"
+                                      : (model.category === "examination" && !model.isCompleted
+                                         ? "#F43F5E"
+                                         : "#252E42")
                         border.width: 1
 
                         RowLayout {
@@ -546,7 +640,10 @@ Item {
 
                             CheckBox {
                                 checked: model.isCompleted
-                                onToggled: ReminderModel.toggleCompleted(model.reminderId)
+                                onToggled: {
+                                    plannerView.pendingDeleteReminderId = -1;
+                                    ReminderModel.toggleCompleted(model.reminderId);
+                                }
                             }
 
                             ColumnLayout {
@@ -614,6 +711,7 @@ Item {
                             }
 
                             ToolButton {
+                                visible: !remRow.isPendingDelete
                                 text: "Edit"
                                 onClicked: editReminderDialog.openForEdit({
                                     reminderId: model.reminderId,
@@ -635,10 +733,13 @@ Item {
 
                             // One-Click "Push to Tomorrow" Action
                             Button {
-                                visible: !model.isCompleted
+                                visible: !remRow.isPendingDelete && !model.isCompleted
                                 text: "→ Tomorrow"
                                 implicitHeight: 28
-                                onClicked: ReminderModel.pushToTomorrow(model.reminderId)
+                                onClicked: {
+                                    plannerView.pendingDeleteReminderId = -1;
+                                    ReminderModel.pushToTomorrow(model.reminderId);
+                                }
                                 background: Rectangle {
                                     radius: 6
                                     color: "#222B3F"
@@ -656,12 +757,48 @@ Item {
                             }
 
                             ToolButton {
+                                visible: !remRow.isPendingDelete
                                 text: "✕"
-                                onClicked: ReminderModel.removeReminder(model.reminderId)
+                                onClicked: plannerView.pendingDeleteReminderId = model.reminderId
                                 contentItem: Label {
                                     text: "✕"
                                     color: "#64748B"
                                     horizontalAlignment: Text.AlignHCenter
+                                    verticalAlignment: Text.AlignVCenter
+                                }
+                            }
+                            ToolButton {
+                                visible: remRow.isPendingDelete
+                                text: "Cancel"
+                                onClicked: plannerView.pendingDeleteReminderId = -1
+                                contentItem: Label {
+                                    text: "Cancel"
+                                    color: "#CBD5E1"
+                                    font.pixelSize: 11
+                                    horizontalAlignment: Text.AlignHCenter
+                                    verticalAlignment: Text.AlignVCenter
+                                }
+                            }
+
+                            Button {
+                                visible: remRow.isPendingDelete
+                                text: "Delete"
+                                implicitHeight: 26
+                                onClicked: {
+                                    plannerView.pendingDeleteReminderId = -1;
+                                    ReminderModel.removeReminder(model.reminderId);
+                                }
+                                background: Rectangle {
+                                    radius: 6
+                                    color: "#DC2626"
+                                }
+                                contentItem: Label {
+                                    text: "Delete"
+                                    color: "#FFFFFF"
+                                    font.pixelSize: 11
+                                    font.weight: Font.DemiBold
+                                    leftPadding: 10
+                                    rightPadding: 10
                                     verticalAlignment: Text.AlignVCenter
                                 }
                             }
@@ -715,7 +852,7 @@ Item {
                             color: "#0F121A"
                             border.color: newListTitleInput.activeFocus ? "#10B981" : "#273043"
                         }
-                        onAccepted: createListBtn.clicked()
+                        onAccepted: if (createListBtn.enabled) createListBtn.clicked()
                     }
 
                     Button {
@@ -723,6 +860,7 @@ Item {
                         text: "+ List"
                         enabled: newListTitleInput.text.trim().length > 0
                         onClicked: {
+                            plannerView.clearPendingChecklistDelete();
                             if (ChecklistModel.addChecklist(newListTitleInput.text, -1)) {
                                 newListTitleInput.clear();
                                 const lastRow = ChecklistModel.rowCount() - 1;
@@ -745,11 +883,16 @@ Item {
 
                     delegate: Rectangle {
                         readonly property bool selected: ChecklistItemModel.activeChecklistId === model.checklistId
+                        readonly property bool markedForDelete: plannerView.pendingDeleteChecklistId === model.checklistId
                         implicitWidth: tabRow.implicitWidth + 24
                         implicitHeight: 36
                         radius: 10
-                        color: selected ? "#1E293B" : "#0F121A"
-                        border.color: selected ? "#38BDF8" : "#232B3D"
+                        color: markedForDelete
+                               ? "#2A151B"
+                               : (selected ? "#1E293B" : "#0F121A")
+                        border.color: markedForDelete
+                                      ? "#FB7185"
+                                      : (selected ? "#38BDF8" : "#232B3D")
 
                         RowLayout {
                             id: tabRow
@@ -775,7 +918,10 @@ Item {
                                 Layout.preferredWidth: renameTabLbl.implicitWidth + 4
                                 Layout.preferredHeight: 18
                                 cursorShape: Qt.PointingHandCursor
-                                onClicked: renameChecklistDialog.openForRename(model.checklistId, model.title)
+                                onClicked: {
+                                    plannerView.clearPendingChecklistDelete();
+                                    renameChecklistDialog.openForRename(model.checklistId, model.title);
+                                }
                                 Label {
                                     id: renameTabLbl
                                     anchors.centerIn: parent
@@ -791,19 +937,18 @@ Item {
                                 Layout.preferredHeight: 14
                                 cursorShape: Qt.PointingHandCursor
                                 onClicked: {
-                                    const deletingActive = (ChecklistItemModel.activeChecklistId === model.checklistId);
-                                    ChecklistModel.removeChecklist(model.checklistId);
-                                    if (deletingActive) {
-                                        plannerView.activeSubGoalParentId = -1;
-                                        plannerView.editingItemId = -1;
-                                        ChecklistItemModel.activeChecklistId = -1;
-                                        plannerView.ensureChecklistSelected();
+                                    if (plannerView.pendingDeleteChecklistId === model.checklistId) {
+                                        plannerView.clearPendingChecklistDelete();
+                                    } else {
+                                        plannerView.pendingDeleteChecklistId = model.checklistId;
+                                        plannerView.pendingDeleteChecklistTitle = model.title;
+                                        plannerView.pendingDeleteChecklistTotal = model.totalCount;
                                     }
                                 }
                                 Label {
                                     anchors.centerIn: parent
                                     text: "✕"
-                                    color: "#64748B"
+                                    color: markedForDelete ? "#FB7185" : "#64748B"
                                     font.pixelSize: 10
                                 }
                             }
@@ -816,7 +961,85 @@ Item {
                             onClicked: {
                                 plannerView.activeSubGoalParentId = -1;
                                 plannerView.editingItemId = -1;
+                                plannerView.pendingDeleteItemId = -1;
+                                plannerView.clearPendingChecklistDelete();
                                 ChecklistItemModel.activeChecklistId = model.checklistId;
+                            }
+                        }
+                    }
+                }
+
+                // Inline Checklist Delete Confirmation Banner
+                Rectangle {
+                    visible: plannerView.pendingDeleteChecklistId > 0
+                    Layout.fillWidth: true
+                    implicitHeight: deleteBannerRow.implicitHeight + 16
+                    radius: 10
+                    color: "#2A151B"
+                    border.color: "#FB7185"
+                    border.width: 1
+
+                    RowLayout {
+                        id: deleteBannerRow
+                        anchors.fill: parent
+                        anchors.leftMargin: 12
+                        anchors.rightMargin: 10
+                        spacing: 8
+
+                        Label {
+                            Layout.fillWidth: true
+                            wrapMode: Text.WordWrap
+                            color: "#FECDD3"
+                            font.pixelSize: 12
+                            text: {
+                                const n = plannerView.pendingDeleteChecklistTotal;
+                                const suffix = n <= 0
+                                    ? ""
+                                    : (n === 1 ? " and its 1 item" : " and its " + n + " items");
+                                return "Delete \"" + plannerView.pendingDeleteChecklistTitle + "\"" + suffix + "?";
+                            }
+                        }
+
+                        ToolButton {
+                            text: "Cancel"
+                            onClicked: plannerView.clearPendingChecklistDelete()
+                            contentItem: Label {
+                                text: "Cancel"
+                                color: "#CBD5E1"
+                                font.pixelSize: 11
+                                horizontalAlignment: Text.AlignHCenter
+                                verticalAlignment: Text.AlignVCenter
+                            }
+                        }
+
+                        Button {
+                            id: confirmDeleteListBtn
+                            text: "Delete"
+                            implicitHeight: 26
+                            onClicked: {
+                                const delId = plannerView.pendingDeleteChecklistId;
+                                const deletingActive = (ChecklistItemModel.activeChecklistId === delId);
+                                plannerView.clearPendingChecklistDelete();
+                                if (ChecklistModel.removeChecklist(delId) && deletingActive) {
+                                    plannerView.activeSubGoalParentId = -1;
+                                    plannerView.editingItemId = -1;
+                                    plannerView.pendingDeleteItemId = -1;
+                                    ChecklistItemModel.activeChecklistId = -1;
+                                    plannerView.ensureChecklistSelected();
+                                }
+                            }
+                            background: Rectangle {
+                                radius: 6
+                                color: "#DC2626"
+                            }
+                            contentItem: Label {
+                                text: "Delete"
+                                color: "#FFFFFF"
+                                font.pixelSize: 11
+                                font.weight: Font.DemiBold
+                                leftPadding: 10
+                                rightPadding: 10
+                                verticalAlignment: Text.AlignVCenter
                             }
                         }
                     }
@@ -839,7 +1062,7 @@ Item {
                             color: "#0F121A"
                             border.color: rootGoalInput.activeFocus ? "#38BDF8" : "#273043"
                         }
-                        onAccepted: addRootGoalBtn.clicked()
+                        onAccepted: if (addRootGoalBtn.enabled) addRootGoalBtn.clicked()
                     }
 
                     Button {
@@ -847,6 +1070,7 @@ Item {
                         text: "Add Goal"
                         enabled: rootGoalInput.text.trim().length > 0
                         onClicked: {
+                            plannerView.clearPendingChecklistDelete();
                             if (ChecklistItemModel.addItem(rootGoalInput.text, -1)) {
                                 rootGoalInput.clear();
                             }
@@ -877,9 +1101,11 @@ Item {
                         spacing: 4
 
                         readonly property bool isEditing: plannerView.editingItemId === model.itemId
+                        readonly property bool isPendingDelete: plannerView.pendingDeleteItemId === model.itemId
 
                         function beginEdit() {
                             plannerView.activeSubGoalParentId = -1;
+                            plannerView.pendingDeleteItemId = -1;
                             plannerView.editingItemId = model.itemId;
                             editItemField.text = model.title;
                             Qt.callLater(function() {
@@ -893,10 +1119,14 @@ Item {
                             Layout.leftMargin: model.depth * 24
                             height: 44
                             radius: 9
-                            color: model.depth === 0 ? "#181E2C" : "#121722"
+                            color: treeItemDelegate.isPendingDelete
+                                   ? "#2A151B"
+                                   : (model.depth === 0 ? "#181E2C" : "#121722")
                             border.color: treeItemDelegate.isEditing
                                           ? "#38BDF8"
-                                          : (model.depth === 0 ? "#273147" : "#1D2434")
+                                          : (treeItemDelegate.isPendingDelete
+                                             ? "#FB7185"
+                                             : (model.depth === 0 ? "#273147" : "#1D2434"))
 
                             RowLayout {
                                 anchors.fill: parent
@@ -913,7 +1143,11 @@ Item {
 
                                 CheckBox {
                                     checked: model.isCompleted
-                                    onToggled: ChecklistItemModel.toggleItem(model.itemId)
+                                    onToggled: {
+                                        plannerView.clearPendingChecklistDelete();
+                                        plannerView.pendingDeleteItemId = -1;
+                                        ChecklistItemModel.toggleItem(model.itemId);
+                                    }
                                 }
 
                                 Label {
@@ -998,7 +1232,7 @@ Item {
                                 }
 
                                 ToolButton {
-                                    visible: !treeItemDelegate.isEditing
+                                    visible: !treeItemDelegate.isEditing && !treeItemDelegate.isPendingDelete
                                     text: "Edit"
                                     onClicked: treeItemDelegate.beginEdit()
                                     contentItem: Label {
@@ -1011,11 +1245,12 @@ Item {
                                 }
 
                                 Button {
-                                    visible: !treeItemDelegate.isEditing
+                                    visible: !treeItemDelegate.isEditing && !treeItemDelegate.isPendingDelete
                                     text: "+ Sub"
                                     implicitHeight: 24
                                     onClicked: {
                                         plannerView.editingItemId = -1;
+                                        plannerView.pendingDeleteItemId = -1;
                                         if (plannerView.activeSubGoalParentId === model.itemId) {
                                             plannerView.activeSubGoalParentId = -1;
                                         } else {
@@ -1039,16 +1274,23 @@ Item {
                                 }
 
                                 ToolButton {
-                                    visible: !treeItemDelegate.isEditing
+                                    visible: !treeItemDelegate.isEditing && !treeItemDelegate.isPendingDelete
                                     text: "✕"
                                     onClicked: {
-                                        if (plannerView.editingItemId === model.itemId) {
+                                        plannerView.clearPendingChecklistDelete();
+                                        if (model.hasChildren) {
                                             plannerView.editingItemId = -1;
-                                        }
-                                        if (plannerView.activeSubGoalParentId === model.itemId) {
                                             plannerView.activeSubGoalParentId = -1;
+                                            plannerView.pendingDeleteItemId = model.itemId;
+                                        } else {
+                                            if (plannerView.editingItemId === model.itemId) {
+                                                plannerView.editingItemId = -1;
+                                            }
+                                            if (plannerView.activeSubGoalParentId === model.itemId) {
+                                                plannerView.activeSubGoalParentId = -1;
+                                            }
+                                            ChecklistItemModel.removeItem(model.itemId);
                                         }
-                                        ChecklistItemModel.removeItem(model.itemId);
                                     }
                                     contentItem: Label {
                                         text: "✕"
@@ -1058,8 +1300,54 @@ Item {
                                         verticalAlignment: Text.AlignVCenter
                                     }
                                 }
-                            }
 
+                                Label {
+                                    visible: treeItemDelegate.isPendingDelete
+                                    text: "Delete + sub-items?"
+                                    color: "#FDA4AF"
+                                    font.pixelSize: 11
+                                    font.weight: Font.Medium
+                                }
+
+                                ToolButton {
+                                    visible: treeItemDelegate.isPendingDelete
+                                    text: "Cancel"
+                                    onClicked: plannerView.pendingDeleteItemId = -1
+                                    contentItem: Label {
+                                        text: "Cancel"
+                                        color: "#CBD5E1"
+                                        font.pixelSize: 11
+                                        horizontalAlignment: Text.AlignHCenter
+                                        verticalAlignment: Text.AlignVCenter
+                                    }
+                                }
+
+                                Button {
+                                    visible: treeItemDelegate.isPendingDelete
+                                    text: "Delete"
+                                    implicitHeight: 24
+                                    onClicked: {
+                                        if (plannerView.activeSubGoalParentId === model.itemId) {
+                                            plannerView.activeSubGoalParentId = -1;
+                                        }
+                                        plannerView.pendingDeleteItemId = -1;
+                                        ChecklistItemModel.removeItem(model.itemId);
+                                    }
+                                    background: Rectangle {
+                                        radius: 5
+                                        color: "#DC2626"
+                                    }
+                                    contentItem: Label {
+                                        text: "Delete"
+                                        color: "#FFFFFF"
+                                        font.pixelSize: 11
+                                        font.weight: Font.DemiBold
+                                        leftPadding: 8
+                                        rightPadding: 8
+                                        verticalAlignment: Text.AlignVCenter
+                                    }
+                                }
+                            }
                         }
 
                         // Inline Sub-Goal Creator Row
@@ -1080,7 +1368,8 @@ Item {
                                     color: "#0F121A"
                                     border.color: "#38BDF8"
                                 }
-                                onAccepted: addSubBtn.clicked()
+                                Keys.onEscapePressed: plannerView.activeSubGoalParentId = -1
+                                onAccepted: if (addSubBtn.enabled) addSubBtn.clicked()
                             }
 
                             Button {
@@ -1088,6 +1377,7 @@ Item {
                                 text: "Add"
                                 enabled: subGoalField.text.trim().length > 0
                                 onClicked: {
+                                    plannerView.clearPendingChecklistDelete();
                                     if (ChecklistItemModel.addItem(subGoalField.text, model.itemId)) {
                                         subGoalField.clear();
                                         plannerView.activeSubGoalParentId = -1;
@@ -1173,11 +1463,7 @@ Item {
                     color: "#0F1117"
                     border.color: renameChecklistField.activeFocus ? "#38BDF8" : "#2A3244"
                 }
-                onAccepted: {
-                    if (saveChecklistBtn.enabled) {
-                        saveChecklistBtn.clicked();
-                    }
-                }
+                onAccepted: if (saveChecklistBtn.enabled) saveChecklistBtn.clicked()
             }
 
             Label {
@@ -1202,11 +1488,11 @@ Item {
                     enabled: renameChecklistField.text.trim().length > 0
                     onClicked: {
                         if (ChecklistModel.renameChecklist(
-        renameChecklistDialog.editingChecklistId,
-        renameChecklistField.text)) {
-    renameChecklistDialog.close();
+                                renameChecklistDialog.editingChecklistId,
+                                renameChecklistField.text)) {
+                            renameChecklistDialog.close();
                         } else {
-    renameChecklistDialog.errorMessage = "Could not rename checklist.";
+                            renameChecklistDialog.errorMessage = "Could not rename checklist.";
                         }
                     }
                 }

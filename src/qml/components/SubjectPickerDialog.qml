@@ -17,6 +17,16 @@ Popup {
         "#06B6D4", "#8B5CF6", "#EF4444", "#14B8A6"
     ]
 
+    function formatLogged(totalSeconds) {
+        const secs = Math.max(0, Math.round(Number(totalSeconds) || 0));
+        if (secs === 0) return "0m";
+        if (secs < 60) return secs + "s";
+        const h = Math.floor(secs / 3600);
+        const m = Math.floor((secs % 3600) / 60);
+        if (h === 0) return m + "m";
+        return m === 0 ? h + "h" : h + "h " + m + "m";
+    }
+
     background: Rectangle {
         color: "#161B26"
         radius: 16
@@ -100,9 +110,10 @@ Popup {
                         elide: Text.ElideRight
                     }
                     Label {
-                        text: model.totalHours.toFixed(1) + " hrs"
+                        text: dialog.formatLogged(model.totalSeconds)
                         color: "#94A3B8"
                         font.pixelSize: 12
+                        font.features: ({ "tnum": 1 })
                     }
                 }
             }
@@ -137,7 +148,7 @@ Popup {
                     color: "#0F1117"
                     border.color: newSubjectInput.activeFocus ? dialog.selectedNewColor : "#2A3244"
                 }
-                onAccepted: createBtn.clicked()
+                onAccepted: if (createBtn.enabled) createBtn.clicked()
             }
 
             Button {

@@ -8,7 +8,7 @@ Item {
     id: analyticsView
 
     function formatMinutes(totalMinutes) {
-        const mins = Math.max(0, Math.round(totalMinutes));
+        const mins = Math.max(0, Math.round(Number(totalMinutes) || 0));
         const h = Math.floor(mins / 60);
         const m = mins % 60;
         if (h === 0) return m + "m";
@@ -17,8 +17,10 @@ Item {
     }
 
     function formatLoggedSeconds(totalSeconds) {
-        if (totalSeconds > 0 && totalSeconds < 60) return "<1m";
-        return formatMinutes(Math.floor(totalSeconds / 60));
+        const secs = Math.max(0, Math.round(Number(totalSeconds) || 0));
+        if (secs === 0) return "0m";
+        if (secs < 60) return secs + "s";
+        return formatMinutes(Math.floor(secs / 60));
     }
 
     onVisibleChanged: {
@@ -49,7 +51,7 @@ Item {
                     model: [
                         {
                             title: "FOCUS TIME (SELECTED RANGE)",
-                            value: AnalyticsVM.totalHoursInRange.toFixed(1) + " hrs",
+                            value: analyticsView.formatLoggedSeconds(Math.round(AnalyticsVM.totalHoursInRange * 3600)),
                             accent: "#6366F1"
                         },
                         {
@@ -104,7 +106,7 @@ Item {
                                 color: "#F8FAFC"
                                 font.pixelSize: 24
                                 font.weight: Font.DemiBold
-                                font.features: { "tnum": 1 }
+                                font.features: ({ "tnum": 1 })
                             }
                         }
                     }
@@ -316,7 +318,7 @@ Item {
                             color: AnalyticsVM.weeklyGoalPercentage >= 100 ? "#34D399" : "#CBD5E1"
                             font.pixelSize: 12
                             font.weight: Font.Medium
-                            font.features: { "tnum": 1 }
+                            font.features: ({ "tnum": 1 })
                         }
                     }
 
@@ -419,7 +421,7 @@ Item {
                                                 color: accentColor
                                                 font.pixelSize: 10
                                                 font.weight: Font.Bold
-                                                font.features: { "tnum": 1 }
+                                                font.features: ({ "tnum": 1 })
                                             }
                                         }
                                     }
@@ -450,7 +452,7 @@ Item {
                                                   + " / " + analyticsView.formatMinutes(modelData.targetMinutes)
                                             color: "#CBD5E1"
                                             font.pixelSize: 12
-                                            font.features: { "tnum": 1 }
+                                            font.features: ({ "tnum": 1 })
                                             Layout.fillWidth: true
                                         }
 
@@ -461,7 +463,7 @@ Item {
                                             color: modelData.isCompleted ? "#34D399" : "#94A3B8"
                                             font.pixelSize: 11
                                             font.weight: modelData.isCompleted ? Font.Medium : Font.Normal
-                                            font.features: { "tnum": 1 }
+                                            font.features: ({ "tnum": 1 })
                                         }
                                     }
                                 }
