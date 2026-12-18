@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
+import Cadence 1.0
 
 Item {
     id: root
@@ -9,15 +10,7 @@ Item {
     property real totalHours: 0.0
     property int hoveredIndex: -1
 
-    function formatDuration(totalSeconds) {
-        const secs = Math.max(0, Math.round(Number(totalSeconds) || 0));
-        if (secs === 0) return "0m";
-        if (secs < 60) return secs + "s";
-        const h = Math.floor(secs / 3600);
-        const m = Math.floor((secs % 3600) / 60);
-        if (h === 0) return m + "m";
-        return m === 0 ? h + "h" : h + "h " + m + "m";
-    }
+    readonly property color trackColor: Theme.bgActive
 
     function itemSeconds(item) {
         if (!item) return 0;
@@ -27,11 +20,12 @@ Item {
     onDistributionModelChanged: donutCanvas.requestPaint()
     onTotalHoursChanged: donutCanvas.requestPaint()
     onHoveredIndexChanged: donutCanvas.requestPaint()
+    onTrackColorChanged: donutCanvas.requestPaint()
     onWidthChanged: donutCanvas.requestPaint()
 
     RowLayout {
         anchors.fill: parent
-        spacing: 24
+        spacing: Theme.space6
 
         // Left: Hardware-Accelerated Canvas Donut Ring
         Item {
@@ -57,7 +51,7 @@ Item {
                     // Base ring track
                     ctx.beginPath();
                     ctx.arc(cx, cy, radius, 0, Math.PI * 2, false);
-                    ctx.strokeStyle = "#1E2536";
+                    ctx.strokeStyle = root.trackColor;
                     ctx.lineWidth = baseThickness;
                     ctx.stroke();
 
@@ -75,7 +69,7 @@ Item {
                     let startAngle = -Math.PI / 2;
 
                     for (let i = 0; i < items.length; ++i) {
-                        const share = items[i].percentage / 100.0;
+                        const share = (Number(items[i].percentage) || 0) / 100.0;
                         if (share <= 0.0001) continue;
 
                         const sweep = Math.max(0.01, (Math.PI * 2 * share) - gapAngle);
@@ -100,16 +94,19 @@ Item {
                 spacing: 2
 
                 Label {
+                    id: centerValueLbl
                     Layout.alignment: Qt.AlignHCenter
                     text: {
                         if (root.hoveredIndex >= 0 && root.hoveredIndex < root.distributionModel.length) {
-                            return root.formatDuration(root.itemSeconds(root.distributionModel[root.hoveredIndex]));
+                            return Theme.formatDuration(root.itemSeconds(root.distributionModel[root.hoveredIndex]));
                         }
-                        return root.formatDuration(Math.round(root.totalHours * 3600));
+                        return Theme.formatDuration(Math.round(root.totalHours * 3600));
                     }
-                    color: "#F8FAFC"
-                    font.pixelSize: text.length >= 7 ? 21 : (text.length >= 5 ? 24 : 28)
-                    font.weight: Font.DemiBold
+                    color: Theme.textPrimary
+                    font.pixelSize: centerValueLbl.text.length >= 7
+                                    ? Theme.fontHeading + 3
+                                    : (centerValueLbl.text.length >= 5 ? Theme.fontDisplay : Theme.fontHero)
+                    font.weight: Theme.weightSemiBold
                     font.features: ({ "tnum": 1 })
                 }
 
@@ -122,10 +119,10 @@ Item {
                         }
                         return "TOTAL FOCUS";
                     }
-                    color: "#94A3B8"
-                    font.pixelSize: 11
-                    font.weight: Font.Bold
-                    font.letterSpacing: 0.8
+                    color: Theme.textSecondary
+                    font.pixelSize: Theme.fontSm
+                    font.weight: Theme.weightBold
+                    font.letterSpacing: Theme.letterSpacingLabel
                     elide: Text.ElideRight
                 }
             }
@@ -137,69 +134,94 @@ Item {
             Layout.fillWidth: true
             Layout.fillHeight: true
             clip: true
-            spacing: 10
+            spacing: Theme.space2 + 2
             model: root.distributionModel
+            boundsBehavior: Flickable.StopAtBounds
+            ScrollBar.vertical: ThinScrollBar {}
 
             Label {
                 anchors.centerIn: parent
                 visible: legendList.count === 0
                 text: "No subjects created yet. Add a subject and log a focus session to see analytics."
-                color: "#64748B"
-                font.pixelSize: 13
+                color: Theme.textMuted
+                font.pixelSize: Theme.fontBase
                 wrapMode: Text.WordWrap
-                width: parent.width - 24
+                width: parent.width - Theme.space6
                 horizontalAlignment: Text.AlignHCenter
             }
 
             delegate: Rectangle {
+                id: legendRow
                 required property var modelData
                 required property int index
+
+                readonly property bool isHighlighted: root.hoveredIndex === legendRow.index
+
                 width: legendList.width
-                height: 46
-                radius: 9
-                color: root.hoveredIndex === index ? "#1C2333" : "#10141E"
-                border.color: root.hoveredIndex === index ? modelData.colorHex : "#1D2434"
+                height: Theme.rowHeight + 6
+                radius: Theme.radiusLg - 1
+                color: legendRow.isHighlighted ? Theme.bgHover : Theme.bgPaneAlt
+                border.width: Theme.borderThin
+                border.color: {
+                    if (legendRow.isHighlighted) return legendRow.modelData.colorHex;
+                    if (legendRow.activeFocus) return Theme.borderFocus;
+                    return Theme.borderSubtle;
+                }
+                activeFocusOnTab: true
+
+                Behavior on color {
+                    ColorAnimation { duration: Theme.durationFast }
+                }
+
+                onActiveFocusChanged: {
+                    if (legendRow.activeFocus) {
+                        root.hoveredIndex = legendRow.index;
+                    } else if (root.hoveredIndex === legendRow.index) {
+                        root.hoveredIndex = -1;
+                    }
+                }
 
                 MouseArea {
                     anchors.fill: parent
                     hoverEnabled: true
-                    onEntered: root.hoveredIndex = index
-                    onExited: if (root.hoveredIndex === index) root.hoveredIndex = -1
+                    cursorShape: Qt.PointingHandCursor
+                    onEntered: root.hoveredIndex = legendRow.index
+                    onExited: if (root.hoveredIndex === legendRow.index) root.hoveredIndex = -1
                 }
 
                 ColumnLayout {
                     anchors.fill: parent
-                    anchors.leftMargin: 12
-                    anchors.rightMargin: 12
-                    anchors.topMargin: 7
-                    anchors.bottomMargin: 7
-                    spacing: 5
+                    anchors.leftMargin: Theme.space3
+                    anchors.rightMargin: Theme.space3
+                    anchors.topMargin: Theme.space2 - 1
+                    anchors.bottomMargin: Theme.space2 - 1
+                    spacing: Theme.space1 + 1
 
                     RowLayout {
                         Layout.fillWidth: true
-                        spacing: 8
+                        spacing: Theme.space2
 
                         Rectangle {
                             width: 10
                             height: 10
-                            radius: 5
-                            color: modelData.colorHex
+                            radius: Theme.radiusPill
+                            color: legendRow.modelData.colorHex
                         }
 
                         Label {
-                            text: modelData.name
-                            color: "#F8FAFC"
-                            font.pixelSize: 13
-                            font.weight: Font.Medium
-                            elide: Text.ElideRight
                             Layout.fillWidth: true
+                            text: legendRow.modelData.name
+                            color: Theme.textPrimary
+                            font.pixelSize: Theme.fontBase
+                            font.weight: Theme.weightMedium
+                            elide: Text.ElideRight
                         }
 
                         Label {
-                            text: root.formatDuration(root.itemSeconds(modelData))
-                                  + " (" + Math.round(modelData.percentage) + "%)"
-                            color: "#CBD5E1"
-                            font.pixelSize: 12
+                            text: Theme.formatDuration(root.itemSeconds(legendRow.modelData))
+                                  + " (" + Math.round(Number(legendRow.modelData.percentage) || 0) + "%)"
+                            color: Theme.textSecondary
+                            font.pixelSize: Theme.fontMd
                             font.features: ({ "tnum": 1 })
                         }
                     }
@@ -208,14 +230,14 @@ Item {
                     Rectangle {
                         Layout.fillWidth: true
                         height: 5
-                        radius: 2.5
-                        color: "#1B2232"
+                        radius: Theme.radiusPill
+                        color: Theme.bgActive
 
                         Rectangle {
-                            width: parent.width * Math.min(1.0, modelData.percentage / 100.0)
+                            width: parent.width * Math.min(1.0, (Number(legendRow.modelData.percentage) || 0) / 100.0)
                             height: parent.height
-                            radius: 2.5
-                            color: modelData.colorHex
+                            radius: Theme.radiusPill
+                            color: legendRow.modelData.colorHex
                         }
                     }
                 }

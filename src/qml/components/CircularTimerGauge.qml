@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
+import Cadence 1.0
 
 Item {
     id: gauge
@@ -10,18 +11,23 @@ Item {
     property string phaseLabel: "FOCUS"
     property string modeLabel: "POMODORO"
     property string subjectName: "Unassigned"
-    property color accentColor: "#6366F1"
+    property color accentColor: Theme.accent
+
+    readonly property color trackColor: Theme.alpha(Theme.textPrimary, 0.12)
+    readonly property color badgeBgColor: Theme.alpha(gauge.accentColor, 0.18)
+    readonly property color badgeBorderColor: Theme.alpha(gauge.accentColor, 0.5)
 
     property real animatedProgress: progress
     Behavior on animatedProgress {
         NumberAnimation {
-            duration: 220
+            duration: Theme.durationNormal + 40
             easing.type: Easing.OutCubic
         }
     }
 
     onAnimatedProgressChanged: ringCanvas.requestPaint()
     onAccentColorChanged: ringCanvas.requestPaint()
+    onTrackColorChanged: ringCanvas.requestPaint()
     onWidthChanged: ringCanvas.requestPaint()
 
     implicitWidth: 330
@@ -47,7 +53,7 @@ Item {
             // Subtle outer track
             ctx.beginPath();
             ctx.arc(cx, cy, radius, 0, Math.PI * 2, false);
-            ctx.strokeStyle = Qt.rgba(1, 1, 1, 0.12);
+            ctx.strokeStyle = gauge.trackColor;
             ctx.lineWidth = lineWidth;
             ctx.stroke();
 
@@ -65,35 +71,35 @@ Item {
 
     ColumnLayout {
         anchors.centerIn: parent
-        spacing: 8
+        spacing: Theme.space2
 
         Rectangle {
             Layout.alignment: Qt.AlignHCenter
-            implicitWidth: phaseRow.implicitWidth + 20
-            implicitHeight: 26
-            radius: 13
-            color: Qt.rgba(gauge.accentColor.r, gauge.accentColor.g, gauge.accentColor.b, 0.18)
-            border.color: Qt.rgba(gauge.accentColor.r, gauge.accentColor.g, gauge.accentColor.b, 0.5)
-            border.width: 1
+            implicitWidth: phaseRow.implicitWidth + Theme.space5
+            implicitHeight: Theme.controlHeightSm
+            radius: Theme.radiusPill
+            color: gauge.badgeBgColor
+            border.color: gauge.badgeBorderColor
+            border.width: Theme.borderThin
 
             RowLayout {
                 id: phaseRow
                 anchors.centerIn: parent
-                spacing: 6
+                spacing: Theme.space1 + 2
 
                 Rectangle {
                     width: 7
                     height: 7
-                    radius: 3.5
+                    radius: Theme.radiusPill
                     color: gauge.accentColor
                 }
 
                 Label {
                     text: gauge.phaseLabel + " • " + gauge.modeLabel
-                    color: "#F8FAFC"
-                    font.pixelSize: 11
-                    font.weight: Font.Bold
-                    font.letterSpacing: 1.1
+                    color: Theme.textPrimary
+                    font.pixelSize: Theme.fontSm
+                    font.weight: Theme.weightBold
+                    font.letterSpacing: Theme.letterSpacingLabel
                 }
             }
         }
@@ -101,18 +107,18 @@ Item {
         Label {
             Layout.alignment: Qt.AlignHCenter
             text: gauge.timeText
-            color: "#FFFFFF"
-            font.pixelSize: 64
+            color: Theme.textPrimary
+            font.pixelSize: Math.max(Theme.fontHero, Math.round(gauge.width * 0.19))
             font.weight: Font.Light
-            font.features: { "tnum": 1 }
+            font.features: ({ "tnum": 1 })
         }
 
         Label {
             Layout.alignment: Qt.AlignHCenter
             text: gauge.subjectName
-            color: "#CBD5E1"
-            font.pixelSize: 14
-            font.weight: Font.Medium
+            color: Theme.textSecondary
+            font.pixelSize: Theme.fontLg
+            font.weight: Theme.weightMedium
             elide: Text.ElideRight
             maximumLineCount: 1
         }

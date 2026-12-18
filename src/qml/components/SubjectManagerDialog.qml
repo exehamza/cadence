@@ -3,49 +3,99 @@ import QtQuick.Controls
 import QtQuick.Layouts
 import Cadence 1.0
 
-Popup {
+CommandModal {
     id: dialog
-    modal: true
-    focus: true
-    anchors.centerIn: Overlay.overlay
-    width: Math.min(540, parent ? parent.width - 48 : 540)
-    padding: 22
 
-    property string selectedColor: "#6366F1"
+    title: "Manage Subjects"
+    preferredWidth: 540
+
+    property string selectedColor: Theme.colorSwatches[0]
     property var editingSubjectId: -1
     property bool showArchived: false
-    property string formError: ""
 
     property var pendingDeleteId: -1
     property string pendingDeleteName: ""
     property var pendingDeleteSeconds: 0
 
-    readonly property var colorSwatches: [
-        "#6366F1", "#EC4899", "#10B981", "#F59E0B",
-        "#06B6D4", "#8B5CF6", "#EF4444", "#14B8A6"
-    ]
+    component ActionButton: Button {
+        id: btn
+        property bool primary: false
+        property bool danger: false
 
-    function formatMinutes(totalMinutes) {
-        const mins = Math.max(0, Math.round(totalMinutes));
-        const h = Math.floor(mins / 60);
-        const m = mins % 60;
-        if (h === 0) return m + "m";
-        if (m === 0) return h + "h";
-        return h + "h " + m + "m";
+        implicitHeight: Theme.controlHeightMd
+        leftPadding: Theme.space3 + 2
+        rightPadding: Theme.space3 + 2
+
+        background: Rectangle {
+            radius: Theme.radiusSm
+            color: {
+                if (!btn.enabled) return Theme.bgSurface;
+                if (btn.danger) return btn.hovered ? Theme.danger : Theme.dangerSolid;
+                if (btn.primary) {
+                    if (btn.down) return Theme.accentPressed;
+                    return btn.hovered ? Theme.accentHover : Theme.accent;
+                }
+                if (btn.down) return Theme.bgActive;
+                return btn.hovered ? Theme.bgHover : Theme.bgSurface;
+            }
+            border.width: (btn.primary || btn.danger)
+                          ? (btn.activeFocus ? Theme.borderThin : 0)
+                          : Theme.borderThin
+            border.color: {
+                if (btn.primary || btn.danger) return Theme.textPrimary;
+                return btn.activeFocus ? Theme.borderFocus : Theme.borderDefault;
+            }
+            Behavior on color {
+                ColorAnimation { duration: Theme.durationFast }
+            }
+        }
+
+        contentItem: Label {
+            text: btn.text
+            color: {
+                if (!btn.enabled) return Theme.textDisabled;
+                if (btn.primary || btn.danger) return Theme.textOnAccent;
+                return Theme.textPrimary;
+            }
+            font.pixelSize: Theme.fontMd
+            font.weight: (btn.primary || btn.danger) ? Theme.weightSemiBold : Theme.weightMedium
+            horizontalAlignment: Text.AlignHCenter
+            verticalAlignment: Text.AlignVCenter
+        }
     }
 
-    function formatLogged(totalSeconds) {
-        const secs = Math.max(0, Math.round(totalSeconds));
-        if (secs === 0) return "0m";
-        if (secs < 60) return secs + "s";
-        if (secs < 3600) return Math.floor(secs / 60) + "m";
-        return (secs / 3600).toFixed(1) + "h";
+    component RowActionButton: ToolButton {
+        id: rBtn
+        property color labelColor: Theme.textSecondary
+
+        implicitHeight: Theme.controlHeightSm
+        leftPadding: Theme.space2
+        rightPadding: Theme.space2
+
+        background: Rectangle {
+            radius: Theme.radiusSm
+            color: rBtn.down
+                   ? Theme.bgActive
+                   : (rBtn.hovered ? Theme.bgHover : "transparent")
+            border.width: rBtn.activeFocus ? Theme.borderThin : 0
+            border.color: Theme.borderFocus
+        }
+
+        contentItem: Label {
+            text: rBtn.text
+            color: rBtn.labelColor
+            font.pixelSize: Theme.fontMd
+            font.weight: Theme.weightMedium
+            horizontalAlignment: Text.AlignHCenter
+            verticalAlignment: Text.AlignVCenter
+        }
     }
 
     function hasArchivedWithName(rawName) {
         const target = rawName.trim().toLowerCase();
-        for (let i = 0; i < SubjectModel.archivedSubjects.length; ++i) {
-            if (SubjectModel.archivedSubjects[i].name.toLowerCase() === target) {
+        const archived = SubjectModel.archivedSubjects || [];
+        for (let i = 0; i < archived.length; ++i) {
+            if (String(archived[i].name || "").toLowerCase() === target) {
                 return true;
             }
         }
@@ -68,8 +118,12 @@ Popup {
         editingSubjectId = -1;
         nameInput.clear();
         weeklyGoalSpin.value = 0;
-        selectedColor = "#6366F1";
-        formError = "";
+        selectedColor = Theme.colorSwatches[0];
+        errorMessage = "";
+    }
+
+    onOpened: {
+        Qt.callLater(function() { nameInput.forceActiveFocus(); });
     }
 
     onClosed: {
@@ -77,416 +131,520 @@ Popup {
         clearDeleteConfirmation();
     }
 
-    background: Rectangle {
-        color: "#161B26"
-        radius: 16
-        border.color: "#2A3244"
-        border.width: 1
-    }
+    // Active Subjects List
+    ListView {
+        id: subList
+        Layout.fillWidth: true
+        Layout.preferredHeight: Math.min(224, Math.max(58, contentHeight))
+        clip: true
+        spacing: Theme.space1 + 2
+        model: SubjectModel
+        boundsBehavior: Flickable.StopAtBounds
+        ScrollBar.vertical: ThinScrollBar {}
 
-    contentItem: ColumnLayout {
-        spacing: 12
-
-        RowLayout {
-            Layout.fillWidth: true
-            Label {
-                text: "Manage Subjects"
-                color: "#F8FAFC"
-                font.pixelSize: 18
-                font.weight: Font.DemiBold
-                Layout.fillWidth: true
-            }
-            ToolButton {
-                text: "✕"
-                onClicked: dialog.close()
-                contentItem: Label {
-                    text: "✕"
-                    color: "#94A3B8"
-                    horizontalAlignment: Text.AlignHCenter
-                    verticalAlignment: Text.AlignVCenter
-                }
-            }
+        Label {
+            anchors.centerIn: parent
+            visible: subList.count === 0
+            text: SubjectModel.archivedCount > 0
+                  ? "No active subjects — restore one below or create a new one."
+                  : "No subjects created yet."
+            color: Theme.textMuted
+            font.pixelSize: Theme.fontBase
         }
 
-        // Active Subjects List
-        ListView {
-            id: subList
-            Layout.fillWidth: true
-            Layout.preferredHeight: Math.min(220, Math.max(58, contentHeight))
-            clip: true
-            spacing: 6
-            model: SubjectModel
+        delegate: Rectangle {
+            id: subRow
+            required property var subjectId
+            required property string name
+            required property string colorHex
+            required property var totalSeconds
+            required property var targetWeeklyMinutes
 
-            Label {
-                anchors.centerIn: parent
-                visible: subList.count === 0
-                text: SubjectModel.archivedCount > 0
-                      ? "No active subjects — restore one below or create a new one."
-                      : "No subjects created yet."
-                color: "#64748B"
-                font.pixelSize: 13
+            readonly property bool isEditing: dialog.editingSubjectId === subRow.subjectId
+            readonly property bool isPendingDelete: dialog.pendingDeleteId === subRow.subjectId
+
+            width: subList.width
+            height: 50
+            radius: Theme.radiusMd
+            color: {
+                if (subRow.isPendingDelete) return Theme.dangerMuted;
+                if (subRow.isEditing) return Theme.bgSelected;
+                return Theme.bgPaneAlt;
             }
-
-            delegate: Rectangle {
-                width: subList.width
-                height: 50
-                radius: 10
-                color: dialog.editingSubjectId === model.subjectId ? "#232C40" : "#11151F"
-                border.color: dialog.editingSubjectId === model.subjectId ? model.colorHex : "#1E2534"
-
-                RowLayout {
-                    anchors.fill: parent
-                    anchors.leftMargin: 12
-                    anchors.rightMargin: 6
-                    spacing: 8
-
-                    Rectangle {
-                        width: 12
-                        height: 12
-                        radius: 6
-                        color: model.colorHex
-                    }
-
-                    ColumnLayout {
-                        Layout.fillWidth: true
-                        spacing: 1
-
-                        Label {
-                            text: model.name
-                            color: "#F8FAFC"
-                            font.pixelSize: 14
-                            font.weight: Font.Medium
-                            Layout.fillWidth: true
-                            elide: Text.ElideRight
-                        }
-
-                        Label {
-                            visible: model.targetWeeklyMinutes > 0
-                            text: "Goal: " + dialog.formatMinutes(model.targetWeeklyMinutes) + "/wk"
-                            color: "#64748B"
-                            font.pixelSize: 11
-                        }
-                    }
-
-                    Label {
-                        text: dialog.formatLogged(model.totalSeconds)
-                        color: "#94A3B8"
-                        font.pixelSize: 12
-                        font.features: { "tnum": 1 }
-                    }
-
-                    ToolButton {
-                        text: "Archive"
-                        onClicked: {
-                            if (dialog.editingSubjectId === model.subjectId) {
-                                dialog.resetForm();
-                            }
-                            if (dialog.pendingDeleteId === model.subjectId) {
-                                dialog.clearDeleteConfirmation();
-                            }
-                            SubjectModel.archiveSubject(model.subjectId);
-                        }
-                        contentItem: Label {
-                            text: "Archive"
-                            color: "#F59E0B"
-                            font.pixelSize: 12
-                        }
-                    }
-
-                    ToolButton {
-                        text: "Edit"
-                        onClicked: {
-                            dialog.editingSubjectId = model.subjectId;
-                            nameInput.text = model.name;
-                            dialog.selectedColor = model.colorHex;
-                            weeklyGoalSpin.value = model.targetWeeklyMinutes;
-                            dialog.formError = "";
-                        }
-                        contentItem: Label {
-                            text: "Edit"
-                            color: "#38BDF8"
-                            font.pixelSize: 12
-                        }
-                    }
-
-                    ToolButton {
-                        text: "✕"
-                        onClicked: dialog.requestDelete(model.subjectId, model.name, model.totalSeconds)
-                        contentItem: Label {
-                            text: "✕"
-                            color: "#F87171"
-                            font.pixelSize: 12
-                        }
-                    }
-                }
+            border.width: Theme.borderThin
+            border.color: {
+                if (subRow.isPendingDelete) return Theme.danger;
+                if (subRow.isEditing) return subRow.colorHex;
+                return Theme.borderSubtle;
             }
-        }
-
-        // Collapsible Archived Subjects Section
-        ColumnLayout {
-            Layout.fillWidth: true
-            visible: SubjectModel.archivedCount > 0
-            spacing: 6
-
-            Rectangle {
-                Layout.fillWidth: true
-                height: 32
-                radius: 8
-                color: "#11151F"
-                border.color: "#1E2534"
-
-                RowLayout {
-                    anchors.fill: parent
-                    anchors.leftMargin: 10
-                    anchors.rightMargin: 10
-
-                    Label {
-                        text: (dialog.showArchived ? "▾ " : "▸ ")
-                              + "Archived (" + SubjectModel.archivedCount + ")"
-                        color: "#94A3B8"
-                        font.pixelSize: 12
-                        font.weight: Font.DemiBold
-                        Layout.fillWidth: true
-                    }
-
-                    Label {
-                        text: dialog.showArchived ? "Hide" : "Show"
-                        color: "#64748B"
-                        font.pixelSize: 11
-                    }
-                }
-
-                MouseArea {
-                    anchors.fill: parent
-                    cursorShape: Qt.PointingHandCursor
-                    onClicked: dialog.showArchived = !dialog.showArchived
-                }
-            }
-
-            ListView {
-                id: archivedList
-                visible: dialog.showArchived
-                Layout.fillWidth: true
-                Layout.preferredHeight: Math.min(132, contentHeight)
-                clip: true
-                spacing: 6
-                model: SubjectModel.archivedSubjects
-
-                delegate: Rectangle {
-                    required property var modelData
-                    width: archivedList.width
-                    height: 44
-                    radius: 10
-                    color: "#0F131C"
-                    border.color: "#1C2331"
-
-                    RowLayout {
-                        anchors.fill: parent
-                        anchors.leftMargin: 12
-                        anchors.rightMargin: 6
-                        spacing: 8
-
-                        Rectangle {
-                            width: 10
-                            height: 10
-                            radius: 5
-                            color: modelData.colorHex
-                            opacity: 0.55
-                        }
-
-                        Label {
-                            text: modelData.name
-                            color: "#94A3B8"
-                            font.pixelSize: 13
-                            Layout.fillWidth: true
-                            elide: Text.ElideRight
-                        }
-
-                        Label {
-                            text: dialog.formatLogged(modelData.totalSeconds)
-                            color: "#64748B"
-                            font.pixelSize: 12
-                            font.features: { "tnum": 1 }
-                        }
-
-                        ToolButton {
-                            text: "Restore"
-                            onClicked: {
-                                if (dialog.pendingDeleteId === modelData.subjectId) {
-                                    dialog.clearDeleteConfirmation();
-                                }
-                                dialog.formError = "";
-                                SubjectModel.restoreSubject(modelData.subjectId);
-                            }
-                            contentItem: Label {
-                                text: "Restore"
-                                color: "#34D399"
-                                font.pixelSize: 12
-                            }
-                        }
-
-                        ToolButton {
-                            text: "✕"
-                            onClicked: dialog.requestDelete(modelData.subjectId, modelData.name, modelData.totalSeconds)
-                            contentItem: Label {
-                                text: "✕"
-                                color: "#F87171"
-                                font.pixelSize: 12
-                            }
-                        }
-                    }
-                }
-            }
-        }
-
-        // Inline Confirmation Banner for Permanent Deletion
-        Rectangle {
-            Layout.fillWidth: true
-            visible: dialog.pendingDeleteId > 0
-            implicitHeight: confirmRow.implicitHeight + 16
-            radius: 10
-            color: "#2A1215"
-            border.color: "#7F1D1D"
 
             RowLayout {
-                id: confirmRow
-                anchors.left: parent.left
-                anchors.right: parent.right
-                anchors.verticalCenter: parent.verticalCenter
-                anchors.margins: 10
-                spacing: 8
+                anchors.fill: parent
+                anchors.leftMargin: Theme.space3
+                anchors.rightMargin: Theme.space1 + 2
+                spacing: Theme.space2
+
+                Rectangle {
+                    width: 10
+                    height: 10
+                    radius: Theme.radiusPill
+                    color: subRow.colorHex
+                }
+
+                ColumnLayout {
+                    Layout.fillWidth: true
+                    spacing: 1
+
+                    Label {
+                        Layout.fillWidth: true
+                        text: subRow.name
+                        color: Theme.textPrimary
+                        font.pixelSize: Theme.fontLg
+                        font.weight: Theme.weightMedium
+                        elide: Text.ElideRight
+                    }
+
+                    Label {
+                        visible: Number(subRow.targetWeeklyMinutes) > 0
+                        text: "Goal: " + Theme.formatMinutes(subRow.targetWeeklyMinutes) + "/wk"
+                        color: Theme.textMuted
+                        font.pixelSize: Theme.fontSm
+                    }
+                }
+
+                Label {
+                    text: Theme.formatDuration(subRow.totalSeconds)
+                    color: Theme.textSecondary
+                    font.pixelSize: Theme.fontMd
+                    font.features: ({ "tnum": 1 })
+                }
+
+                RowActionButton {
+                    text: "Archive"
+                    labelColor: Theme.warning
+                    onClicked: {
+                        if (dialog.editingSubjectId === subRow.subjectId) {
+                            dialog.resetForm();
+                        }
+                        if (dialog.pendingDeleteId === subRow.subjectId) {
+                            dialog.clearDeleteConfirmation();
+                        }
+                        SubjectModel.archiveSubject(subRow.subjectId);
+                    }
+                }
+
+                RowActionButton {
+                    text: "Edit"
+                    labelColor: Theme.accentText
+                    onClicked: {
+                        dialog.editingSubjectId = subRow.subjectId;
+                        nameInput.text = subRow.name;
+                        dialog.selectedColor = subRow.colorHex;
+                        weeklyGoalSpin.value = Number(subRow.targetWeeklyMinutes) || 0;
+                        dialog.errorMessage = "";
+                        Qt.callLater(function() {
+                            nameInput.forceActiveFocus();
+                            nameInput.selectAll();
+                        });
+                    }
+                }
+
+                RowActionButton {
+                    text: "✕"
+                    labelColor: Theme.dangerText
+                    onClicked: dialog.requestDelete(subRow.subjectId, subRow.name, subRow.totalSeconds)
+                }
+            }
+        }
+    }
+
+    // Collapsible Archived Subjects Section
+    ColumnLayout {
+        Layout.fillWidth: true
+        visible: SubjectModel.archivedCount > 0
+        spacing: Theme.space1 + 2
+
+        Rectangle {
+            id: archivedToggle
+            Layout.fillWidth: true
+            height: Theme.controlHeightMd
+            radius: Theme.radiusMd
+            color: archToggleMouse.containsMouse ? Theme.bgHover : Theme.bgPaneAlt
+            border.width: Theme.borderThin
+            border.color: archivedToggle.activeFocus ? Theme.borderFocus : Theme.borderSubtle
+            activeFocusOnTab: true
+
+            Behavior on color {
+                ColorAnimation { duration: Theme.durationFast }
+            }
+
+            Keys.onReturnPressed: (event) => {
+                dialog.showArchived = !dialog.showArchived;
+                event.accepted = true;
+            }
+            Keys.onEnterPressed: (event) => {
+                dialog.showArchived = !dialog.showArchived;
+                event.accepted = true;
+            }
+            Keys.onSpacePressed: (event) => {
+                dialog.showArchived = !dialog.showArchived;
+                event.accepted = true;
+            }
+
+            RowLayout {
+                anchors.fill: parent
+                anchors.leftMargin: Theme.space3
+                anchors.rightMargin: Theme.space3
 
                 Label {
                     Layout.fillWidth: true
-                    wrapMode: Text.WordWrap
-                    color: "#FECACA"
-                    font.pixelSize: 12
-                    text: "Permanently delete \"" + dialog.pendingDeleteName + "\" and its "
-                          + dialog.formatLogged(dialog.pendingDeleteSeconds) + " of study history? Use Archive to keep history."
+                    text: (dialog.showArchived ? "▾ " : "▸ ")
+                          + "Archived (" + SubjectModel.archivedCount + ")"
+                    color: Theme.textSecondary
+                    font.pixelSize: Theme.fontMd
+                    font.weight: Theme.weightSemiBold
                 }
 
-                Button {
-                    text: "Cancel"
-                    onClicked: dialog.clearDeleteConfirmation()
+                Label {
+                    text: dialog.showArchived ? "Hide" : "Show"
+                    color: Theme.textMuted
+                    font.pixelSize: Theme.fontSm
+                }
+            }
+
+            MouseArea {
+                id: archToggleMouse
+                anchors.fill: parent
+                hoverEnabled: true
+                cursorShape: Qt.PointingHandCursor
+                onClicked: {
+                    archivedToggle.forceActiveFocus();
+                    dialog.showArchived = !dialog.showArchived;
+                }
+            }
+        }
+
+        ListView {
+            id: archivedList
+            visible: dialog.showArchived
+            Layout.fillWidth: true
+            Layout.preferredHeight: Math.min(138, contentHeight)
+            clip: true
+            spacing: Theme.space1 + 2
+            model: SubjectModel.archivedSubjects
+            boundsBehavior: Flickable.StopAtBounds
+            ScrollBar.vertical: ThinScrollBar {}
+
+            delegate: NavTreeItem {
+                id: archRow
+                required property var modelData
+
+                width: archivedList.width
+                rowHeight: Theme.rowHeight + 2
+                text: archRow.modelData.name
+                badgeText: Theme.formatDuration(archRow.modelData.totalSeconds)
+                danger: dialog.pendingDeleteId === archRow.modelData.subjectId
+                showActiveRail: false
+
+                leading: Rectangle {
+                    implicitWidth: 10
+                    implicitHeight: 10
+                    Layout.preferredWidth: 10
+                    Layout.preferredHeight: 10
+                    radius: Theme.radiusPill
+                    color: archRow.modelData.colorHex
+                    opacity: 0.55
                 }
 
-                Button {
-                    text: "Delete"
+                RowActionButton {
+                    text: "Restore"
+                    labelColor: Theme.success
                     onClicked: {
-                        const targetId = dialog.pendingDeleteId;
-                        if (dialog.editingSubjectId === targetId) {
-                            dialog.resetForm();
+                        if (dialog.pendingDeleteId === archRow.modelData.subjectId) {
+                            dialog.clearDeleteConfirmation();
                         }
-                        dialog.clearDeleteConfirmation();
-                        SubjectModel.removeSubject(targetId);
+                        dialog.errorMessage = "";
+                        SubjectModel.restoreSubject(archRow.modelData.subjectId);
                     }
                 }
+
+                RowActionButton {
+                    text: "✕"
+                    labelColor: Theme.dangerText
+                    onClicked: dialog.requestDelete(
+                        archRow.modelData.subjectId,
+                        archRow.modelData.name,
+                        archRow.modelData.totalSeconds
+                    )
+                }
             }
         }
+    }
 
-        Rectangle { Layout.fillWidth: true; height: 1; color: "#262E3F" }
-
-        Label {
-            text: dialog.editingSubjectId > 0 ? "Edit Subject" : "Add New Subject"
-            color: "#94A3B8"
-            font.pixelSize: 12
-            font.weight: Font.DemiBold
-        }
+    // Inline Confirmation Banner for Permanent Deletion
+    ObsidianPane {
+        Layout.fillWidth: true
+        visible: dialog.pendingDeleteId > 0
+        tone: "danger"
+        radius: Theme.radiusMd
+        padding: Theme.space3
+        contentSpacing: Theme.space2
 
         RowLayout {
             Layout.fillWidth: true
-            spacing: 8
+            spacing: Theme.space2
 
-            TextField {
-                id: nameInput
+            Label {
                 Layout.fillWidth: true
-                placeholderText: "Subject name (e.g., CS2115)"
-                color: "#F8FAFC"
-                placeholderTextColor: "#64748B"
-                onTextEdited: dialog.formError = ""
-                background: Rectangle {
-                    radius: 8
-                    color: "#0F1117"
-                    border.color: nameInput.activeFocus ? dialog.selectedColor : "#2A3244"
+                wrapMode: Text.WordWrap
+                color: Theme.dangerText
+                font.pixelSize: Theme.fontMd
+                text: "Permanently delete \"" + dialog.pendingDeleteName + "\" and its "
+                      + Theme.formatDuration(dialog.pendingDeleteSeconds)
+                      + " of study history? Use Archive to keep history."
+            }
+
+            ActionButton {
+                text: "Cancel"
+                onClicked: dialog.clearDeleteConfirmation()
+            }
+
+            ActionButton {
+                danger: true
+                text: "Delete"
+                onClicked: {
+                    const targetId = dialog.pendingDeleteId;
+                    if (dialog.editingSubjectId === targetId) {
+                        dialog.resetForm();
+                    }
+                    dialog.clearDeleteConfirmation();
+                    SubjectModel.removeSubject(targetId);
+                }
+            }
+        }
+    }
+
+    Rectangle {
+        Layout.fillWidth: true
+        height: Theme.borderThin
+        color: Theme.borderSubtle
+    }
+
+    Label {
+        text: dialog.editingSubjectId > 0 ? "Edit Subject" : "Add New Subject"
+        color: Theme.textSecondary
+        font.pixelSize: Theme.fontMd
+        font.weight: Theme.weightSemiBold
+    }
+
+    RowLayout {
+        Layout.fillWidth: true
+        spacing: Theme.space2
+
+        TextField {
+            id: nameInput
+            Layout.fillWidth: true
+            Layout.preferredHeight: Theme.controlHeightMd + 2
+            placeholderText: "Subject name (e.g., CS2115)"
+            color: Theme.textPrimary
+            placeholderTextColor: Theme.textMuted
+            font.pixelSize: Theme.fontBase
+            leftPadding: Theme.space3
+            rightPadding: Theme.space3
+            onTextEdited: if (dialog.errorMessage.length > 0) dialog.errorMessage = ""
+            onAccepted: if (submitBtn.enabled) submitBtn.clicked()
+            background: Rectangle {
+                radius: Theme.radiusMd
+                color: Theme.bgCanvas
+                border.width: Theme.borderThin
+                border.color: nameInput.activeFocus ? dialog.selectedColor : Theme.borderDefault
+            }
+        }
+
+        Label {
+            text: "Weekly Goal (m):"
+            color: Theme.textSecondary
+            font.pixelSize: Theme.fontMd
+        }
+
+        SpinBox {
+            id: weeklyGoalSpin
+            from: 0
+            to: 3600
+            stepSize: 30
+            value: 0
+            editable: true
+            implicitWidth: 102
+            implicitHeight: Theme.controlHeightMd + 2
+            leftPadding: 26
+            rightPadding: 26
+            topPadding: 0
+            bottomPadding: 0
+
+            background: Rectangle {
+                radius: Theme.radiusSm
+                color: Theme.bgCanvas
+                border.width: Theme.borderThin
+                border.color: weeklyGoalSpin.activeFocus ? Theme.borderFocus : Theme.borderDefault
+            }
+
+            contentItem: TextInput {
+                z: 2
+                text: weeklyGoalSpin.textFromValue(weeklyGoalSpin.value, weeklyGoalSpin.locale)
+                font.pixelSize: Theme.fontMd
+                font.weight: Theme.weightMedium
+                font.features: ({ "tnum": 1 })
+                color: Theme.textPrimary
+                selectionColor: Theme.accent
+                selectedTextColor: Theme.textOnAccent
+                horizontalAlignment: Qt.AlignHCenter
+                verticalAlignment: Qt.AlignVCenter
+                readOnly: !weeklyGoalSpin.editable
+                validator: weeklyGoalSpin.validator
+                inputMethodHints: Qt.ImhFormattedNumbersOnly
+            }
+
+            down.indicator: Rectangle {
+                x: 1
+                y: 1
+                width: 24
+                height: weeklyGoalSpin.height - 2
+                radius: Theme.radiusSm - 1
+                color: weeklyGoalSpin.down.pressed
+                       ? Theme.bgActive
+                       : (weeklyGoalSpin.down.hovered ? Theme.bgHover : "transparent")
+
+                Rectangle {
+                    anchors.right: parent.right
+                    anchors.top: parent.top
+                    anchors.bottom: parent.bottom
+                    width: Theme.borderThin
+                    color: Theme.borderSubtle
+                }
+
+                Label {
+                    anchors.centerIn: parent
+                    text: "−"
+                    color: weeklyGoalSpin.down.hovered ? Theme.textPrimary : Theme.textSecondary
+                    font.pixelSize: Theme.fontBase
+                    font.weight: Theme.weightMedium
                 }
             }
 
-            Label {
-                text: "Weekly Goal (m):"
-                color: "#94A3B8"
-                font.pixelSize: 12
-            }
+            up.indicator: Rectangle {
+                x: weeklyGoalSpin.width - width - 1
+                y: 1
+                width: 24
+                height: weeklyGoalSpin.height - 2
+                radius: Theme.radiusSm - 1
+                color: weeklyGoalSpin.up.pressed
+                       ? Theme.bgActive
+                       : (weeklyGoalSpin.up.hovered ? Theme.bgHover : "transparent")
 
-            SpinBox {
-                id: weeklyGoalSpin
-                from: 0
-                to: 3600
-                stepSize: 30
-                value: 0
+                Rectangle {
+                    anchors.left: parent.left
+                    anchors.top: parent.top
+                    anchors.bottom: parent.bottom
+                    width: Theme.borderThin
+                    color: Theme.borderSubtle
+                }
+
+                Label {
+                    anchors.centerIn: parent
+                    text: "+"
+                    color: weeklyGoalSpin.up.hovered ? Theme.textPrimary : Theme.textSecondary
+                    font.pixelSize: Theme.fontBase
+                    font.weight: Theme.weightMedium
+                }
             }
         }
+    }
 
-        Label {
-            visible: dialog.formError.length > 0
-            Layout.fillWidth: true
-            wrapMode: Text.WordWrap
-            color: "#FCA5A5"
-            font.pixelSize: 12
-            text: dialog.formError
-        }
-
+    footer: [
         RowLayout {
-            Layout.fillWidth: true
-            spacing: 10
+            spacing: Theme.space2 + 2
 
             Repeater {
-                model: dialog.colorSwatches
+                model: Theme.colorSwatches
                 delegate: Rectangle {
+                    id: swatch
                     required property string modelData
+                    readonly property bool isSelected: dialog.selectedColor.toLowerCase() === swatch.modelData.toLowerCase()
+
                     width: 22
                     height: 22
-                    radius: 11
-                    color: modelData
-                    border.color: dialog.selectedColor === modelData ? "#FFFFFF" : "transparent"
+                    radius: Theme.radiusPill
+                    color: swatch.modelData
                     border.width: 2
+                    border.color: swatch.isSelected
+                                  ? Theme.textPrimary
+                                  : (swatch.activeFocus ? Theme.borderFocus : "transparent")
+                    activeFocusOnTab: true
+
+                    Keys.onReturnPressed: (event) => {
+                        dialog.selectedColor = swatch.modelData;
+                        event.accepted = true;
+                    }
+                    Keys.onEnterPressed: (event) => {
+                        dialog.selectedColor = swatch.modelData;
+                        event.accepted = true;
+                    }
+                    Keys.onSpacePressed: (event) => {
+                        dialog.selectedColor = swatch.modelData;
+                        event.accepted = true;
+                    }
 
                     MouseArea {
                         anchors.fill: parent
                         cursorShape: Qt.PointingHandCursor
-                        onClicked: dialog.selectedColor = modelData
+                        onClicked: {
+                            swatch.forceActiveFocus();
+                            dialog.selectedColor = swatch.modelData;
+                        }
                     }
                 }
             }
+        },
 
-            Item { Layout.fillWidth: true }
+        Item { Layout.fillWidth: true },
 
-            Button {
-                visible: dialog.editingSubjectId > 0
-                text: "Cancel"
-                onClicked: dialog.resetForm()
-            }
+        ActionButton {
+            visible: dialog.editingSubjectId > 0
+            text: "Cancel"
+            onClicked: dialog.resetForm()
+        },
 
-            Button {
-                text: dialog.editingSubjectId > 0 ? "Save" : "Create"
-                enabled: nameInput.text.trim().length > 0
-                onClicked: {
-                    let ok = false;
-                    if (dialog.editingSubjectId > 0) {
-                        ok = SubjectModel.editSubject(dialog.editingSubjectId, nameInput.text, dialog.selectedColor, weeklyGoalSpin.value);
-                    } else {
-                        ok = SubjectModel.addSubject(nameInput.text, dialog.selectedColor, weeklyGoalSpin.value);
-                    }
+        ActionButton {
+            id: submitBtn
+            primary: true
+            text: dialog.editingSubjectId > 0 ? "Save" : "Create"
+            enabled: nameInput.text.trim().length > 0
+            onClicked: {
+                let ok = false;
+                if (dialog.editingSubjectId > 0) {
+                    ok = SubjectModel.editSubject(
+                        dialog.editingSubjectId,
+                        nameInput.text,
+                        dialog.selectedColor,
+                        weeklyGoalSpin.value
+                    );
+                } else {
+                    ok = SubjectModel.addSubject(
+                        nameInput.text,
+                        dialog.selectedColor,
+                        weeklyGoalSpin.value
+                    );
+                }
 
-                    if (ok) {
-                        dialog.resetForm();
-                    } else if (dialog.hasArchivedWithName(nameInput.text)) {
-                        dialog.showArchived = true;
-                        dialog.formError = "A subject with that name is archived above — click Restore instead.";
-                    } else {
-                        dialog.formError = "A subject with that name already exists.";
-                    }
+                if (ok) {
+                    dialog.resetForm();
+                } else if (dialog.hasArchivedWithName(nameInput.text)) {
+                    dialog.showArchived = true;
+                    dialog.errorMessage = "A subject with that name is archived above — click Restore instead.";
+                } else {
+                    dialog.errorMessage = "A subject with that name already exists.";
                 }
             }
         }
-    }
+    ]
 }

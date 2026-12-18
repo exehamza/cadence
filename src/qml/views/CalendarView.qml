@@ -24,242 +24,267 @@ Item {
 
     RowLayout {
         anchors.fill: parent
-        anchors.margins: 24
-        spacing: 20
+        anchors.margins: Theme.space6
+        spacing: Theme.space5
 
         // =====================================================================
         // LEFT / CENTER: Monthly & Weekly Unified Grid
         // =====================================================================
-        Rectangle {
+        ObsidianPane {
             Layout.fillWidth: true
             Layout.fillHeight: true
             Layout.preferredWidth: 72
-            radius: 16
-            color: "#141822"
-            border.color: "#232A3B"
-            border.width: 1
+            padding: Theme.space5
+            contentSpacing: Theme.space3
 
-            ColumnLayout {
-                anchors.fill: parent
-                anchors.margins: 20
-                spacing: 14
+            // Calendar Navigation Header
+            RowLayout {
+                Layout.fillWidth: true
+                spacing: Theme.space2
 
-                // Calendar Navigation Header
-                RowLayout {
+                Button {
+                    id: prevPeriodBtn
+                    implicitWidth: Theme.controlHeightMd
+                    implicitHeight: Theme.controlHeightMd
+                    padding: 0
+                    text: "‹"
+                    onClicked: CalendarVM.previousPeriod()
+                    background: Rectangle {
+                        radius: Theme.radiusSm
+                        color: prevPeriodBtn.down
+                               ? Theme.bgActive
+                               : (prevPeriodBtn.hovered ? Theme.bgHover : Theme.bgSurface)
+                        border.width: Theme.borderThin
+                        border.color: prevPeriodBtn.activeFocus ? Theme.borderFocus : Theme.borderDefault
+                    }
+                    contentItem: Label {
+                        text: prevPeriodBtn.text
+                        color: Theme.textPrimary
+                        font.pixelSize: Theme.fontTitle
+                        horizontalAlignment: Text.AlignHCenter
+                        verticalAlignment: Text.AlignVCenter
+                    }
+                }
+
+                Button {
+                    id: todayBtn
+                    implicitHeight: Theme.controlHeightMd
+                    leftPadding: Theme.space3
+                    rightPadding: Theme.space3
+                    text: "Today"
+                    onClicked: CalendarVM.goToToday()
+                    background: Rectangle {
+                        radius: Theme.radiusSm
+                        color: todayBtn.down
+                               ? Theme.bgActive
+                               : (todayBtn.hovered ? Theme.bgHover : Theme.bgSurface)
+                        border.width: Theme.borderThin
+                        border.color: todayBtn.activeFocus ? Theme.borderFocus : Theme.borderDefault
+                    }
+                    contentItem: Label {
+                        text: todayBtn.text
+                        color: Theme.textPrimary
+                        font.pixelSize: Theme.fontMd
+                        font.weight: Theme.weightMedium
+                        horizontalAlignment: Text.AlignHCenter
+                        verticalAlignment: Text.AlignVCenter
+                    }
+                }
+
+                Button {
+                    id: nextPeriodBtn
+                    implicitWidth: Theme.controlHeightMd
+                    implicitHeight: Theme.controlHeightMd
+                    padding: 0
+                    text: "›"
+                    onClicked: CalendarVM.nextPeriod()
+                    background: Rectangle {
+                        radius: Theme.radiusSm
+                        color: nextPeriodBtn.down
+                               ? Theme.bgActive
+                               : (nextPeriodBtn.hovered ? Theme.bgHover : Theme.bgSurface)
+                        border.width: Theme.borderThin
+                        border.color: nextPeriodBtn.activeFocus ? Theme.borderFocus : Theme.borderDefault
+                    }
+                    contentItem: Label {
+                        text: nextPeriodBtn.text
+                        color: Theme.textPrimary
+                        font.pixelSize: Theme.fontTitle
+                        horizontalAlignment: Text.AlignHCenter
+                        verticalAlignment: Text.AlignVCenter
+                    }
+                }
+
+                Label {
                     Layout.fillWidth: true
-                    spacing: 10
+                    leftPadding: Theme.space2
+                    text: CalendarVM.headerTitle
+                    color: Theme.textPrimary
+                    font.pixelSize: Theme.fontHeading + 2
+                    font.weight: Theme.weightSemiBold
+                    elide: Text.ElideRight
+                }
 
-                    Button {
-                        text: "‹"
-                        implicitWidth: 34
-                        implicitHeight: 34
-                        onClicked: CalendarVM.previousPeriod()
-                    }
+                TabStrip {
+                    id: viewModeStrip
+                    variant: "pill"
+                    currentValue: CalendarVM.viewMode
+                    items: [
+                        { label: "Month", value: CalendarVM.MonthView },
+                        { label: "Week",  value: CalendarVM.WeekView }
+                    ]
+                    onTabSelected: (value) => CalendarVM.viewMode = value
+                }
+            }
 
-                    Button {
-                        text: "Today"
-                        implicitHeight: 34
-                        onClicked: CalendarVM.goToToday()
-                    }
+            // Weekday Column Headers
+            GridLayout {
+                Layout.fillWidth: true
+                columns: 7
+                columnSpacing: Theme.space1 + 2
 
-                    Button {
-                        text: "›"
-                        implicitWidth: 34
-                        implicitHeight: 34
-                        onClicked: CalendarVM.nextPeriod()
-                    }
-
-                    Label {
-                        text: CalendarVM.headerTitle
-                        color: "#F8FAFC"
-                        font.pixelSize: 20
-                        font.weight: Font.DemiBold
-                        leftPadding: 8
+                Repeater {
+                    model: ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
+                    delegate: Label {
+                        required property string modelData
                         Layout.fillWidth: true
+                        text: modelData
+                        color: Theme.textMuted
+                        font.pixelSize: Theme.fontMd
+                        font.weight: Theme.weightSemiBold
+                        horizontalAlignment: Text.AlignHCenter
                     }
+                }
+            }
 
-                    // Month / Week Switcher
-                    Rectangle {
-                        implicitWidth: viewSwitchRow.implicitWidth + 8
-                        implicitHeight: 36
-                        radius: 18
-                        color: "#0F121A"
-                        border.color: "#252D40"
+            // Calendar Cells Grid (42 cells in MonthView, 7 tall columns in WeekView)
+            GridLayout {
+                Layout.fillWidth: true
+                Layout.fillHeight: true
+                columns: 7
+                columnSpacing: Theme.space1 + 2
+                rowSpacing: Theme.space1 + 2
 
-                        RowLayout {
-                            id: viewSwitchRow
-                            anchors.centerIn: parent
-                            spacing: 4
+                Repeater {
+                    model: CalendarVM.dayCells
 
-                            Repeater {
-                                model: [
-                                    { label: "Month", modeVal: CalendarVM.MonthView },
-                                    { label: "Week",  modeVal: CalendarVM.WeekView }
-                                ]
-                                delegate: Rectangle {
-                                    required property var modelData
-                                    readonly property bool active: CalendarVM.viewMode === modelData.modeVal
-                                    implicitWidth: modeLbl.implicitWidth + 22
-                                    implicitHeight: 28
-                                    radius: 14
-                                    color: active ? "#4F46E5" : "transparent"
+                    delegate: Rectangle {
+                        id: dayCell
+                        required property var modelData
+
+                        readonly property bool inActiveRange: modelData.isCurrentMonth
+                                                              || CalendarVM.viewMode === CalendarVM.WeekView
+
+                        Layout.fillWidth: true
+                        Layout.fillHeight: true
+                        radius: Theme.radiusMd
+                        color: {
+                            if (modelData.isSelected) return Theme.bgSelected;
+                            if (dayMouse.containsMouse) return Theme.bgHover;
+                            return dayCell.inActiveRange ? Theme.bgPaneAlt : Theme.bgVoid;
+                        }
+                        border.width: Theme.borderThin
+                        border.color: {
+                            if (modelData.isSelected) return Theme.borderFocus;
+                            if (modelData.isToday) return Theme.info;
+                            return Theme.borderSubtle;
+                        }
+
+                        Behavior on color {
+                            ColorAnimation { duration: Theme.durationFast }
+                        }
+
+                        MouseArea {
+                            id: dayMouse
+                            anchors.fill: parent
+                            hoverEnabled: true
+                            cursorShape: Qt.PointingHandCursor
+                            onClicked: CalendarVM.selectedDateIso = dayCell.modelData.dateIso
+                        }
+
+                        ColumnLayout {
+                            anchors.fill: parent
+                            anchors.margins: Theme.space2 - 1
+                            spacing: Theme.space1
+
+                            RowLayout {
+                                Layout.fillWidth: true
+
+                                Rectangle {
+                                    width: 24
+                                    height: 24
+                                    radius: Theme.radiusPill
+                                    color: dayCell.modelData.isToday ? Theme.info : "transparent"
 
                                     Label {
-                                        id: modeLbl
                                         anchors.centerIn: parent
-                                        text: modelData.label
-                                        color: active ? "#FFFFFF" : "#94A3B8"
-                                        font.pixelSize: 12
-                                        font.weight: Font.DemiBold
-                                    }
-
-                                    MouseArea {
-                                        anchors.fill: parent
-                                        cursorShape: Qt.PointingHandCursor
-                                        onClicked: CalendarVM.viewMode = modelData.modeVal
-                                    }
-                                }
-                            }
-                        }
-                    }
-                }
-
-                // Weekday Column Headers
-                GridLayout {
-                    Layout.fillWidth: true
-                    columns: 7
-                    columnSpacing: 6
-
-                    Repeater {
-                        model: ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
-                        delegate: Label {
-                            required property string modelData
-                            Layout.fillWidth: true
-                            text: modelData
-                            color: "#64748B"
-                            font.pixelSize: 12
-                            font.weight: Font.DemiBold
-                            horizontalAlignment: Text.AlignHCenter
-                        }
-                    }
-                }
-
-                // Calendar Cells Grid (42 cells in MonthView, 7 tall columns in WeekView)
-                GridLayout {
-                    Layout.fillWidth: true
-                    Layout.fillHeight: true
-                    columns: 7
-                    columnSpacing: 6
-                    rowSpacing: 6
-
-                    Repeater {
-                        model: CalendarVM.dayCells
-
-                        delegate: Rectangle {
-                            required property var modelData
-                            Layout.fillWidth: true
-                            Layout.fillHeight: true
-                            radius: 10
-                            color: modelData.isSelected
-                                   ? "#1E2638"
-                                   : (modelData.isCurrentMonth || CalendarVM.viewMode === CalendarVM.WeekView
-                                      ? "#10141E"
-                                      : "#0C0F16")
-                            border.color: modelData.isSelected
-                                          ? "#6366F1"
-                                          : (modelData.isToday ? "#38BDF8" : "#1E2536")
-                            border.width: modelData.isSelected || modelData.isToday ? 1.5 : 1
-
-                            MouseArea {
-                                anchors.fill: parent
-                                cursorShape: Qt.PointingHandCursor
-                                onClicked: CalendarVM.selectedDateIso = modelData.dateIso
-                            }
-
-                            ColumnLayout {
-                                anchors.fill: parent
-                                anchors.margins: 7
-                                spacing: 4
-
-                                RowLayout {
-                                    Layout.fillWidth: true
-
-                                    Rectangle {
-                                        width: 24
-                                        height: 24
-                                        radius: 12
-                                        color: modelData.isToday ? "#38BDF8" : "transparent"
-
-                                        Label {
-                                            anchors.centerIn: parent
-                                            text: modelData.dayNumber
-                                            color: modelData.isToday
-                                                   ? "#090D16"
-                                                   : (modelData.isCurrentMonth || CalendarVM.viewMode === CalendarVM.WeekView
-                                                      ? "#F8FAFC"
-                                                      : "#475569")
-                                            font.pixelSize: 12
-                                            font.weight: modelData.isToday ? Font.Bold : Font.Medium
+                                        text: dayCell.modelData.dayNumber
+                                        color: {
+                                            if (dayCell.modelData.isToday) return Theme.bgVoid;
+                                            return dayCell.inActiveRange ? Theme.textPrimary : Theme.textDisabled;
                                         }
-                                    }
-
-                                    Item { Layout.fillWidth: true }
-
-                                    Label {
-                                        visible: modelData.items.length > 0
-                                        text: modelData.items.length
-                                        color: "#64748B"
-                                        font.pixelSize: 10
+                                        font.pixelSize: Theme.fontMd
+                                        font.weight: dayCell.modelData.isToday ? Theme.weightBold : Theme.weightMedium
+                                        font.features: ({ "tnum": 1 })
                                     }
                                 }
 
-                                // Unified Color-Coded Pills
-                                Repeater {
-                                    model: {
-                                        const maxVisible = CalendarVM.viewMode === CalendarVM.WeekView ? 12 : 3;
-                                        return modelData.items.slice(0, maxVisible);
-                                    }
-
-                                    delegate: Rectangle {
-                                        required property var modelData
-                                        Layout.fillWidth: true
-                                        height: CalendarVM.viewMode === CalendarVM.WeekView ? 34 : 19
-                                        radius: 5
-                                        color: Qt.rgba(Qt.color(modelData.colorHex).r,
-                                                       Qt.color(modelData.colorHex).g,
-                                                       Qt.color(modelData.colorHex).b,
-                                                       0.22)
-                                        border.color: modelData.colorHex
-                                        border.width: 1
-
-                                        RowLayout {
-                                            anchors.fill: parent
-                                            anchors.leftMargin: 6
-                                            anchors.rightMargin: 5
-                                            spacing: 4
-
-                                            Label {
-                                                text: modelData.title
-                                                color: "#F8FAFC"
-                                                font.pixelSize: 10
-                                                font.weight: Font.Medium
-                                                font.strikeout: modelData.isCompleted
-                                                elide: Text.ElideRight
-                                                Layout.fillWidth: true
-                                            }
-                                        }
-                                    }
-                                }
+                                Item { Layout.fillWidth: true }
 
                                 Label {
-                                    visible: CalendarVM.viewMode === CalendarVM.MonthView && modelData.items.length > 3
-                                    text: "+" + (modelData.items.length - 3) + " more"
-                                    color: "#94A3B8"
-                                    font.pixelSize: 10
+                                    visible: dayCell.modelData.items.length > 0
+                                    text: dayCell.modelData.items.length
+                                    color: Theme.textMuted
+                                    font.pixelSize: Theme.fontXs
+                                    font.features: ({ "tnum": 1 })
+                                }
+                            }
+
+                            // Unified Color-Coded Pills
+                            Repeater {
+                                model: {
+                                    const maxVisible = CalendarVM.viewMode === CalendarVM.WeekView ? 12 : 3;
+                                    return dayCell.modelData.items.slice(0, maxVisible);
                                 }
 
-                                Item { Layout.fillHeight: true }
+                                delegate: Rectangle {
+                                    id: pillItem
+                                    required property var modelData
+                                    Layout.fillWidth: true
+                                    height: CalendarVM.viewMode === CalendarVM.WeekView ? 34 : 19
+                                    radius: Theme.radiusXs + 1
+                                    color: Theme.alpha(pillItem.modelData.colorHex, 0.2)
+                                    border.color: pillItem.modelData.colorHex
+                                    border.width: Theme.borderThin
+
+                                    RowLayout {
+                                        anchors.fill: parent
+                                        anchors.leftMargin: Theme.space1 + 2
+                                        anchors.rightMargin: Theme.space1 + 1
+                                        spacing: Theme.space1
+
+                                        Label {
+                                            Layout.fillWidth: true
+                                            text: pillItem.modelData.title
+                                            color: Theme.textPrimary
+                                            font.pixelSize: Theme.fontXs
+                                            font.weight: Theme.weightMedium
+                                            font.strikeout: pillItem.modelData.isCompleted
+                                            elide: Text.ElideRight
+                                        }
+                                    }
+                                }
                             }
+
+                            Label {
+                                visible: CalendarVM.viewMode === CalendarVM.MonthView
+                                         && dayCell.modelData.items.length > 3
+                                text: "+" + (dayCell.modelData.items.length - 3) + " more"
+                                color: Theme.textSecondary
+                                font.pixelSize: Theme.fontXs
+                            }
+
+                            Item { Layout.fillHeight: true }
                         }
                     }
                 }
@@ -269,182 +294,177 @@ Item {
         // =====================================================================
         // RIGHT PANE: Selected Day Agenda Inspector
         // =====================================================================
-        Rectangle {
+        ObsidianPane {
             Layout.fillWidth: true
             Layout.fillHeight: true
             Layout.preferredWidth: 28
-            radius: 16
-            color: "#141822"
-            border.color: "#232A3B"
-            border.width: 1
+            padding: Theme.space5
+            contentSpacing: Theme.space3
+            title: CalendarVM.selectedDateFormatted
+            subtitle: "Day Agenda"
+            showHeaderDivider: true
 
-            ColumnLayout {
-                anchors.fill: parent
-                anchors.margins: 20
-                spacing: 14
+            headerActions: Button {
+                id: addEventBtn
+                implicitHeight: Theme.controlHeightMd
+                leftPadding: Theme.space3
+                rightPadding: Theme.space3
+                text: "+ Event"
+                onClicked: {
+                    calendarView.pendingDeleteEventId = -1;
+                    addEventModal.openForCreate(CalendarVM.selectedDateIso);
+                }
+                background: Rectangle {
+                    radius: Theme.radiusSm
+                    color: addEventBtn.down
+                           ? Theme.accentPressed
+                           : (addEventBtn.hovered ? Theme.accentHover : Theme.accent)
+                    border.width: addEventBtn.activeFocus ? Theme.borderThin : 0
+                    border.color: Theme.textPrimary
+                }
+                contentItem: Label {
+                    text: addEventBtn.text
+                    color: Theme.textOnAccent
+                    font.pixelSize: Theme.fontMd
+                    font.weight: Theme.weightSemiBold
+                    horizontalAlignment: Text.AlignHCenter
+                    verticalAlignment: Text.AlignVCenter
+                }
+            }
 
-                RowLayout {
-                    Layout.fillWidth: true
-                    ColumnLayout {
-                        Layout.fillWidth: true
-                        spacing: 2
+            ListView {
+                id: agendaList
+                Layout.fillWidth: true
+                Layout.fillHeight: true
+                clip: true
+                spacing: Theme.space2 + 2
+                model: CalendarVM.selectedDayItems
+                ScrollBar.vertical: ThinScrollBar {}
 
-                        Label {
-                            text: "Day Agenda"
-                            color: "#94A3B8"
-                            font.pixelSize: 12
-                            font.weight: Font.DemiBold
-                        }
-                        Label {
-                            text: CalendarVM.selectedDateFormatted
-                            color: "#F8FAFC"
-                            font.pixelSize: 16
-                            font.weight: Font.DemiBold
-                            elide: Text.ElideRight
-                            Layout.fillWidth: true
-                        }
-                    }
-
-                    Button {
-                        text: "+ Event"
-                        onClicked: {
-                            calendarView.pendingDeleteEventId = -1;
-                            addEventModal.openForCreate(CalendarVM.selectedDateIso);
-                        }
-                    }
+                Label {
+                    anchors.centerIn: parent
+                    visible: agendaList.count === 0
+                    text: "Nothing scheduled for this day."
+                    color: Theme.textMuted
+                    font.pixelSize: Theme.fontBase
                 }
 
-                Rectangle { Layout.fillWidth: true; height: 1; color: "#232A3B" }
+                delegate: Rectangle {
+                    id: agendaRow
+                    required property var modelData
+                    readonly property bool isPendingDelete: !modelData.isReminder
+                                                            && calendarView.pendingDeleteEventId === modelData.itemId
 
-                ListView {
-                    id: agendaList
-                    Layout.fillWidth: true
-                    Layout.fillHeight: true
-                    clip: true
-                    spacing: 10
-                    model: CalendarVM.selectedDayItems
+                    width: agendaList.width
+                    height: 68
+                    radius: Theme.radiusMd
+                    color: agendaRow.isPendingDelete ? Theme.dangerMuted : Theme.bgSurface
+                    border.width: Theme.borderThin
+                    border.color: agendaRow.isPendingDelete ? Theme.danger : Theme.borderSubtle
 
-                    Label {
-                        anchors.centerIn: parent
-                        visible: agendaList.count === 0
-                        text: "Nothing scheduled for this day."
-                        color: "#64748B"
-                        font.pixelSize: 13
-                    }
+                    RowLayout {
+                        anchors.fill: parent
+                        anchors.leftMargin: Theme.space3
+                        anchors.rightMargin: Theme.space2 + 2
+                        spacing: Theme.space2
 
-                    delegate: Rectangle {
-                        id: agendaRow
-                        required property var modelData
-                        readonly property bool isPendingDelete: !modelData.isReminder
-                                                                && calendarView.pendingDeleteEventId === modelData.itemId
+                        Rectangle {
+                            width: 4
+                            height: 42
+                            radius: Theme.radiusPill
+                            color: agendaRow.modelData.colorHex
+                        }
 
-                        width: agendaList.width
-                        height: 68
-                        radius: 10
-                        color: agendaRow.isPendingDelete ? "#2A151B" : "#181E2C"
-                        border.color: agendaRow.isPendingDelete ? "#FB7185" : "#263044"
+                        ColumnLayout {
+                            Layout.fillWidth: true
+                            spacing: 3
 
-                        RowLayout {
-                            anchors.fill: parent
-                            anchors.leftMargin: 12
-                            anchors.rightMargin: 10
-                            spacing: 8
-
-                            Rectangle {
-                                width: 4
-                                height: 42
-                                radius: 2
-                                color: modelData.colorHex
-                            }
-
-                            ColumnLayout {
+                            Label {
                                 Layout.fillWidth: true
-                                spacing: 3
-
-                                Label {
-                                    text: modelData.title
-                                    color: modelData.isCompleted ? "#64748B" : "#F8FAFC"
-                                    font.pixelSize: 14
-                                    font.weight: Font.Medium
-                                    font.strikeout: modelData.isCompleted
-                                    elide: Text.ElideRight
-                                    Layout.fillWidth: true
-                                }
-
-                                Label {
-                                    text: modelData.categoryLabel + " • " + modelData.timeLabel
-                                          + (modelData.subtitle.length > 0 ? " • " + modelData.subtitle : "")
-                                    color: "#94A3B8"
-                                    font.pixelSize: 11
-                                    elide: Text.ElideRight
-                                    Layout.fillWidth: true
-                                }
+                                text: agendaRow.modelData.title
+                                color: agendaRow.modelData.isCompleted ? Theme.textMuted : Theme.textPrimary
+                                font.pixelSize: Theme.fontLg
+                                font.weight: Theme.weightMedium
+                                font.strikeout: agendaRow.modelData.isCompleted
+                                elide: Text.ElideRight
                             }
 
-                            ToolButton {
-                                visible: !modelData.isReminder && !agendaRow.isPendingDelete
+                            Label {
+                                Layout.fillWidth: true
+                                text: agendaRow.modelData.categoryLabel + " • " + agendaRow.modelData.timeLabel
+                                      + (agendaRow.modelData.subtitle.length > 0
+                                         ? " • " + agendaRow.modelData.subtitle
+                                         : "")
+                                color: Theme.textSecondary
+                                font.pixelSize: Theme.fontSm
+                                elide: Text.ElideRight
+                            }
+                        }
+
+                        ToolButton {
+                            visible: !agendaRow.modelData.isReminder && !agendaRow.isPendingDelete
+                            text: "Edit"
+                            onClicked: {
+                                calendarView.pendingDeleteEventId = -1;
+                                addEventModal.openForEdit(agendaRow.modelData);
+                            }
+                            contentItem: Label {
                                 text: "Edit"
-                                onClicked: {
-                                    calendarView.pendingDeleteEventId = -1;
-                                    addEventModal.openForEdit(modelData);
-                                }
-                                contentItem: Label {
-                                    text: "Edit"
-                                    color: "#38BDF8"
-                                    font.pixelSize: 12
-                                    horizontalAlignment: Text.AlignHCenter
-                                    verticalAlignment: Text.AlignVCenter
-                                }
+                                color: Theme.accentText
+                                font.pixelSize: Theme.fontMd
+                                horizontalAlignment: Text.AlignHCenter
+                                verticalAlignment: Text.AlignVCenter
                             }
+                        }
 
-                            ToolButton {
-                                visible: !modelData.isReminder && !agendaRow.isPendingDelete
+                        ToolButton {
+                            visible: !agendaRow.modelData.isReminder && !agendaRow.isPendingDelete
+                            text: "✕"
+                            onClicked: calendarView.pendingDeleteEventId = agendaRow.modelData.itemId
+                            contentItem: Label {
                                 text: "✕"
-                                onClicked: calendarView.pendingDeleteEventId = modelData.itemId
-                                contentItem: Label {
-                                    text: "✕"
-                                    color: "#64748B"
-                                    horizontalAlignment: Text.AlignHCenter
-                                    verticalAlignment: Text.AlignVCenter
-                                }
+                                color: Theme.textMuted
+                                horizontalAlignment: Text.AlignHCenter
+                                verticalAlignment: Text.AlignVCenter
                             }
+                        }
 
-                            ToolButton {
-                                visible: agendaRow.isPendingDelete
+                        ToolButton {
+                            visible: agendaRow.isPendingDelete
+                            text: "Cancel"
+                            leftPadding: Theme.space1
+                            rightPadding: Theme.space1
+                            onClicked: calendarView.pendingDeleteEventId = -1
+                            contentItem: Label {
                                 text: "Cancel"
-                                leftPadding: 4
-                                rightPadding: 4
-                                onClicked: calendarView.pendingDeleteEventId = -1
-                                contentItem: Label {
-                                    text: "Cancel"
-                                    color: "#CBD5E1"
-                                    font.pixelSize: 11
-                                    horizontalAlignment: Text.AlignHCenter
-                                    verticalAlignment: Text.AlignVCenter
-                                }
+                                color: Theme.textSecondary
+                                font.pixelSize: Theme.fontSm
+                                horizontalAlignment: Text.AlignHCenter
+                                verticalAlignment: Text.AlignVCenter
                             }
+                        }
 
-                            Button {
-                                visible: agendaRow.isPendingDelete
+                        Button {
+                            id: confirmDeleteEventBtn
+                            visible: agendaRow.isPendingDelete
+                            text: "Delete"
+                            implicitHeight: Theme.controlHeightSm
+                            onClicked: {
+                                calendarView.pendingDeleteEventId = -1;
+                                CalendarVM.removeStandaloneEvent(agendaRow.modelData.itemId);
+                            }
+                            background: Rectangle {
+                                radius: Theme.radiusSm
+                                color: confirmDeleteEventBtn.hovered ? Theme.danger : Theme.dangerSolid
+                            }
+                            contentItem: Label {
                                 text: "Delete"
-                                implicitHeight: 26
-                                onClicked: {
-                                    calendarView.pendingDeleteEventId = -1;
-                                    CalendarVM.removeStandaloneEvent(modelData.itemId);
-                                }
-                                background: Rectangle {
-                                    radius: 6
-                                    color: "#DC2626"
-                                }
-                                contentItem: Label {
-                                    text: "Delete"
-                                    color: "#FFFFFF"
-                                    font.pixelSize: 11
-                                    font.weight: Font.DemiBold
-                                    leftPadding: 8
-                                    rightPadding: 8
-                                    verticalAlignment: Text.AlignVCenter
-                                }
+                                color: Theme.textOnAccent
+                                font.pixelSize: Theme.fontSm
+                                font.weight: Theme.weightSemiBold
+                                leftPadding: Theme.space2
+                                rightPadding: Theme.space2
+                                verticalAlignment: Text.AlignVCenter
                             }
                         }
                     }

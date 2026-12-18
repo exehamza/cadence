@@ -15,8 +15,148 @@ Item {
     signal toggleFullscreenRequested()
 
     readonly property color effectiveAccentColor: FocusTimer.phase === FocusTimer.Break
-        ? "#10B981"
+        ? Theme.success
         : FocusTimer.activeSubjectColor
+
+    // Reusable Obsidian-styled button local to TimerView
+    component StudioButton: Button {
+        id: btn
+        property bool primary: false
+        property bool active: false
+        property bool subtle: false
+        property color accentColor: Theme.accent
+        property real buttonOpacity: 0.88
+
+        implicitHeight: Theme.controlHeightMd + 2
+        leftPadding: Theme.space3
+        rightPadding: Theme.space3
+        opacity: btn.enabled ? 1.0 : 0.45
+
+        background: Rectangle {
+            radius: Theme.radiusMd
+            color: {
+                if (btn.primary) {
+                    return btn.down ? Theme.accentPressed : btn.accentColor;
+                }
+                if (btn.active) {
+                    return btn.accentColor;
+                }
+                if (btn.down) return Theme.bgActive;
+                if (btn.hovered) return Theme.bgHover;
+                return btn.subtle
+                       ? Theme.alpha(Theme.bgSurface, 0.72)
+                       : Theme.alpha(Theme.bgPane, btn.buttonOpacity);
+            }
+            border.width: (btn.primary || btn.active) ? (btn.activeFocus ? Theme.borderThin : 0) : Theme.borderThin
+            border.color: {
+                if (btn.activeFocus) return Theme.borderFocus;
+                return btn.subtle ? Theme.borderSubtle : Theme.borderDefault;
+            }
+            Behavior on color {
+                ColorAnimation { duration: Theme.durationFast }
+            }
+        }
+
+        contentItem: Label {
+            text: btn.text
+            color: (btn.primary || btn.active)
+                   ? Theme.textOnAccent
+                   : (btn.subtle ? Theme.textSecondary : Theme.textPrimary)
+            font.pixelSize: Theme.fontBase
+            font.weight: (btn.primary || btn.active) ? Theme.weightSemiBold : Theme.weightMedium
+            horizontalAlignment: Text.AlignHCenter
+            verticalAlignment: Text.AlignVCenter
+        }
+    }
+
+    // Reusable Obsidian-styled SpinBox local to TimerView
+    component StudioSpinBox: SpinBox {
+        id: spin
+        implicitWidth: 98
+        implicitHeight: Theme.controlHeightMd - 2
+        leftPadding: 26
+        rightPadding: 26
+        topPadding: 0
+        bottomPadding: 0
+        editable: true
+
+        background: Rectangle {
+            radius: Theme.radiusSm
+            color: Theme.bgCanvas
+            border.width: Theme.borderThin
+            border.color: spin.activeFocus ? Theme.borderFocus : Theme.borderDefault
+        }
+
+        contentItem: TextInput {
+            z: 2
+            text: spin.textFromValue(spin.value, spin.locale)
+            font.pixelSize: Theme.fontMd
+            font.weight: Theme.weightMedium
+            font.features: ({ "tnum": 1 })
+            color: Theme.textPrimary
+            selectionColor: Theme.accent
+            selectedTextColor: Theme.textOnAccent
+            horizontalAlignment: Qt.AlignHCenter
+            verticalAlignment: Qt.AlignVCenter
+            readOnly: !spin.editable
+            validator: spin.validator
+            inputMethodHints: Qt.ImhFormattedNumbersOnly
+        }
+
+        down.indicator: Rectangle {
+            x: 1
+            y: 1
+            width: 24
+            height: spin.height - 2
+            radius: Theme.radiusSm - 1
+            color: spin.down.pressed
+                   ? Theme.bgActive
+                   : (spin.down.hovered ? Theme.bgHover : "transparent")
+
+            Rectangle {
+                anchors.right: parent.right
+                anchors.top: parent.top
+                anchors.bottom: parent.bottom
+                width: Theme.borderThin
+                color: Theme.borderSubtle
+            }
+
+            Label {
+                anchors.centerIn: parent
+                text: "−"
+                color: spin.down.hovered ? Theme.textPrimary : Theme.textSecondary
+                font.pixelSize: Theme.fontBase
+                font.weight: Theme.weightMedium
+            }
+        }
+
+        up.indicator: Rectangle {
+            x: spin.width - width - 1
+            y: 1
+            width: 24
+            height: spin.height - 2
+            radius: Theme.radiusSm - 1
+            color: spin.up.pressed
+                   ? Theme.bgActive
+                   : (spin.up.hovered ? Theme.bgHover : "transparent")
+
+            Rectangle {
+                anchors.left: parent.left
+                anchors.top: parent.top
+                anchors.bottom: parent.bottom
+                width: Theme.borderThin
+                color: Theme.borderSubtle
+            }
+
+            Label {
+                anchors.centerIn: parent
+                text: "+"
+                color: spin.up.hovered ? Theme.textPrimary : Theme.textSecondary
+                font.pixelSize: Theme.fontBase
+                font.weight: Theme.weightMedium
+            }
+        }
+    }
 
     // =========================================================================
     // 1. Hardware-Accelerated Backdrop Layer (Solid Color / Image / Looping .mp4)
@@ -68,8 +208,8 @@ Item {
     Rectangle {
         anchors.fill: parent
         visible: FocusTimer.backgroundType !== FocusTimer.SolidColor
-        color: "#090C12"
-        opacity: 0.56
+        color: Theme.bgVoid
+        opacity: 0.58
     }
 
     // =========================================================================
@@ -125,92 +265,84 @@ Item {
         anchors.top: parent.top
         anchors.left: parent.left
         anchors.right: parent.right
-        anchors.margins: 24
-        spacing: 12
+        anchors.margins: Theme.space6
+        spacing: Theme.space3
 
         // Mode Switcher (Pomodoro | Flowtime)
-        Rectangle {
-            implicitWidth: modeRow.implicitWidth + 8
-            implicitHeight: 38
-            radius: 19
-            color: Qt.rgba(0.08, 0.10, 0.15, 0.82)
-            border.color: "#273043"
-            border.width: 1
-
-            RowLayout {
-                id: modeRow
-                anchors.centerIn: parent
-                spacing: 4
-
-                Repeater {
-                    model: [
-                        { label: "Pomodoro", modeVal: FocusTimer.Pomodoro },
-                        { label: "Flowtime", modeVal: FocusTimer.Flowtime }
-                    ]
-                    delegate: Rectangle {
-                        required property var modelData
-                        readonly property bool selected: FocusTimer.mode === modelData.modeVal
-                        implicitWidth: modeText.implicitWidth + 24
-                        implicitHeight: 30
-                        radius: 15
-                        color: selected ? timerView.effectiveAccentColor : "transparent"
-
-                        Label {
-                            id: modeText
-                            anchors.centerIn: parent
-                            text: modelData.label
-                            color: selected ? "#FFFFFF" : "#94A3B8"
-                            font.pixelSize: 13
-                            font.weight: Font.DemiBold
-                        }
-
-                        MouseArea {
-                            anchors.fill: parent
-                            cursorShape: Qt.PointingHandCursor
-                            onClicked: FocusTimer.mode = modelData.modeVal
-                        }
-                    }
-                }
-            }
+        TabStrip {
+            id: modeStrip
+            variant: "pill"
+            Layout.preferredHeight: Theme.controlHeightMd + 4
+            currentValue: FocusTimer.mode
+            items: [
+                { label: "Pomodoro", value: FocusTimer.Pomodoro },
+                { label: "Flowtime", value: FocusTimer.Flowtime }
+            ]
+            onTabSelected: (value) => FocusTimer.mode = value
         }
 
         // Active Subject Selector Pill
         Rectangle {
-            implicitWidth: subPillRow.implicitWidth + 24
-            implicitHeight: 38
-            radius: 19
-            color: Qt.rgba(0.08, 0.10, 0.15, 0.82)
-            border.color: FocusTimer.activeSubjectColor
-            border.width: 1
+            id: subjectPill
+            implicitWidth: subPillRow.implicitWidth + Theme.space6
+            implicitHeight: Theme.controlHeightMd + 4
+            radius: Theme.radiusPill
+            color: subjectPillMouse.containsMouse
+                   ? Theme.alpha(Theme.bgHover, 0.92)
+                   : Theme.alpha(Theme.bgPane, 0.86)
+            border.color: subjectPill.activeFocus
+                          ? Theme.borderFocus
+                          : FocusTimer.activeSubjectColor
+            border.width: Theme.borderThin
+            activeFocusOnTab: true
+
+            Behavior on color {
+                ColorAnimation { duration: Theme.durationFast }
+            }
+
+            Keys.onReturnPressed: (event) => {
+                subjectPicker.open();
+                event.accepted = true;
+            }
+            Keys.onEnterPressed: (event) => {
+                subjectPicker.open();
+                event.accepted = true;
+            }
+            Keys.onSpacePressed: (event) => {
+                subjectPicker.open();
+                event.accepted = true;
+            }
 
             RowLayout {
                 id: subPillRow
                 anchors.centerIn: parent
-                spacing: 8
+                spacing: Theme.space2
 
                 Rectangle {
                     width: 10
                     height: 10
-                    radius: 5
+                    radius: Theme.radiusPill
                     color: FocusTimer.activeSubjectColor
                 }
 
                 Label {
                     text: FocusTimer.activeSubjectName
-                    color: "#F8FAFC"
-                    font.pixelSize: 13
-                    font.weight: Font.Medium
+                    color: Theme.textPrimary
+                    font.pixelSize: Theme.fontBase
+                    font.weight: Theme.weightMedium
                 }
 
                 Label {
                     text: "▾"
-                    color: "#94A3B8"
-                    font.pixelSize: 12
+                    color: Theme.textSecondary
+                    font.pixelSize: Theme.fontMd
                 }
             }
 
             MouseArea {
+                id: subjectPillMouse
                 anchors.fill: parent
+                hoverEnabled: true
                 cursorShape: Qt.PointingHandCursor
                 onClicked: subjectPicker.open()
             }
@@ -218,48 +350,16 @@ Item {
 
         Item { Layout.fillWidth: true }
 
-        // Backdrop & Audio Drawer Button
-        Button {
+        StudioButton {
             text: timerView.drawerOpen ? "Close Studio" : "Backdrop & Audio"
+            active: timerView.drawerOpen
+            accentColor: timerView.effectiveAccentColor
             onClicked: timerView.drawerOpen = !timerView.drawerOpen
-            background: Rectangle {
-                radius: 10
-                color: timerView.drawerOpen
-                       ? timerView.effectiveAccentColor
-                       : Qt.rgba(0.08, 0.10, 0.15, 0.82)
-                border.color: "#273043"
-            }
-            contentItem: Label {
-                text: parent.text
-                color: "#F8FAFC"
-                font.pixelSize: 13
-                font.weight: Font.Medium
-                horizontalAlignment: Text.AlignHCenter
-                verticalAlignment: Text.AlignVCenter
-                leftPadding: 12
-                rightPadding: 12
-            }
         }
 
-        // Fullscreen Toggle Button
-        Button {
+        StudioButton {
             text: timerView.isFullscreen ? "Exit Fullscreen" : "Fullscreen"
             onClicked: timerView.toggleFullscreenRequested()
-            background: Rectangle {
-                radius: 10
-                color: Qt.rgba(0.08, 0.10, 0.15, 0.82)
-                border.color: "#273043"
-            }
-            contentItem: Label {
-                text: parent.text
-                color: "#F8FAFC"
-                font.pixelSize: 13
-                font.weight: Font.Medium
-                horizontalAlignment: Text.AlignHCenter
-                verticalAlignment: Text.AlignVCenter
-                leftPadding: 12
-                rightPadding: 12
-            }
         }
     }
 
@@ -268,7 +368,7 @@ Item {
     // =========================================================================
     ColumnLayout {
         anchors.centerIn: parent
-        spacing: 22
+        spacing: Theme.space5 + 2
 
         CircularTimerGauge {
             Layout.alignment: Qt.AlignHCenter
@@ -286,11 +386,11 @@ Item {
         ColumnLayout {
             Layout.alignment: Qt.AlignHCenter
             visible: FocusTimer.mode === FocusTimer.Pomodoro
-            spacing: 6
+            spacing: Theme.space1 + 2
 
             RowLayout {
                 Layout.alignment: Qt.AlignHCenter
-                spacing: 8
+                spacing: Theme.space2
 
                 Repeater {
                     model: FocusTimer.pomodorosUntilLongBreak
@@ -299,10 +399,10 @@ Item {
                         readonly property bool completed: index < FocusTimer.completedPomodorosInCycle
                         width: 24
                         height: 6
-                        radius: 3
+                        radius: Theme.radiusPill
                         color: completed
                                ? timerView.effectiveAccentColor
-                               : Qt.rgba(1, 1, 1, 0.16)
+                               : Theme.alpha(Theme.textPrimary, 0.16)
                     }
                 }
             }
@@ -313,81 +413,103 @@ Item {
                       ? "Cycle complete — enjoy your " + FocusTimer.pomodoroLongBreakMinutes + "m long break"
                       : "Session " + FocusTimer.completedPomodorosInCycle + " / " + FocusTimer.pomodorosUntilLongBreak
                         + " until long break"
-                color: "#94A3B8"
-                font.pixelSize: 11
-                font.weight: Font.Medium
+                color: Theme.textSecondary
+                font.pixelSize: Theme.fontSm
+                font.weight: Theme.weightMedium
             }
         }
 
         // Primary Transport Row
         RowLayout {
             Layout.alignment: Qt.AlignHCenter
-            spacing: 14
+            spacing: Theme.space3 + 2
 
             // Start / Pause Button
-            Button {
+            StudioButton {
+                id: startPauseBtn
                 implicitWidth: 148
-                implicitHeight: 48
+                implicitHeight: 46
+                primary: true
+                accentColor: timerView.effectiveAccentColor
+                text: FocusTimer.isRunning
+                      ? "Pause"
+                      : (FocusTimer.isPaused
+                         ? "Resume"
+                         : (FocusTimer.phase === FocusTimer.Break ? "Start Break" : "Start Focus"))
                 onClicked: FocusTimer.toggleStartPause()
 
                 background: Rectangle {
-                    radius: 24
-                    color: timerView.effectiveAccentColor
+                    radius: Theme.radiusPill
+                    color: startPauseBtn.down
+                           ? Theme.alpha(timerView.effectiveAccentColor, 0.85)
+                           : timerView.effectiveAccentColor
+                    border.width: startPauseBtn.activeFocus ? Theme.borderThin : 0
+                    border.color: Theme.textPrimary
                 }
                 contentItem: Label {
-                    text: FocusTimer.isRunning
-                          ? "Pause"
-                          : (FocusTimer.isPaused
-                             ? "Resume"
-                             : (FocusTimer.phase === FocusTimer.Break ? "Start Break" : "Start Focus"))
-                    color: "#FFFFFF"
-                    font.pixelSize: 15
-                    font.weight: Font.DemiBold
+                    text: startPauseBtn.text
+                    color: Theme.textOnAccent
+                    font.pixelSize: Theme.fontTitle - 1
+                    font.weight: Theme.weightSemiBold
                     horizontalAlignment: Text.AlignHCenter
                     verticalAlignment: Text.AlignVCenter
                 }
             }
 
             // Complete & Log Session Button (or Skip Break)
-            Button {
+            StudioButton {
+                id: completeBtn
                 visible: FocusTimer.phase === FocusTimer.Break
                          || FocusTimer.elapsedSeconds > 0
                 implicitWidth: 148
-                implicitHeight: 48
+                implicitHeight: 46
+                text: FocusTimer.phase === FocusTimer.Break ? "Skip Break" : "Complete & Log"
                 onClicked: FocusTimer.completeAndLogSession()
 
                 background: Rectangle {
-                    radius: 24
-                    color: Qt.rgba(0.11, 0.14, 0.21, 0.9)
-                    border.color: "#334155"
-                    border.width: 1
+                    radius: Theme.radiusPill
+                    color: completeBtn.down
+                           ? Theme.bgActive
+                           : (completeBtn.hovered
+                              ? Theme.bgHover
+                              : Theme.alpha(Theme.bgSurface, 0.92))
+                    border.width: Theme.borderThin
+                    border.color: completeBtn.activeFocus ? Theme.borderFocus : Theme.borderDefault
                 }
                 contentItem: Label {
-                    text: FocusTimer.phase === FocusTimer.Break ? "Skip Break" : "Complete & Log"
-                    color: "#F8FAFC"
-                    font.pixelSize: 14
-                    font.weight: Font.Medium
+                    text: completeBtn.text
+                    color: Theme.textPrimary
+                    font.pixelSize: Theme.fontLg
+                    font.weight: Theme.weightMedium
                     horizontalAlignment: Text.AlignHCenter
                     verticalAlignment: Text.AlignVCenter
                 }
             }
 
             // Reset Button
-            Button {
+            StudioButton {
+                id: resetBtn
                 visible: FocusTimer.elapsedSeconds > 0 || FocusTimer.phase === FocusTimer.Break
                 implicitWidth: 92
-                implicitHeight: 48
+                implicitHeight: 46
+                subtle: true
+                text: "Reset"
                 onClicked: FocusTimer.reset()
 
                 background: Rectangle {
-                    radius: 24
-                    color: Qt.rgba(0.11, 0.14, 0.21, 0.72)
-                    border.color: "#263042"
+                    radius: Theme.radiusPill
+                    color: resetBtn.down
+                           ? Theme.bgActive
+                           : (resetBtn.hovered
+                              ? Theme.bgHover
+                              : Theme.alpha(Theme.bgSurface, 0.72))
+                    border.width: Theme.borderThin
+                    border.color: resetBtn.activeFocus ? Theme.borderFocus : Theme.borderSubtle
                 }
                 contentItem: Label {
-                    text: "Reset"
-                    color: "#94A3B8"
-                    font.pixelSize: 14
+                    text: resetBtn.text
+                    color: Theme.textSecondary
+                    font.pixelSize: Theme.fontLg
                     horizontalAlignment: Text.AlignHCenter
                     verticalAlignment: Text.AlignVCenter
                 }
@@ -398,47 +520,53 @@ Item {
             Layout.alignment: Qt.AlignHCenter
             visible: !timerView.drawerOpen
             text: "Press Space to start / pause • F11 for fullscreen"
-            color: "#64748B"
-            font.pixelSize: 11
+            color: Theme.textMuted
+            font.pixelSize: Theme.fontSm
         }
 
         // Flowtime Proportional Break Offer Card
         Rectangle {
             Layout.alignment: Qt.AlignHCenter
             visible: FocusTimer.hasPendingBreakOffer
-            implicitWidth: offerRow.implicitWidth + 32
-            implicitHeight: 54
-            radius: 14
-            color: Qt.rgba(0.06, 0.18, 0.14, 0.92)
-            border.color: "#10B981"
-            border.width: 1
+            implicitWidth: offerRow.implicitWidth + Theme.space8
+            implicitHeight: 52
+            radius: Theme.radiusLg
+            color: Theme.alpha(Theme.successMuted, 0.94)
+            border.color: Theme.success
+            border.width: Theme.borderThin
 
             RowLayout {
                 id: offerRow
                 anchors.centerIn: parent
-                spacing: 14
+                spacing: Theme.space3 + 2
 
                 Label {
                     text: "Earned a " + FocusTimer.suggestedBreakMinutes + " min proportional break"
-                    color: "#ECFDF5"
-                    font.pixelSize: 13
-                    font.weight: Font.Medium
+                    color: Theme.textPrimary
+                    font.pixelSize: Theme.fontBase
+                    font.weight: Theme.weightMedium
                 }
 
                 Button {
+                    id: acceptBreakBtn
+                    implicitHeight: Theme.controlHeightSm + 2
+                    leftPadding: Theme.space3
+                    rightPadding: Theme.space3
                     text: "Start Break"
                     onClicked: FocusTimer.acceptFlowtimeBreak()
                     background: Rectangle {
-                        radius: 8
-                        color: "#10B981"
+                        radius: Theme.radiusSm
+                        color: acceptBreakBtn.hovered
+                               ? Theme.alpha(Theme.success, 0.88)
+                               : Theme.success
                     }
                     contentItem: Label {
-                        text: "Start Break"
-                        color: "#052E16"
-                        font.pixelSize: 12
-                        font.weight: Font.Bold
-                        leftPadding: 10
-                        rightPadding: 10
+                        text: acceptBreakBtn.text
+                        color: Theme.bgVoid
+                        font.pixelSize: Theme.fontMd
+                        font.weight: Theme.weightBold
+                        horizontalAlignment: Text.AlignHCenter
+                        verticalAlignment: Text.AlignVCenter
                     }
                 }
 
@@ -447,7 +575,9 @@ Item {
                     onClicked: FocusTimer.dismissFlowtimeBreak()
                     contentItem: Label {
                         text: "✕"
-                        color: "#A7F3D0"
+                        color: Theme.success
+                        horizontalAlignment: Text.AlignHCenter
+                        verticalAlignment: Text.AlignVCenter
                     }
                 }
             }
@@ -457,51 +587,56 @@ Item {
     // =========================================================================
     // 5. Slide-Out Studio Drawer (Durations, Long Break, Backdrop & Audio)
     // =========================================================================
-    Rectangle {
+    ObsidianPane {
         id: studioDrawer
-        width: 340
+        width: 344
         anchors.top: topBar.bottom
         anchors.bottom: parent.bottom
         anchors.right: parent.right
-        anchors.margins: 24
-        radius: 16
-        color: Qt.rgba(0.08, 0.10, 0.15, 0.95)
-        border.color: "#273043"
-        border.width: 1
+        anchors.margins: Theme.space6
+        padding: Theme.space4 + 2
+        contentSpacing: Theme.space3
+        color: Theme.alpha(Theme.bgPane, 0.95)
+        borderColorOverride: Theme.borderDefault
+        radius: Theme.radiusXl
         visible: opacity > 0.01
         opacity: timerView.drawerOpen ? 1.0 : 0.0
 
         Behavior on opacity {
-            NumberAnimation { duration: 180 }
+            NumberAnimation { duration: Theme.durationNormal }
         }
 
         Flickable {
-            anchors.fill: parent
-            anchors.margins: 18
+            id: drawerFlick
+            Layout.fillWidth: true
+            Layout.fillHeight: true
+            contentWidth: width
             contentHeight: drawerColumn.implicitHeight
             clip: true
+            boundsBehavior: Flickable.StopAtBounds
+            ScrollBar.vertical: ThinScrollBar {}
 
             ColumnLayout {
                 id: drawerColumn
-                width: parent.width
-                spacing: 16
+                width: drawerFlick.width - Theme.space2
+                spacing: Theme.space4
 
                 Label {
                     text: "Timer Intervals"
-                    color: "#F8FAFC"
-                    font.pixelSize: 15
-                    font.weight: Font.DemiBold
+                    color: Theme.textPrimary
+                    font.pixelSize: Theme.fontTitle - 1
+                    font.weight: Theme.weightSemiBold
                 }
 
                 RowLayout {
                     Layout.fillWidth: true
                     Label {
-                        text: "Pomodoro Focus (min)"
-                        color: "#CBD5E1"
-                        font.pixelSize: 13
                         Layout.fillWidth: true
+                        text: "Pomodoro Focus (min)"
+                        color: Theme.textSecondary
+                        font.pixelSize: Theme.fontBase
                     }
-                    SpinBox {
+                    StudioSpinBox {
                         from: 1
                         to: 180
                         value: FocusTimer.pomodoroFocusMinutes
@@ -512,12 +647,12 @@ Item {
                 RowLayout {
                     Layout.fillWidth: true
                     Label {
-                        text: "Short Break (min)"
-                        color: "#CBD5E1"
-                        font.pixelSize: 13
                         Layout.fillWidth: true
+                        text: "Short Break (min)"
+                        color: Theme.textSecondary
+                        font.pixelSize: Theme.fontBase
                     }
-                    SpinBox {
+                    StudioSpinBox {
                         from: 1
                         to: 60
                         value: FocusTimer.pomodoroBreakMinutes
@@ -528,12 +663,12 @@ Item {
                 RowLayout {
                     Layout.fillWidth: true
                     Label {
-                        text: "Long Break (min)"
-                        color: "#CBD5E1"
-                        font.pixelSize: 13
                         Layout.fillWidth: true
+                        text: "Long Break (min)"
+                        color: Theme.textSecondary
+                        font.pixelSize: Theme.fontBase
                     }
-                    SpinBox {
+                    StudioSpinBox {
                         from: 1
                         to: 90
                         value: FocusTimer.pomodoroLongBreakMinutes
@@ -544,12 +679,12 @@ Item {
                 RowLayout {
                     Layout.fillWidth: true
                     Label {
-                        text: "Sessions Before Long Break"
-                        color: "#CBD5E1"
-                        font.pixelSize: 13
                         Layout.fillWidth: true
+                        text: "Sessions Before Long Break"
+                        color: Theme.textSecondary
+                        font.pixelSize: Theme.fontBase
                     }
-                    SpinBox {
+                    StudioSpinBox {
                         from: 2
                         to: 12
                         value: FocusTimer.pomodorosUntilLongBreak
@@ -557,22 +692,22 @@ Item {
                     }
                 }
 
-                Button {
+                StudioButton {
+                    Layout.fillWidth: true
                     text: "Reset Cycle Counter (" + FocusTimer.completedPomodorosInCycle + "/" + FocusTimer.pomodorosUntilLongBreak + ")"
                     enabled: FocusTimer.completedPomodorosInCycle > 0 || FocusTimer.isLongBreak
-                    Layout.fillWidth: true
                     onClicked: FocusTimer.resetPomodoroCycle()
                 }
 
                 RowLayout {
                     Layout.fillWidth: true
                     Label {
-                        text: "Flowtime Break Divisor (1/N)"
-                        color: "#CBD5E1"
-                        font.pixelSize: 13
                         Layout.fillWidth: true
+                        text: "Flowtime Break Divisor (1/N)"
+                        color: Theme.textSecondary
+                        font.pixelSize: Theme.fontBase
                     }
-                    SpinBox {
+                    StudioSpinBox {
                         from: 2
                         to: 10
                         value: FocusTimer.flowtimeBreakDivisor
@@ -580,36 +715,48 @@ Item {
                     }
                 }
 
-                Rectangle { Layout.fillWidth: true; height: 1; color: "#232B3B" }
+                Rectangle {
+                    Layout.fillWidth: true
+                    height: Theme.borderThin
+                    color: Theme.borderSubtle
+                }
 
                 Label {
                     text: "Focus Backdrop"
-                    color: "#F8FAFC"
-                    font.pixelSize: 15
-                    font.weight: Font.DemiBold
+                    color: Theme.textPrimary
+                    font.pixelSize: Theme.fontTitle - 1
+                    font.weight: Theme.weightSemiBold
                 }
 
-                // Solid Color Presets
+                // Solid Color Presets pulled from Theme surfaces
                 RowLayout {
-                    spacing: 10
+                    spacing: Theme.space2 + 2
                     Repeater {
-                        model: ["#0F1117", "#0B192C", "#13111C", "#0D1F1A", "#1C1412"]
+                        model: [
+                            Theme.bgCanvas,
+                            Theme.bgVoid,
+                            Theme.accentMuted,
+                            Theme.successMuted,
+                            Theme.warningMuted,
+                            Theme.dangerMuted
+                        ]
                         delegate: Rectangle {
-                            required property string modelData
+                            id: swatch
+                            required property color modelData
+                            readonly property bool selected: FocusTimer.backgroundType === FocusTimer.SolidColor
+                                                           && Qt.colorEqual(FocusTimer.backgroundColor, swatch.modelData)
                             width: 28
                             height: 28
-                            radius: 14
-                            color: modelData
-                            border.color: (FocusTimer.backgroundType === FocusTimer.SolidColor
-                                           && FocusTimer.backgroundColor === modelData)
-                                          ? "#FFFFFF" : "#334155"
-                            border.width: 2
+                            radius: Theme.radiusPill
+                            color: swatch.modelData
+                            border.color: swatch.selected ? Theme.textPrimary : Theme.borderStrong
+                            border.width: swatch.selected ? 2 : Theme.borderThin
 
                             MouseArea {
                                 anchors.fill: parent
                                 cursorShape: Qt.PointingHandCursor
                                 onClicked: {
-                                    FocusTimer.backgroundColor = modelData;
+                                    FocusTimer.backgroundColor = swatch.modelData.toString();
                                     FocusTimer.backgroundType = FocusTimer.SolidColor;
                                 }
                             }
@@ -619,56 +766,85 @@ Item {
 
                 RowLayout {
                     Layout.fillWidth: true
-                    spacing: 8
+                    spacing: Theme.space2
 
-                    Button {
-                        text: "Image..."
+                    StudioButton {
                         Layout.fillWidth: true
+                        text: "Image..."
                         onClicked: imageFileDialog.open()
                     }
-                    Button {
-                        text: "Looping .mp4..."
+                    StudioButton {
                         Layout.fillWidth: true
+                        text: "Looping .mp4..."
                         onClicked: videoFileDialog.open()
                     }
                 }
 
-                Button {
-                    visible: FocusTimer.backgroundType !== FocusTimer.SolidColor
-                    text: "Clear Media Backdrop"
+                StudioButton {
                     Layout.fillWidth: true
+                    visible: FocusTimer.backgroundType !== FocusTimer.SolidColor
+                    subtle: true
+                    text: "Clear Media Backdrop"
                     onClicked: FocusTimer.clearBackgroundMedia()
                 }
 
-                Rectangle { Layout.fillWidth: true; height: 1; color: "#232B3B" }
+                Rectangle {
+                    Layout.fillWidth: true
+                    height: Theme.borderThin
+                    color: Theme.borderSubtle
+                }
 
                 Label {
                     text: "Completion Chime & Audio"
-                    color: "#F8FAFC"
-                    font.pixelSize: 15
-                    font.weight: Font.DemiBold
+                    color: Theme.textPrimary
+                    font.pixelSize: Theme.fontTitle - 1
+                    font.weight: Theme.weightSemiBold
                 }
 
                 RowLayout {
                     Layout.fillWidth: true
-                    spacing: 8
+                    spacing: Theme.space2
 
                     CheckBox {
                         id: chimeToggle
+                        Layout.fillWidth: true
                         checked: FocusTimer.chimeEnabled
                         text: "Completion chime"
-                        Layout.fillWidth: true
                         onToggled: FocusTimer.chimeEnabled = checked
+
+                        indicator: Rectangle {
+                            implicitWidth: 16
+                            implicitHeight: 16
+                            x: chimeToggle.leftPadding
+                            y: parent.height / 2 - height / 2
+                            radius: Theme.radiusXs
+                            color: chimeToggle.checked ? Theme.accent : Theme.bgCanvas
+                            border.width: Theme.borderThin
+                            border.color: chimeToggle.checked
+                                          ? Theme.accent
+                                          : (chimeToggle.activeFocus ? Theme.borderFocus : Theme.borderStrong)
+
+                            Label {
+                                visible: chimeToggle.checked
+                                anchors.centerIn: parent
+                                text: "✓"
+                                color: Theme.textOnAccent
+                                font.pixelSize: Theme.fontXs
+                                font.weight: Theme.weightBold
+                            }
+                        }
+
                         contentItem: Label {
                             text: chimeToggle.text
-                            color: "#CBD5E1"
-                            font.pixelSize: 13
-                            leftPadding: chimeToggle.indicator.width + 6
+                            color: Theme.textSecondary
+                            font.pixelSize: Theme.fontBase
+                            leftPadding: chimeToggle.indicator.width + Theme.space2
                             verticalAlignment: Text.AlignVCenter
                         }
                     }
 
-                    Button {
+                    StudioButton {
+                        implicitHeight: Theme.controlHeightSm + 2
                         text: "Test"
                         enabled: FocusTimer.chimeEnabled
                         onClicked: FocusTimer.previewChime()
@@ -676,23 +852,23 @@ Item {
                 }
 
                 Label {
-                    text: FocusTimer.audioTrackName
-                    color: "#94A3B8"
-                    font.pixelSize: 12
-                    elide: Text.ElideMiddle
                     Layout.fillWidth: true
+                    text: FocusTimer.audioTrackName
+                    color: Theme.textMuted
+                    font.pixelSize: Theme.fontMd
+                    elide: Text.ElideMiddle
                 }
 
                 RowLayout {
                     Layout.fillWidth: true
-                    spacing: 8
+                    spacing: Theme.space2
 
-                    Button {
-                        text: "Select Audio..."
+                    StudioButton {
                         Layout.fillWidth: true
+                        text: "Select Audio..."
                         onClicked: audioFileDialog.open()
                     }
-                    Button {
+                    StudioButton {
                         text: FocusTimer.audioMuted ? "Unmute" : "Mute"
                         enabled: FocusTimer.audioTrackUrl.toString().length > 0
                         onClicked: FocusTimer.audioMuted = !FocusTimer.audioMuted
@@ -701,17 +877,50 @@ Item {
 
                 RowLayout {
                     Layout.fillWidth: true
+                    spacing: Theme.space2
+
                     Label {
                         text: "Volume"
-                        color: "#CBD5E1"
-                        font.pixelSize: 12
+                        color: Theme.textSecondary
+                        font.pixelSize: Theme.fontMd
                     }
+
                     Slider {
+                        id: volumeSlider
                         Layout.fillWidth: true
                         from: 0.0
                         to: 1.0
                         value: FocusTimer.audioVolume
                         onMoved: FocusTimer.audioVolume = value
+
+                        background: Rectangle {
+                            x: volumeSlider.leftPadding
+                            y: volumeSlider.topPadding + volumeSlider.availableHeight / 2 - height / 2
+                            implicitWidth: 160
+                            implicitHeight: 4
+                            width: volumeSlider.availableWidth
+                            height: implicitHeight
+                            radius: Theme.radiusPill
+                            color: Theme.bgActive
+
+                            Rectangle {
+                                width: volumeSlider.visualPosition * parent.width
+                                height: parent.height
+                                radius: Theme.radiusPill
+                                color: Theme.accent
+                            }
+                        }
+
+                        handle: Rectangle {
+                            x: volumeSlider.leftPadding + volumeSlider.visualPosition * (volumeSlider.availableWidth - width)
+                            y: volumeSlider.topPadding + volumeSlider.availableHeight / 2 - height / 2
+                            implicitWidth: 14
+                            implicitHeight: 14
+                            radius: Theme.radiusPill
+                            color: volumeSlider.pressed ? Theme.accentHover : Theme.textPrimary
+                            border.width: Theme.borderThin
+                            border.color: volumeSlider.activeFocus ? Theme.borderFocus : Theme.accent
+                        }
                     }
                 }
             }
@@ -723,12 +932,13 @@ Item {
         id: toastBanner
         anchors.bottom: parent.bottom
         anchors.horizontalCenter: parent.horizontalCenter
-        anchors.bottomMargin: 28
-        implicitWidth: toastLabel.implicitWidth + 32
-        implicitHeight: 40
-        radius: 20
-        color: "#1E293B"
-        border.color: "#38BDF8"
+        anchors.bottomMargin: Theme.space6 + 4
+        implicitWidth: toastLabel.implicitWidth + Theme.space8
+        implicitHeight: 38
+        radius: Theme.radiusPill
+        color: Theme.bgPane
+        border.color: Theme.info
+        border.width: Theme.borderThin
         opacity: 0.0
         visible: opacity > 0.01
 
@@ -739,17 +949,17 @@ Item {
 
         SequentialAnimation {
             id: toastAnim
-            NumberAnimation { target: toastBanner; property: "opacity"; to: 1.0; duration: 180 }
+            NumberAnimation { target: toastBanner; property: "opacity"; to: 1.0; duration: Theme.durationNormal }
             PauseAnimation { duration: 2400 }
-            NumberAnimation { target: toastBanner; property: "opacity"; to: 0.0; duration: 300 }
+            NumberAnimation { target: toastBanner; property: "opacity"; to: 0.0; duration: Theme.durationSlow }
         }
 
         Label {
             id: toastLabel
             anchors.centerIn: parent
-            color: "#F8FAFC"
-            font.pixelSize: 13
-            font.weight: Font.Medium
+            color: Theme.textPrimary
+            font.pixelSize: Theme.fontBase
+            font.weight: Theme.weightMedium
         }
     }
 

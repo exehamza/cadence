@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
+import Cadence 1.0
 
 Item {
     id: heatmap
@@ -8,24 +9,6 @@ Item {
     property var cells: []
     property var monthLabels: []
     property string hoveredSummary: "Hover any day square to inspect study hours"
-
-    readonly property var intensityColors: [
-        "#161C28", // Level 0: 0 s
-        "#0E4429", // Level 1: 1–25%
-        "#006D32", // Level 2: 26–50%
-        "#26A641", // Level 3: 51–75%
-        "#39D353"  // Level 4: 76–100%
-    ]
-
-    function formatDuration(totalSeconds) {
-        const secs = Math.max(0, Math.round(totalSeconds));
-        if (secs < 60) return secs + "s";
-        const h = Math.floor(secs / 3600);
-        const m = Math.floor((secs % 3600) / 60);
-        if (h === 0) return m + "m";
-        if (m === 0) return h + "h";
-        return h + "h " + m + "m";
-    }
 
     onCellsChanged: {
         Qt.callLater(function() {
@@ -41,37 +24,50 @@ Item {
         id: mainCol
         anchors.left: parent.left
         anchors.right: parent.right
-        spacing: 8
+        spacing: Theme.space2
 
-        // Top Bar: Hover Detail Pill + 5-Level Intensity Legend
+        // Top Bar: Hover Detail Readout + 5-Level Intensity Legend
         RowLayout {
             Layout.fillWidth: true
+            spacing: Theme.space3
 
             Label {
-                text: heatmap.hoveredSummary
-                color: "#CBD5E1"
-                font.pixelSize: 12
                 Layout.fillWidth: true
+                text: heatmap.hoveredSummary
+                color: Theme.textSecondary
+                font.pixelSize: Theme.fontMd
+                font.features: ({ "tnum": 1 })
+                elide: Text.ElideRight
             }
 
             RowLayout {
-                spacing: 4
-                Label { text: "Less"; color: "#64748B"; font.pixelSize: 11 }
+                spacing: Theme.space1
+
+                Label {
+                    text: "Less"
+                    color: Theme.textMuted
+                    font.pixelSize: Theme.fontSm
+                }
 
                 Repeater {
-                    model: heatmap.intensityColors
+                    model: Theme.heatmapLevels
                     delegate: Rectangle {
+                        id: legendCell
                         required property string modelData
                         width: 12
                         height: 12
                         radius: 2.5
-                        color: modelData
-                        border.color: "#232B3D"
+                        color: legendCell.modelData
+                        border.color: Theme.borderSubtle
                         border.width: 0.5
                     }
                 }
 
-                Label { text: "More"; color: "#64748B"; font.pixelSize: 11 }
+                Label {
+                    text: "More"
+                    color: Theme.textMuted
+                    font.pixelSize: Theme.fontSm
+                }
             }
         }
 
@@ -79,11 +75,14 @@ Item {
         Flickable {
             id: gridFlick
             Layout.fillWidth: true
-            Layout.preferredHeight: matrixRow.implicitHeight + 4
+            Layout.preferredHeight: matrixRow.implicitHeight + Theme.space2 + 2
             contentWidth: matrixRow.implicitWidth
-            contentHeight: matrixRow.implicitHeight
+            contentHeight: matrixRow.implicitHeight + Theme.space2 + 2
             clip: true
             boundsBehavior: Flickable.StopAtBounds
+            ScrollBar.horizontal: ThinScrollBar {
+                orientation: Qt.Horizontal
+            }
 
             property bool initialScrollDone: false
 
@@ -108,11 +107,11 @@ Item {
 
             Row {
                 id: matrixRow
-                spacing: 8
+                spacing: Theme.space2
 
                 // Weekday Y-Axis Labels (same 14px header + 6px gap as right column)
                 Column {
-                    spacing: 6
+                    spacing: Theme.space1 + 2
 
                     Item {
                         width: 28
@@ -120,20 +119,21 @@ Item {
                     }
 
                     Column {
-                        spacing: 4
+                        spacing: Theme.space1
 
                         Repeater {
                             model: ["Mon", "", "Wed", "", "Fri", "", "Sun"]
                             delegate: Item {
+                                id: dayLabelItem
                                 required property string modelData
                                 width: 28
                                 height: 14
 
                                 Label {
                                     anchors.verticalCenter: parent.verticalCenter
-                                    text: modelData
-                                    color: "#64748B"
-                                    font.pixelSize: 10
+                                    text: dayLabelItem.modelData
+                                    color: Theme.textMuted
+                                    font.pixelSize: Theme.fontXs
                                 }
                             }
                         }
@@ -142,23 +142,24 @@ Item {
 
                 // Month Headers + 53x7 Square Grid
                 Column {
-                    spacing: 6
+                    spacing: Theme.space1 + 2
 
                     // Month Header Row
                     Row {
-                        spacing: 4
+                        spacing: Theme.space1
                         Repeater {
                             model: heatmap.monthLabels
                             delegate: Item {
+                                id: monthLabelItem
                                 required property string modelData
                                 width: 14
                                 height: 14
 
                                 Label {
-                                    text: modelData
-                                    color: "#94A3B8"
-                                    font.pixelSize: 10
-                                    font.weight: Font.Medium
+                                    text: monthLabelItem.modelData
+                                    color: Theme.textSecondary
+                                    font.pixelSize: Theme.fontXs
+                                    font.weight: Theme.weightMedium
                                 }
                             }
                         }
@@ -168,37 +169,38 @@ Item {
                     Grid {
                         rows: 7
                         flow: Grid.TopToBottom
-                        rowSpacing: 4
-                        columnSpacing: 4
+                        rowSpacing: Theme.space1
+                        columnSpacing: Theme.space1
 
                         Repeater {
                             model: heatmap.cells
 
                             delegate: Rectangle {
+                                id: dayCell
                                 required property var modelData
                                 width: 14
                                 height: 14
-                                radius: 3
-                                opacity: modelData.isFuture ? 0.22 : 1.0
-                                color: heatmap.intensityColors[Math.max(0, Math.min(4, modelData.level))]
-                                border.color: modelData.isToday ? "#38BDF8" : "#222A3B"
-                                border.width: modelData.isToday ? 1.5 : 0.6
+                                radius: Theme.radiusXs - 1
+                                opacity: dayCell.modelData.isFuture ? 0.22 : 1.0
+                                color: Theme.heatmapLevels[Math.max(0, Math.min(4, dayCell.modelData.level))]
+                                border.color: dayCell.modelData.isToday ? Theme.info : Theme.borderSubtle
+                                border.width: dayCell.modelData.isToday ? 1.5 : 0.6
 
                                 MouseArea {
                                     anchors.fill: parent
-                                    enabled: !modelData.isFuture
+                                    enabled: !dayCell.modelData.isFuture
                                     hoverEnabled: true
                                     onEntered: {
-                                        const secs = modelData.seconds !== undefined
-                                            ? modelData.seconds
-                                            : (modelData.minutes * 60);
+                                        const secs = dayCell.modelData.seconds !== undefined
+                                            ? dayCell.modelData.seconds
+                                            : (dayCell.modelData.minutes * 60);
                                         if (secs <= 0) {
-                                            heatmap.hoveredSummary = modelData.formattedDate
+                                            heatmap.hoveredSummary = dayCell.modelData.formattedDate
                                                 + " — No focus sessions logged";
                                         } else {
-                                            heatmap.hoveredSummary = modelData.formattedDate
-                                                + " — " + heatmap.formatDuration(secs)
-                                                + " (" + modelData.hours.toFixed(2) + " hrs)";
+                                            heatmap.hoveredSummary = dayCell.modelData.formattedDate
+                                                + " — " + Theme.formatDuration(secs)
+                                                + " (" + dayCell.modelData.hours.toFixed(2) + " hrs)";
                                         }
                                     }
                                     onExited: {

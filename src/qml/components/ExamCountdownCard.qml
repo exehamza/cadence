@@ -1,174 +1,157 @@
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
+import Cadence 1.0
 
 Rectangle {
     id: card
 
     required property var examData
 
-    readonly property color accent: examData.isOverdue
-        ? "#EF4444"
-        : (examData.isUrgent ? "#F59E0B" : examData.colorHex)
+    readonly property bool hasAlert: Boolean(card.examData.isUrgent || card.examData.isOverdue)
+    readonly property color accent: card.examData.isOverdue
+        ? Theme.danger
+        : (card.examData.isUrgent ? Theme.warning : card.examData.colorHex)
 
+    component TimeUnitBlock: ColumnLayout {
+        property string valueText: "00"
+        property string unitLabel: "DAYS"
+        spacing: 0
+
+        Label {
+            Layout.alignment: Qt.AlignHCenter
+            text: parent.valueText
+            color: Theme.textPrimary
+            font.pixelSize: Theme.fontHeading
+            font.weight: Theme.weightBold
+            font.features: ({ "tnum": 1 })
+        }
+
+        Label {
+            Layout.alignment: Qt.AlignHCenter
+            text: parent.unitLabel
+            color: Theme.textSecondary
+            font.pixelSize: Theme.fontXs
+            font.weight: Theme.weightBold
+        }
+    }
+
+    implicitHeight: 86
     height: 86
-    radius: 12
-    color: "#10141E"
-    border.color: examData.isUrgent || examData.isOverdue ? accent : "#242D40"
-    border.width: examData.isUrgent || examData.isOverdue ? 1.5 : 1
+    radius: Theme.radiusXl
+    color: Theme.bgPaneAlt
+    border.color: card.hasAlert ? card.accent : Theme.borderSubtle
+    border.width: card.hasAlert ? 1.5 : Theme.borderThin
 
     RowLayout {
         anchors.fill: parent
-        anchors.leftMargin: 14
-        anchors.rightMargin: 14
-        spacing: 12
+        anchors.leftMargin: Theme.space4
+        anchors.rightMargin: Theme.space4
+        spacing: Theme.space3
 
         // Left Subject Color Bar
         Rectangle {
             width: 4
             height: 54
-            radius: 2
+            radius: Theme.radiusPill
             color: card.accent
         }
 
         // Exam Title & Date Metadata
         ColumnLayout {
             Layout.fillWidth: true
-            spacing: 4
+            spacing: Theme.space1
 
             RowLayout {
-                spacing: 6
+                spacing: Theme.space1 + 2
+
                 Rectangle {
-                    implicitWidth: subLbl.implicitWidth + 12
+                    implicitWidth: subLbl.implicitWidth + Theme.space3
                     implicitHeight: 18
-                    radius: 4
-                    color: Qt.rgba(Qt.color(card.accent).r, Qt.color(card.accent).g, Qt.color(card.accent).b, 0.20)
+                    radius: Theme.radiusXs
+                    color: Theme.alpha(card.accent, 0.18)
 
                     Label {
                         id: subLbl
                         anchors.centerIn: parent
                         text: card.examData.subjectName
                         color: card.accent
-                        font.pixelSize: 10
-                        font.weight: Font.Bold
+                        font.pixelSize: Theme.fontXs
+                        font.weight: Theme.weightBold
                     }
                 }
             }
 
             Label {
-                text: card.examData.title
-                color: "#F8FAFC"
-                font.pixelSize: 14
-                font.weight: Font.DemiBold
-                elide: Text.ElideRight
                 Layout.fillWidth: true
+                text: card.examData.title
+                color: Theme.textPrimary
+                font.pixelSize: Theme.fontLg
+                font.weight: Theme.weightSemiBold
+                elide: Text.ElideRight
             }
 
             Label {
                 text: card.examData.dueDateFormatted
-                color: "#94A3B8"
-                font.pixelSize: 11
+                color: Theme.textSecondary
+                font.pixelSize: Theme.fontSm
             }
         }
 
         // Live Days / Hours / Minutes Countdown Pill
         Rectangle {
-            implicitWidth: countdownRow.implicitWidth + 20
+            implicitWidth: countdownRow.implicitWidth + Theme.space5
             implicitHeight: 52
-            radius: 10
-            color: Qt.rgba(Qt.color(card.accent).r, Qt.color(card.accent).g, Qt.color(card.accent).b, 0.14)
-            border.color: Qt.rgba(Qt.color(card.accent).r, Qt.color(card.accent).g, Qt.color(card.accent).b, 0.45)
+            radius: Theme.radiusLg
+            color: Theme.alpha(card.accent, 0.12)
+            border.color: Theme.alpha(card.accent, 0.42)
+            border.width: Theme.borderThin
 
             RowLayout {
                 id: countdownRow
                 anchors.centerIn: parent
-                spacing: 10
+                spacing: Theme.space2 + 2
 
                 Label {
                     visible: card.examData.isOverdue
                     text: "DUE NOW"
-                    color: "#FCA5A5"
-                    font.pixelSize: 12
-                    font.weight: Font.Bold
+                    color: Theme.dangerText
+                    font.pixelSize: Theme.fontMd
+                    font.weight: Theme.weightBold
                 }
 
-                // Days Block
-                ColumnLayout {
+                TimeUnitBlock {
                     visible: !card.examData.isOverdue
-                    spacing: 0
-                    Label {
-                        Layout.alignment: Qt.AlignHCenter
-                        text: card.examData.daysLeft
-                        color: "#FFFFFF"
-                        font.pixelSize: 18
-                        font.weight: Font.Bold
-                        font.features: { "tnum": 1 }
-                    }
-                    Label {
-                        Layout.alignment: Qt.AlignHCenter
-                        text: "DAYS"
-                        color: "#94A3B8"
-                        font.pixelSize: 9
-                        font.weight: Font.Bold
-                    }
+                    valueText: String(card.examData.daysLeft)
+                    unitLabel: "DAYS"
                 }
 
                 Label {
                     visible: !card.examData.isOverdue
                     text: ":"
-                    color: "#64748B"
-                    font.pixelSize: 16
-                    font.weight: Font.Bold
+                    color: Theme.textDisabled
+                    font.pixelSize: Theme.fontTitle
+                    font.weight: Theme.weightBold
                 }
 
-                // Hours Block
-                ColumnLayout {
+                TimeUnitBlock {
                     visible: !card.examData.isOverdue
-                    spacing: 0
-                    Label {
-                        Layout.alignment: Qt.AlignHCenter
-                        text: String(card.examData.hoursLeft).padStart(2, "0")
-                        color: "#FFFFFF"
-                        font.pixelSize: 18
-                        font.weight: Font.Bold
-                        font.features: { "tnum": 1 }
-                    }
-                    Label {
-                        Layout.alignment: Qt.AlignHCenter
-                        text: "HRS"
-                        color: "#94A3B8"
-                        font.pixelSize: 9
-                        font.weight: Font.Bold
-                    }
+                    valueText: String(card.examData.hoursLeft).padStart(2, "0")
+                    unitLabel: "HRS"
                 }
 
                 Label {
                     visible: !card.examData.isOverdue
                     text: ":"
-                    color: "#64748B"
-                    font.pixelSize: 16
-                    font.weight: Font.Bold
+                    color: Theme.textDisabled
+                    font.pixelSize: Theme.fontTitle
+                    font.weight: Theme.weightBold
                 }
 
-                // Minutes Block
-                ColumnLayout {
+                TimeUnitBlock {
                     visible: !card.examData.isOverdue
-                    spacing: 0
-                    Label {
-                        Layout.alignment: Qt.AlignHCenter
-                        text: String(card.examData.minutesLeft).padStart(2, "0")
-                        color: "#FFFFFF"
-                        font.pixelSize: 18
-                        font.weight: Font.Bold
-                        font.features: { "tnum": 1 }
-                    }
-                    Label {
-                        Layout.alignment: Qt.AlignHCenter
-                        text: "MIN"
-                        color: "#94A3B8"
-                        font.pixelSize: 9
-                        font.weight: Font.Bold
-                    }
+                    valueText: String(card.examData.minutesLeft).padStart(2, "0")
+                    unitLabel: "MIN"
                 }
             }
         }

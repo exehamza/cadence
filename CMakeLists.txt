@@ -42,15 +42,25 @@ qt_add_executable(CadenceApp
     src/viewmodels/AnalyticsViewModel.cpp
 )
 
+set_source_files_properties(src/qml/Theme.qml PROPERTIES
+    QT_QML_SINGLETON_TYPE TRUE
+)
+
 qt_add_qml_module(CadenceApp
     URI Cadence
     VERSION 1.0
     QML_FILES
+        src/qml/Theme.qml
         src/qml/Main.qml
         src/qml/views/TimerView.qml
         src/qml/views/PlannerView.qml
         src/qml/views/CalendarView.qml
         src/qml/views/AnalyticsView.qml
+        src/qml/components/ObsidianPane.qml
+        src/qml/components/NavTreeItem.qml
+        src/qml/components/TabStrip.qml
+        src/qml/components/CommandModal.qml
+        src/qml/components/ThinScrollBar.qml
         src/qml/components/CircularTimerGauge.qml
         src/qml/components/SubjectPickerDialog.qml
         src/qml/components/SubjectManagerDialog.qml
