@@ -264,6 +264,7 @@ void AnalyticsViewModel::rebuildActivityHeatmap() {
             cell.insert(QStringLiteral("formattedDate"), locale.toString(cellDate, QStringLiteral("MMM d, yyyy")));
             cell.insert(QStringLiteral("hours"),         static_cast<double>(secs) / 3600.0);
             cell.insert(QStringLiteral("minutes"),       static_cast<int>(secs / 60));
+            cell.insert(QStringLiteral("seconds"),       static_cast<qlonglong>(secs));
             cell.insert(QStringLiteral("level"),         level);
             cell.insert(QStringLiteral("isFuture"),      isFuture);
             cell.insert(QStringLiteral("isToday"),       cellDate == today);

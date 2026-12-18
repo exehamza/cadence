@@ -10,12 +10,30 @@ Item {
     property string hoveredSummary: "Hover any day square to inspect study hours"
 
     readonly property var intensityColors: [
-        "#161C28", // Level 0: 0 min
+        "#161C28", // Level 0: 0 s
         "#0E4429", // Level 1: 1–25%
         "#006D32", // Level 2: 26–50%
         "#26A641", // Level 3: 51–75%
         "#39D353"  // Level 4: 76–100%
     ]
+
+    function formatDuration(totalSeconds) {
+        const secs = Math.max(0, Math.round(totalSeconds));
+        if (secs < 60) return secs + "s";
+        const h = Math.floor(secs / 3600);
+        const m = Math.floor((secs % 3600) / 60);
+        if (h === 0) return m + "m";
+        if (m === 0) return h + "h";
+        return h + "h " + m + "m";
+    }
+
+    onCellsChanged: {
+        Qt.callLater(function() {
+            if (gridFlick) {
+                gridFlick.syncScrollPosition();
+            }
+        });
+    }
 
     implicitHeight: mainCol.implicitHeight
 
@@ -67,40 +85,63 @@ Item {
             clip: true
             boundsBehavior: Flickable.StopAtBounds
 
-            onContentWidthChanged: {
-                if (contentWidth > width) {
-                    contentX = contentWidth - width;
+            property bool initialScrollDone: false
+
+            function syncScrollPosition() {
+                if (width <= 0 || contentWidth <= 0 || heatmap.cells.length === 0) {
+                    return;
+                }
+                const maxX = Math.max(0, contentWidth - width);
+                if (!initialScrollDone) {
+                    contentX = maxX;
+                    initialScrollDone = true;
+                } else if (contentX > maxX) {
+                    contentX = maxX;
+                } else if (contentX < 0) {
+                    contentX = 0;
                 }
             }
 
-            RowLayout {
+            onWidthChanged: Qt.callLater(syncScrollPosition)
+            onContentWidthChanged: Qt.callLater(syncScrollPosition)
+            Component.onCompleted: Qt.callLater(syncScrollPosition)
+
+            Row {
                 id: matrixRow
                 spacing: 8
 
-                // Weekday Y-Axis Labels
-                ColumnLayout {
-                    Layout.topMargin: 20
-                    spacing: 4
+                // Weekday Y-Axis Labels (same 14px header + 6px gap as right column)
+                Column {
+                    spacing: 6
 
-                    Repeater {
-                        model: ["Mon", "", "Wed", "", "Fri", "", "Sun"]
-                        delegate: Item {
-                            required property string modelData
-                            width: 28
-                            height: 14
+                    Item {
+                        width: 28
+                        height: 14
+                    }
 
-                            Label {
-                                anchors.verticalCenter: parent.verticalCenter
-                                text: modelData
-                                color: "#64748B"
-                                font.pixelSize: 10
+                    Column {
+                        spacing: 4
+
+                        Repeater {
+                            model: ["Mon", "", "Wed", "", "Fri", "", "Sun"]
+                            delegate: Item {
+                                required property string modelData
+                                width: 28
+                                height: 14
+
+                                Label {
+                                    anchors.verticalCenter: parent.verticalCenter
+                                    text: modelData
+                                    color: "#64748B"
+                                    font.pixelSize: 10
+                                }
                             }
                         }
                     }
                 }
 
                 // Month Headers + 53x7 Square Grid
-                ColumnLayout {
+                Column {
                     spacing: 6
 
                     // Month Header Row
@@ -139,7 +180,7 @@ Item {
                                 height: 14
                                 radius: 3
                                 opacity: modelData.isFuture ? 0.22 : 1.0
-                                color: heatmap.intensityColors[modelData.level]
+                                color: heatmap.intensityColors[Math.max(0, Math.min(4, modelData.level))]
                                 border.color: modelData.isToday ? "#38BDF8" : "#222A3B"
                                 border.width: modelData.isToday ? 1.5 : 0.6
 
@@ -148,12 +189,16 @@ Item {
                                     enabled: !modelData.isFuture
                                     hoverEnabled: true
                                     onEntered: {
-                                        if (modelData.minutes <= 0) {
-                                            heatmap.hoveredSummary = modelData.formattedDate + " — No focus sessions logged";
+                                        const secs = modelData.seconds !== undefined
+                                            ? modelData.seconds
+                                            : (modelData.minutes * 60);
+                                        if (secs <= 0) {
+                                            heatmap.hoveredSummary = modelData.formattedDate
+                                                + " — No focus sessions logged";
                                         } else {
                                             heatmap.hoveredSummary = modelData.formattedDate
-                                                + " — " + modelData.hours.toFixed(2)
-                                                + " hrs (" + modelData.minutes + " min)";
+                                                + " — " + heatmap.formatDuration(secs)
+                                                + " (" + modelData.hours.toFixed(2) + " hrs)";
                                         }
                                     }
                                     onExited: {
