@@ -78,3 +78,23 @@ CREATE TABLE IF NOT EXISTS checklist_items (
 
 CREATE INDEX IF NOT EXISTS idx_checklist_items_tree
     ON checklist_items(checklist_id, parent_item_id, sort_order);
+
+CREATE TABLE IF NOT EXISTS library_folders (
+    id         INTEGER PRIMARY KEY AUTOINCREMENT,
+    name       TEXT    NOT NULL UNIQUE COLLATE NOCASE,
+    created_at INTEGER NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS library_documents (
+    id            INTEGER PRIMARY KEY AUTOINCREMENT,
+    folder_id     INTEGER NULL,
+    title         TEXT    NOT NULL,
+    original_name TEXT    NOT NULL,
+    stored_name   TEXT    NOT NULL UNIQUE,
+    file_size     INTEGER NOT NULL DEFAULT 0,
+    added_at      INTEGER NOT NULL,
+    FOREIGN KEY (folder_id) REFERENCES library_folders(id) ON DELETE SET NULL
+);
+
+CREATE INDEX IF NOT EXISTS idx_library_documents_folder ON library_documents(folder_id);
+CREATE INDEX IF NOT EXISTS idx_library_documents_added  ON library_documents(added_at);

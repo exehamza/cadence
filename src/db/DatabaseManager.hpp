@@ -67,6 +67,24 @@ public:
     [[nodiscard]] bool setChecklistItemCompleted(std::int64_t itemId, bool completed);
     [[nodiscard]] bool deleteChecklistItem(std::int64_t itemId);
     
+    // --- PDF Library ---
+    [[nodiscard]] std::vector<LibraryFolder> fetchLibraryFolders() const;
+    [[nodiscard]] std::optional<LibraryFolder> createLibraryFolder(const QString& name);
+    [[nodiscard]] bool renameLibraryFolder(std::int64_t folderId, const QString& name);
+    [[nodiscard]] bool deleteLibraryFolder(std::int64_t folderId);
+
+    [[nodiscard]] std::vector<LibraryDocument> fetchLibraryDocuments() const;
+    [[nodiscard]] std::optional<LibraryDocument> createLibraryDocument(
+        std::optional<std::int64_t> folderId,
+        const QString& title,
+        const QString& originalName,
+        const QString& storedName,
+        std::int64_t fileSize);
+    [[nodiscard]] bool renameLibraryDocument(std::int64_t documentId, const QString& title);
+    [[nodiscard]] bool moveLibraryDocument(std::int64_t documentId,
+                                           std::optional<std::int64_t> folderId);
+    [[nodiscard]] bool deleteLibraryDocument(std::int64_t documentId);
+
     // --- Phase 4 Analytics Aggregations ---
     [[nodiscard]] std::vector<SubjectStudyStat> fetchSubjectStudyDistribution(
         const QString& startDateIso = QString(),
@@ -81,6 +99,7 @@ private:
     public:
         explicit ScopedTransaction(QSqlDatabase& db);
         ~ScopedTransaction();
+        [[nodiscard]] bool isActive() const noexcept { return m_active; }
         [[nodiscard]] bool commit();
 
     private:

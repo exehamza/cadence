@@ -40,6 +40,8 @@ qt_add_executable(CadenceApp
     src/viewmodels/CalendarViewModel.cpp
     src/viewmodels/AnalyticsViewModel.hpp
     src/viewmodels/AnalyticsViewModel.cpp
+    src/viewmodels/LibraryViewModel.hpp
+    src/viewmodels/LibraryViewModel.cpp
 )
 
 set_source_files_properties(src/qml/Theme.qml PROPERTIES
@@ -56,6 +58,7 @@ qt_add_qml_module(CadenceApp
         src/qml/views/PlannerView.qml
         src/qml/views/CalendarView.qml
         src/qml/views/AnalyticsView.qml
+        src/qml/views/LibraryView.qml
         src/qml/components/ObsidianPane.qml
         src/qml/components/NavTreeItem.qml
         src/qml/components/TabStrip.qml

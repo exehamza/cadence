@@ -68,6 +68,11 @@ ApplicationWindow {
         enabled: !commandPalette.opened && !subjectManagerModal.opened
         onActivated: root.activeTab = 3
     }
+    Shortcut {
+        sequences: ["Ctrl+5"]
+        enabled: !commandPalette.opened && !subjectManagerModal.opened
+        onActivated: root.activeTab = 4
+    }
 
     Shortcut {
         sequences: ["Space"]
@@ -116,18 +121,19 @@ ApplicationWindow {
 
                 Item { Layout.preferredWidth: Theme.space2 }
 
-                // Workspace Switcher (guaranteed width so horizontal ListView instantiates all 4 tabs)
+                // Workspace Switcher (guaranteed width so horizontal ListView instantiates all 5 tabs)
                 TabStrip {
                     id: workspaceTabs
                     variant: "underline"
                     Layout.fillHeight: true
-                    Layout.preferredWidth: 372
+                    Layout.preferredWidth: 468
                     currentValue: root.activeTab
                     items: [
                         { label: "Focus Timer", value: 0 },
                         { label: "Planner",     value: 1 },
                         { label: "Calendar",    value: 2 },
-                        { label: "Analytics",   value: 3 }
+                        { label: "Analytics",   value: 3 },
+                        { label: "Library",     value: 4 }
                     ]
                     onTabSelected: (value) => root.activeTab = value
                 }
@@ -282,6 +288,10 @@ ApplicationWindow {
             CalendarView {}
 
             AnalyticsView {}
+
+            LibraryView {
+                id: libraryView
+            }
         }
     }
 
@@ -299,6 +309,8 @@ ApplicationWindow {
             { id: "nav_planner",     category: "Navigate", label: "Go to Planner",                 shortcut: "Ctrl+2" },
             { id: "nav_calendar",    category: "Navigate", label: "Go to Calendar",                shortcut: "Ctrl+3" },
             { id: "nav_analytics",   category: "Navigate", label: "Go to Analytics",               shortcut: "Ctrl+4" },
+            { id: "nav_library",     category: "Navigate", label: "Go to Library",                 shortcut: "Ctrl+5" },
+            { id: "library_add",     category: "Library",  label: "Add PDFs to Library" },
             { id: "timer_toggle",    category: "Timer",    label: "Start / Pause Focus Timer",     shortcut: "Space" },
             { id: "timer_drawer",    category: "Timer",    label: "Toggle Backdrop & Audio Studio" },
             { id: "timer_mode_pomo", category: "Timer",    label: "Switch to Pomodoro Mode" },
@@ -315,6 +327,8 @@ ApplicationWindow {
             case "nav_planner":     root.activeTab = 1; break;
             case "nav_calendar":    root.activeTab = 2; break;
             case "nav_analytics":   root.activeTab = 3; break;
+            case "nav_library":     root.activeTab = 4; break;
+            case "library_add":     root.activeTab = 4; libraryView.openImportDialog(); break;
             case "timer_toggle":    FocusTimer.toggleStartPause(); break;
             case "timer_drawer":    root.activeTab = 0; timerView.drawerOpen = !timerView.drawerOpen; break;
             case "timer_mode_pomo": root.activeTab = 0; FocusTimer.mode = FocusTimer.Pomodoro; break;
