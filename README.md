@@ -14,7 +14,7 @@ A local-first desktop study planner, focus timer, calendar, and analytics app bu
   - KPI cards for focus time (selected range), current streak, longest 1-year streak, and active study days.
   - Subject time distribution donut chart (`All Time` / `30 Days` / `7 Days`) with keyboard-focusable legend rows and preserved history for archived subjects.
   - Weekly study goal progress bars (active subjects only), live exam countdown cards for upcoming examinations, and a GitHub-style annual study consistency heatmap.
-- **PDF Library (`LibraryView`)**: Organize books and notes into folders, import multiple PDFs from your device (Cadence stores its own copy under its app-data directory), search by title/filename/folder, rename, move, or remove PDFs, and open any PDF in your device's default viewer with a click or double-click. Deleting a folder moves its PDFs to **Unfiled** instead of deleting them. Originals outside Cadence are never modified.
+- **PDF Library (`LibraryView`)**: Organize books and notes into folders and browse them as a responsive thumbnail grid. Each PDF card shows a preview of the **first page**, rendered with Qt PDF and cached as a PNG under `<app-data>/library/thumbnails` (missing previews are generated automatically on the next launch; password-protected or unreadable PDFs fall back to a generic PDF icon). Import multiple PDFs from your device (Cadence stores its own copy under `<app-data>/library/pdfs`), search by title/filename/folder, open any PDF in your device's default viewer with **Open** or a double-click, and use **Manage** to rename, move, or remove it. Deleting a folder moves its PDFs to **Unfiled** instead of deleting them. Originals outside Cadence are never modified.
 - **Subject Management (`SubjectManagerDialog`)**: Create, edit, archive, restore, and delete subjects with color swatches and weekly minute goals. Archiving hides a subject from active dropdowns and weekly goals while preserving its historical study time (and shows `(Archived)` labels when editing linked reminders or events). Duplicate-name checks point you to restore archived matches instead of silently colliding.
 - **Command Palette (`Ctrl+K`)**: Filter and jump between views or trigger quick actions from the keyboard.
 - **Local Persistence**: All data is stored locally in SQLite using the schema bundled at `resources/sql/schema.sql`.
@@ -58,7 +58,7 @@ Cadence/
     │   ├── FocusTimerViewModel.* # Active timer state & session logging
     │   ├── CalendarViewModel.*   # Month/week agenda & standalone events
     │   ├── AnalyticsViewModel.*  # KPIs, streaks, goals, donut & heatmap data
-    │   └── LibraryViewModel.*    # PDF folders, imports & default-viewer launch
+    │   └── LibraryViewModel.*    # PDF folders, imports, first-page previews & default-viewer launch
     └── qml/
         ├── Theme.qml             # QML singleton: palette, spacing, radii, typography, formatters
         ├── Main.qml              # App shell, TabStrip header, shortcuts, command palette
@@ -88,21 +88,26 @@ Cadence/
 - **CMake** 3.21+
 - **C++20 compiler** (GCC, Clang, or MSVC)
 - **Ninja** (optional, recommended)
-- **Qt 6.5+** with components:
+- **Qt 6.10+** with components:
   - `Core`
   - `Gui`
   - `Quick`
   - `QuickControls2`
   - `Sql` (with SQLite driver)
   - `Multimedia`
+  - `Pdf` (Qt PDF, used to render first-page thumbnails)
+
+> Qt 6.10 or newer is required because the existing planner proxy model uses `QSortFilterProxyModel::beginFilterChange()` / `endFilterChange()`, and the library uses Qt PDF for thumbnails. Make sure the Qt PDF development package is installed with your Qt SDK (for example, `qt6-pdf-dev` on Debian/Ubuntu or the **Qt PDF** module in the Qt Maintenance Tool). On Windows, add the Qt `bin` directory to `PATH` (or run through `windeployqt`) so the PDF runtime libraries are found.
 
 ## Build & Run
 
 ```bash
-git clone [https://github.com/exehamza/cadence.git](https://github.com/exehamza/cadence.git)
+git clone https://github.com/exehamza/cadence.git
 cd cadence
 
 # Configure (Release enables interprocedural optimization)
+# If Qt 6.10+ is installed in a custom location, also pass:
+#   -DCMAKE_PREFIX_PATH=/path/to/Qt/6.10.x/gcc_64
 cmake -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
 
 # Build

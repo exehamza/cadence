@@ -614,6 +614,80 @@ Item {
     }
 
     // =========================================================================
+    // Manage PDF Dialog (opened from a card's Manage button)
+    // =========================================================================
+    CommandModal {
+        id: manageDocumentDialog
+        title: "Manage PDF"
+        preferredWidth: 390
+
+        property var targetDocument: null
+
+        function openFor(document) {
+            targetDocument = document;
+            errorMessage = "";
+            open();
+        }
+
+        onClosed: {
+            targetDocument = null;
+        }
+
+        Label {
+            Layout.fillWidth: true
+            wrapMode: Text.WordWrap
+            text: manageDocumentDialog.targetDocument
+                  ? "“" + manageDocumentDialog.targetDocument.title + "”  ·  "
+                    + manageDocumentDialog.targetDocument.folderName + "  ·  "
+                    + manageDocumentDialog.targetDocument.fileSizeLabel
+                  : ""
+            color: Theme.textMuted
+            font.pixelSize: Theme.fontMd
+        }
+
+        ActionButton {
+            Layout.fillWidth: true
+            text: "Open PDF"
+            onClicked: {
+                const doc = manageDocumentDialog.targetDocument;
+                manageDocumentDialog.close();
+                if (doc) libraryView.openPdf(doc.id);
+            }
+        }
+
+        ActionButton {
+            Layout.fillWidth: true
+            text: "Rename PDF"
+            onClicked: {
+                const doc = manageDocumentDialog.targetDocument;
+                manageDocumentDialog.close();
+                if (doc) Qt.callLater(function() { renameDocumentDialog.openFor(doc); });
+            }
+        }
+
+        ActionButton {
+            Layout.fillWidth: true
+            text: "Move to Folder…"
+            onClicked: {
+                const doc = manageDocumentDialog.targetDocument;
+                manageDocumentDialog.close();
+                if (doc) Qt.callLater(function() { moveDocumentDialog.openFor(doc); });
+            }
+        }
+
+        ActionButton {
+            Layout.fillWidth: true
+            danger: true
+            text: "Remove PDF…"
+            onClicked: {
+                const doc = manageDocumentDialog.targetDocument;
+                manageDocumentDialog.close();
+                if (doc) Qt.callLater(function() { removeDocumentDialog.openFor(doc); });
+            }
+        }
+    }
+
+    // =========================================================================
     // Workspace
     // =========================================================================
     RowLayout {
@@ -865,151 +939,169 @@ Item {
                 }
             }
 
-            // PDF List / Empty State
+            // PDF Thumbnail Grid / Empty State
             ObsidianPane {
                 Layout.fillWidth: true
                 Layout.fillHeight: true
                 padding: Theme.space3 + 2
                 contentSpacing: 0
 
-                ListView {
-                    id: documentsList
+                GridView {
+                    id: documentsGrid
+                    readonly property int minimumCardWidth: 164
+                    readonly property int columnCount: Math.max(1, Math.floor(width / minimumCardWidth))
+
                     visible: LibraryVM.visibleCount > 0
                     Layout.fillWidth: true
                     Layout.fillHeight: true
                     clip: true
-                    spacing: Theme.space2
+                    cellWidth: width / columnCount
+                    cellHeight: 276
                     model: LibraryVM.documents
                     boundsBehavior: Flickable.StopAtBounds
                     ScrollBar.vertical: ThinScrollBar {}
 
-                    delegate: Rectangle {
-                        id: documentRow
+                    delegate: Item {
+                        id: documentCard
                         required property var modelData
 
-                        readonly property bool hovered: rowHover.hovered
+                        readonly property bool hovered: cardHover.hovered
 
-                        width: documentsList.width
-                        height: 68
-                        radius: Theme.radiusLg
-                        color: documentRow.hovered ? Theme.bgHover : Theme.bgSurface
-                        border.width: Theme.borderThin
-                        border.color: documentRow.hovered ? Theme.borderStrong : Theme.borderSubtle
+                        width: documentsGrid.cellWidth
+                        height: documentsGrid.cellHeight
 
-                        Behavior on color {
-                            ColorAnimation { duration: Theme.durationFast }
-                        }
-
-                        HoverHandler { id: rowHover }
-
-                        MouseArea {
+                        Rectangle {
+                            id: cardSurface
                             anchors.fill: parent
-                            hoverEnabled: true
-                            acceptedButtons: Qt.LeftButton
-                            cursorShape: Qt.PointingHandCursor
-                            onDoubleClicked: libraryView.openPdf(documentRow.modelData.id)
-                        }
+                            anchors.margins: Theme.space1
+                            radius: Theme.radiusLg
+                            color: documentCard.hovered ? Theme.bgHover : Theme.bgSurface
+                            border.width: Theme.borderThin
+                            border.color: documentCard.hovered ? Theme.borderStrong : Theme.borderSubtle
 
-                        RowLayout {
-                            anchors.fill: parent
-                            anchors.leftMargin: Theme.space3
-                            anchors.rightMargin: Theme.space2 + 2
-                            spacing: Theme.space3
+                            Behavior on color {
+                                ColorAnimation { duration: Theme.durationFast }
+                            }
 
-                            // Compact PDF cover badge
-                            Rectangle {
-                                Layout.preferredWidth: 36
-                                Layout.preferredHeight: 46
-                                Layout.alignment: Qt.AlignVCenter
-                                radius: Theme.radiusSm
-                                color: Theme.accentMuted
-                                border.width: Theme.borderThin
-                                border.color: Theme.alpha(Theme.accent, 0.55)
+                            HoverHandler { id: cardHover }
 
-                                Label {
-                                    anchors.centerIn: parent
-                                    text: "PDF"
-                                    color: Theme.accentText
-                                    font.pixelSize: Theme.fontXs
-                                    font.weight: Theme.weightBold
-                                    font.letterSpacing: 0.6
-                                }
+                            MouseArea {
+                                anchors.fill: parent
+                                hoverEnabled: true
+                                acceptedButtons: Qt.LeftButton
+                                cursorShape: Qt.PointingHandCursor
+                                onDoubleClicked: libraryView.openPdf(documentCard.modelData.id)
                             }
 
                             ColumnLayout {
-                                Layout.fillWidth: true
-                                Layout.alignment: Qt.AlignVCenter
-                                spacing: 3
+                                anchors.fill: parent
+                                anchors.margins: Theme.space2 + 1
+                                spacing: Theme.space1 + 2
 
-                                RowLayout {
+                                // First-page preview (or fallback PDF icon)
+                                Rectangle {
+                                    id: thumbnailFrame
                                     Layout.fillWidth: true
-                                    spacing: Theme.space2
+                                    Layout.preferredHeight: 150
+                                    radius: Theme.radiusMd
+                                    color: Theme.bgCanvas
+                                    border.width: Theme.borderThin
+                                    border.color: Theme.borderSubtle
+                                    clip: true
 
-                                    Label {
-                                        Layout.fillWidth: true
-                                        text: documentRow.modelData.title
-                                        color: Theme.textPrimary
-                                        font.pixelSize: Theme.fontLg
-                                        font.weight: Theme.weightSemiBold
-                                        elide: Text.ElideRight
+                                    Image {
+                                        id: previewImage
+                                        anchors.fill: parent
+                                        anchors.margins: 7
+                                        visible: documentCard.modelData.hasThumbnail
+                                                 && previewImage.status === Image.Ready
+                                        source: documentCard.modelData.hasThumbnail
+                                                ? documentCard.modelData.thumbnailUrl
+                                                : ""
+                                        sourceSize.width: 360
+                                        sourceSize.height: 520
+                                        asynchronous: true
+                                        cache: true
+                                        mipmap: true
+                                        smooth: true
+                                        fillMode: Image.PreserveAspectFit
+                                        horizontalAlignment: Image.AlignHCenter
+                                        verticalAlignment: Image.AlignVCenter
                                     }
 
-                                    Rectangle {
-                                        visible: LibraryVM.currentFolderId === -1
-                                        Layout.preferredWidth: folderTagLabel.implicitWidth + 16
-                                        Layout.preferredHeight: 20
-                                        radius: Theme.radiusPill
-                                        color: Theme.bgCanvas
-                                        border.width: Theme.borderThin
-                                        border.color: Theme.borderDefault
+                                    ColumnLayout {
+                                        visible: !documentCard.modelData.hasThumbnail
+                                                 || previewImage.status !== Image.Ready
+                                        anchors.centerIn: parent
+                                        spacing: Theme.space1 + 2
+
+                                        Rectangle {
+                                            Layout.alignment: Qt.AlignHCenter
+                                            Layout.preferredWidth: 44
+                                            Layout.preferredHeight: 54
+                                            radius: Theme.radiusSm
+                                            color: Theme.accentMuted
+                                            border.width: Theme.borderThin
+                                            border.color: Theme.alpha(Theme.accent, 0.55)
+
+                                            Label {
+                                                anchors.centerIn: parent
+                                                text: "PDF"
+                                                color: Theme.accentText
+                                                font.pixelSize: Theme.fontSm
+                                                font.weight: Theme.weightBold
+                                                font.letterSpacing: 0.6
+                                            }
+                                        }
 
                                         Label {
-                                            id: folderTagLabel
-                                            anchors.centerIn: parent
-                                            text: documentRow.modelData.folderName
-                                            color: Theme.textSecondary
+                                            Layout.alignment: Qt.AlignHCenter
+                                            text: "No preview"
+                                            color: Theme.textMuted
                                             font.pixelSize: Theme.fontXs
-                                            font.weight: Theme.weightMedium
                                         }
                                     }
                                 }
 
                                 Label {
                                     Layout.fillWidth: true
-                                    text: documentRow.modelData.originalName + "  •  "
-                                          + documentRow.modelData.fileSizeLabel + "  •  Added "
-                                          + documentRow.modelData.addedLabel
+                                    Layout.preferredHeight: 34
+                                    Layout.maximumHeight: 34
+                                    text: documentCard.modelData.title
+                                    color: Theme.textPrimary
+                                    font.pixelSize: Theme.fontBase
+                                    font.weight: Theme.weightSemiBold
+                                    wrapMode: Text.WordWrap
+                                    maximumLineCount: 2
+                                    elide: Text.ElideRight
+                                    verticalAlignment: Text.AlignTop
+                                }
+
+                                Label {
+                                    Layout.fillWidth: true
+                                    text: documentCard.modelData.folderName + "  •  "
+                                          + documentCard.modelData.fileSizeLabel
                                     color: Theme.textMuted
                                     font.pixelSize: Theme.fontSm
                                     elide: Text.ElideRight
                                 }
-                            }
 
-                            RowLayout {
-                                Layout.alignment: Qt.AlignVCenter
-                                spacing: Theme.space1
+                                RowLayout {
+                                    Layout.fillWidth: true
+                                    spacing: Theme.space1
 
-                                ActionButton {
-                                    compact: true
-                                    primary: true
-                                    text: "Open"
-                                    onClicked: libraryView.openPdf(documentRow.modelData.id)
-                                }
+                                    ActionButton {
+                                        compact: true
+                                        primary: true
+                                        Layout.fillWidth: true
+                                        text: "Open"
+                                        onClicked: libraryView.openPdf(documentCard.modelData.id)
+                                    }
 
-                                RowActionButton {
-                                    text: "Rename"
-                                    onClicked: renameDocumentDialog.openFor(documentRow.modelData)
-                                }
-
-                                RowActionButton {
-                                    text: "Move"
-                                    onClicked: moveDocumentDialog.openFor(documentRow.modelData)
-                                }
-
-                                RowActionButton {
-                                    text: "Remove"
-                                    labelColor: Theme.dangerText
-                                    onClicked: removeDocumentDialog.openFor(documentRow.modelData)
+                                    RowActionButton {
+                                        text: "Manage"
+                                        onClicked: manageDocumentDialog.openFor(documentCard.modelData)
+                                    }
                                 }
                             }
                         }
