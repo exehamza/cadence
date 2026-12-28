@@ -98,6 +98,26 @@ CREATE TABLE IF NOT EXISTS checklist_items (
 
 CREATE INDEX IF NOT EXISTS idx_checklist_items_tree
     ON checklist_items(checklist_id, parent_item_id, sort_order);
+
+CREATE TABLE IF NOT EXISTS library_folders (
+    id         INTEGER PRIMARY KEY AUTOINCREMENT,
+    name       TEXT    NOT NULL UNIQUE COLLATE NOCASE,
+    created_at INTEGER NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS library_documents (
+    id            INTEGER PRIMARY KEY AUTOINCREMENT,
+    folder_id     INTEGER NULL,
+    title         TEXT    NOT NULL,
+    original_name TEXT    NOT NULL,
+    stored_name   TEXT    NOT NULL UNIQUE,
+    file_size     INTEGER NOT NULL DEFAULT 0,
+    added_at      INTEGER NOT NULL,
+    FOREIGN KEY (folder_id) REFERENCES library_folders(id) ON DELETE SET NULL
+);
+
+CREATE INDEX IF NOT EXISTS idx_library_documents_folder ON library_documents(folder_id);
+CREATE INDEX IF NOT EXISTS idx_library_documents_added  ON library_documents(added_at);
 )SQL";
 
 } // namespace
@@ -1020,5 +1040,213 @@ std::vector<UpcomingExam> DatabaseManager::fetchUpcomingExaminations() const {
     }
 
     return results;
+}
+
+// ============================================================================
+// PDF Library
+// ============================================================================
+
+std::vector<LibraryFolder> DatabaseManager::fetchLibraryFolders() const {
+    std::vector<LibraryFolder> results;
+    QSqlQuery q(m_db);
+
+    if (!q.exec(QStringLiteral(
+            "SELECT f.id, f.name, f.created_at, COUNT(d.id) AS document_count "
+            "FROM library_folders f "
+            "LEFT JOIN library_documents d ON d.folder_id = f.id "
+            "GROUP BY f.id "
+            "ORDER BY f.name COLLATE NOCASE ASC, f.id ASC;"))) {
+        qWarning() << "[DB] fetchLibraryFolders failed:" << q.lastError().text();
+        return results;
+    }
+
+    while (q.next()) {
+        LibraryFolder folder;
+        folder.id            = q.value(0).toLongLong();
+        folder.name          = q.value(1).toString();
+        folder.createdAt     = q.value(2).toLongLong();
+        folder.documentCount = q.value(3).toInt();
+        results.push_back(std::move(folder));
+    }
+    return results;
+}
+
+std::optional<LibraryFolder> DatabaseManager::createLibraryFolder(const QString& name) {
+    const QString trimmed = name.trimmed();
+    if (trimmed.isEmpty()) return std::nullopt;
+
+    QSqlQuery q(m_db);
+    q.prepare(QStringLiteral(
+        "INSERT INTO library_folders (name, created_at) VALUES (:name, :created);"));
+    q.bindValue(QStringLiteral(":name"), trimmed);
+    q.bindValue(QStringLiteral(":created"), static_cast<qlonglong>(QDateTime::currentSecsSinceEpoch()));
+
+    if (!q.exec()) {
+        qWarning() << "[DB] createLibraryFolder failed:" << q.lastError().text();
+        return std::nullopt;
+    }
+
+    LibraryFolder folder;
+    folder.id = q.lastInsertId().toLongLong();
+    folder.name = trimmed;
+    folder.createdAt = QDateTime::currentSecsSinceEpoch();
+    return folder;
+}
+
+bool DatabaseManager::renameLibraryFolder(std::int64_t folderId, const QString& name) {
+    const QString trimmed = name.trimmed();
+    if (trimmed.isEmpty()) return false;
+
+    QSqlQuery q(m_db);
+    q.prepare(QStringLiteral("UPDATE library_folders SET name = :name WHERE id = :id;"));
+    q.bindValue(QStringLiteral(":name"), trimmed);
+    q.bindValue(QStringLiteral(":id"), static_cast<qlonglong>(folderId));
+
+    if (!q.exec()) {
+        qWarning() << "[DB] renameLibraryFolder failed:" << q.lastError().text();
+        return false;
+    }
+    return q.numRowsAffected() > 0;
+}
+
+bool DatabaseManager::deleteLibraryFolder(std::int64_t folderId) {
+    ScopedTransaction tx(m_db);
+    if (!tx.isActive()) return false;
+
+    QSqlQuery detach(m_db);
+    detach.prepare(QStringLiteral(
+        "UPDATE library_documents SET folder_id = NULL WHERE folder_id = :id;"));
+    detach.bindValue(QStringLiteral(":id"), static_cast<qlonglong>(folderId));
+    if (!detach.exec()) {
+        qWarning() << "[DB] deleteLibraryFolder detach failed:" << detach.lastError().text();
+        return false;
+    }
+
+    QSqlQuery remove(m_db);
+    remove.prepare(QStringLiteral("DELETE FROM library_folders WHERE id = :id;"));
+    remove.bindValue(QStringLiteral(":id"), static_cast<qlonglong>(folderId));
+    if (!remove.exec()) {
+        qWarning() << "[DB] deleteLibraryFolder failed:" << remove.lastError().text();
+        return false;
+    }
+    if (remove.numRowsAffected() == 0) return false;
+
+    return tx.commit();
+}
+
+std::vector<LibraryDocument> DatabaseManager::fetchLibraryDocuments() const {
+    std::vector<LibraryDocument> results;
+    QSqlQuery q(m_db);
+
+    if (!q.exec(QStringLiteral(
+            "SELECT id, folder_id, title, original_name, stored_name, file_size, added_at "
+            "FROM library_documents "
+            "ORDER BY added_at DESC, id DESC;"))) {
+        qWarning() << "[DB] fetchLibraryDocuments failed:" << q.lastError().text();
+        return results;
+    }
+
+    while (q.next()) {
+        LibraryDocument doc;
+        doc.id = q.value(0).toLongLong();
+        if (!q.value(1).isNull()) {
+            doc.folderId = q.value(1).toLongLong();
+        }
+        doc.title        = q.value(2).toString();
+        doc.originalName = q.value(3).toString();
+        doc.storedName   = q.value(4).toString();
+        doc.fileSize     = q.value(5).toLongLong();
+        doc.addedAt      = q.value(6).toLongLong();
+        results.push_back(std::move(doc));
+    }
+    return results;
+}
+
+std::optional<LibraryDocument> DatabaseManager::createLibraryDocument(
+    std::optional<std::int64_t> folderId,
+    const QString& title,
+    const QString& originalName,
+    const QString& storedName,
+    std::int64_t fileSize) {
+    if (title.trimmed().isEmpty() || originalName.isEmpty() || storedName.isEmpty()) {
+        return std::nullopt;
+    }
+
+    QSqlQuery q(m_db);
+    q.prepare(QStringLiteral(
+        "INSERT INTO library_documents "
+        "(folder_id, title, original_name, stored_name, file_size, added_at) "
+        "VALUES (:folder, :title, :original, :stored, :size, :added);"));
+    q.bindValue(QStringLiteral(":folder"),
+                folderId.has_value()
+                    ? QVariant::fromValue<qlonglong>(static_cast<qlonglong>(*folderId))
+                    : QVariant());
+    q.bindValue(QStringLiteral(":title"), title.trimmed());
+    q.bindValue(QStringLiteral(":original"), originalName);
+    q.bindValue(QStringLiteral(":stored"), storedName);
+    q.bindValue(QStringLiteral(":size"), static_cast<qlonglong>(fileSize));
+    const qint64 now = QDateTime::currentSecsSinceEpoch();
+    q.bindValue(QStringLiteral(":added"), static_cast<qlonglong>(now));
+
+    if (!q.exec()) {
+        qWarning() << "[DB] createLibraryDocument failed:" << q.lastError().text();
+        return std::nullopt;
+    }
+
+    LibraryDocument doc;
+    doc.id           = q.lastInsertId().toLongLong();
+    doc.folderId     = folderId;
+    doc.title        = title.trimmed();
+    doc.originalName = originalName;
+    doc.storedName   = storedName;
+    doc.fileSize     = fileSize;
+    doc.addedAt      = now;
+    return doc;
+}
+
+bool DatabaseManager::renameLibraryDocument(std::int64_t documentId, const QString& title) {
+    const QString trimmed = title.trimmed();
+    if (trimmed.isEmpty()) return false;
+
+    QSqlQuery q(m_db);
+    q.prepare(QStringLiteral("UPDATE library_documents SET title = :title WHERE id = :id;"));
+    q.bindValue(QStringLiteral(":title"), trimmed);
+    q.bindValue(QStringLiteral(":id"), static_cast<qlonglong>(documentId));
+
+    if (!q.exec()) {
+        qWarning() << "[DB] renameLibraryDocument failed:" << q.lastError().text();
+        return false;
+    }
+    return q.numRowsAffected() > 0;
+}
+
+bool DatabaseManager::moveLibraryDocument(std::int64_t documentId,
+                                          std::optional<std::int64_t> folderId) {
+    QSqlQuery q(m_db);
+    q.prepare(QStringLiteral(
+        "UPDATE library_documents SET folder_id = :folder WHERE id = :id;"));
+    q.bindValue(QStringLiteral(":folder"),
+                folderId.has_value()
+                    ? QVariant::fromValue<qlonglong>(static_cast<qlonglong>(*folderId))
+                    : QVariant());
+    q.bindValue(QStringLiteral(":id"), static_cast<qlonglong>(documentId));
+
+    if (!q.exec()) {
+        qWarning() << "[DB] moveLibraryDocument failed:" << q.lastError().text();
+        return false;
+    }
+    return q.numRowsAffected() > 0;
+}
+
+bool DatabaseManager::deleteLibraryDocument(std::int64_t documentId) {
+    QSqlQuery q(m_db);
+    q.prepare(QStringLiteral("DELETE FROM library_documents WHERE id = :id;"));
+    q.bindValue(QStringLiteral(":id"), static_cast<qlonglong>(documentId));
+
+    if (!q.exec()) {
+        qWarning() << "[DB] deleteLibraryDocument failed:" << q.lastError().text();
+        return false;
+    }
+    return q.numRowsAffected() > 0;
 }
 } // namespace cadence

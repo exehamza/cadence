@@ -14,6 +14,7 @@ A local-first desktop study planner, focus timer, calendar, and analytics app bu
   - KPI cards for focus time (selected range), current streak, longest 1-year streak, and active study days.
   - Subject time distribution donut chart (`All Time` / `30 Days` / `7 Days`) with keyboard-focusable legend rows and preserved history for archived subjects.
   - Weekly study goal progress bars (active subjects only), live exam countdown cards for upcoming examinations, and a GitHub-style annual study consistency heatmap.
+- **PDF Library (`LibraryView`)**: Organize books and notes into folders, import multiple PDFs from your device (Cadence stores its own copy under its app-data directory), search by title/filename/folder, rename, move, or remove PDFs, and open any PDF in your device's default viewer with a click or double-click. Deleting a folder moves its PDFs to **Unfiled** instead of deleting them. Originals outside Cadence are never modified.
 - **Subject Management (`SubjectManagerDialog`)**: Create, edit, archive, restore, and delete subjects with color swatches and weekly minute goals. Archiving hides a subject from active dropdowns and weekly goals while preserving its historical study time (and shows `(Archived)` labels when editing linked reminders or events). Duplicate-name checks point you to restore archived matches instead of silently colliding.
 - **Command Palette (`Ctrl+K`)**: Filter and jump between views or trigger quick actions from the keyboard.
 - **Local Persistence**: All data is stored locally in SQLite using the schema bundled at `resources/sql/schema.sql`.
@@ -22,7 +23,7 @@ A local-first desktop study planner, focus timer, calendar, and analytics app bu
 
 | Shortcut | Action |
 | --- | --- |
-| `Ctrl+1` – `Ctrl+4` | Switch between Focus Timer, Planner, Calendar, and Analytics |
+| `Ctrl+1` – `Ctrl+5` | Switch between Focus Timer, Planner, Calendar, Analytics, and Library |
 | `Ctrl+K` | Open the command palette |
 | `F11` | Toggle fullscreen |
 | `Esc` | Close active modal or inline editor before exiting fullscreen |
@@ -56,7 +57,8 @@ Cadence/
     ├── viewmodels/
     │   ├── FocusTimerViewModel.* # Active timer state & session logging
     │   ├── CalendarViewModel.*   # Month/week agenda & standalone events
-    │   └── AnalyticsViewModel.*  # KPIs, streaks, goals, donut & heatmap data
+    │   ├── AnalyticsViewModel.*  # KPIs, streaks, goals, donut & heatmap data
+    │   └── LibraryViewModel.*    # PDF folders, imports & default-viewer launch
     └── qml/
         ├── Theme.qml             # QML singleton: palette, spacing, radii, typography, formatters
         ├── Main.qml              # App shell, TabStrip header, shortcuts, command palette
@@ -64,7 +66,8 @@ Cadence/
         │   ├── TimerView.qml
         │   ├── PlannerView.qml
         │   ├── CalendarView.qml
-        │   └── AnalyticsView.qml
+        │   ├── AnalyticsView.qml
+        │   └── LibraryView.qml
         └── components/
             ├── ObsidianPane.qml          # Shared surface / sunken / danger container
             ├── TabStrip.qml              # Underline & pill keyboard-navigable tab bar

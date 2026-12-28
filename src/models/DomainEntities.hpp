@@ -77,6 +77,23 @@ struct CalendarEvent {
     QString                     eventDate; // 'YYYY-MM-DD'
 };
 
+struct LibraryFolder {
+    std::int64_t id{0};
+    QString      name;
+    int          documentCount{0};
+    std::int64_t createdAt{0};
+};
+
+struct LibraryDocument {
+    std::int64_t                id{0};
+    std::optional<std::int64_t> folderId;
+    QString                     title;
+    QString                     originalName;
+    QString                     storedName;
+    std::int64_t                fileSize{0};
+    std::int64_t                addedAt{0};
+};
+
 // --- Phase 4 Analytics DTOs ---
 
 struct SubjectStudyStat {

@@ -6,6 +6,7 @@
 #include "viewmodels/AnalyticsViewModel.hpp"
 #include "viewmodels/CalendarViewModel.hpp"
 #include "viewmodels/FocusTimerViewModel.hpp"
+#include "viewmodels/LibraryViewModel.hpp"
 
 #include <QGuiApplication>
 #include <QQmlApplicationEngine>
@@ -34,6 +35,7 @@ int main(int argc, char* argv[]) {
     cadence::FocusTimerViewModel focusTimerViewModel(dbManager, subjectModel);
     cadence::CalendarViewModel   calendarViewModel(dbManager);
     cadence::AnalyticsViewModel  analyticsViewModel(dbManager);
+    cadence::LibraryViewModel    libraryViewModel(dbManager, dataDir + QStringLiteral("/library"));
 
     // Keep Calendar synchronized with Reminder and Subject mutations
     QObject::connect(&reminderModel, &cadence::ReminderModel::reminderScheduleChanged,
@@ -67,6 +69,7 @@ int main(int argc, char* argv[]) {
     qmlRegisterSingletonInstance("Cadence", 1, 0, "FocusTimer",         &focusTimerViewModel);
     qmlRegisterSingletonInstance("Cadence", 1, 0, "CalendarVM",         &calendarViewModel);
     qmlRegisterSingletonInstance("Cadence", 1, 0, "AnalyticsVM",        &analyticsViewModel);
+    qmlRegisterSingletonInstance("Cadence", 1, 0, "LibraryVM",          &libraryViewModel);
 
     QQmlApplicationEngine engine;
     QObject::connect(
