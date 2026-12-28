@@ -67,12 +67,16 @@ signals:
 private:
     [[nodiscard]] const LibraryDocument* findDocument(qint64 documentId) const;
     [[nodiscard]] QString documentPath(const LibraryDocument& document) const;
+    [[nodiscard]] QString thumbnailPath(const LibraryDocument& document) const;
+    bool generateThumbnail(const LibraryDocument& document) const;
+    void ensureThumbnails() const;
     [[nodiscard]] bool folderNameExists(const QString& name, qint64 exceptId = -1) const;
     void rebuildDocuments();
     void setLastError(const QString& message);
 
     DatabaseManager&            m_db;
     QString                     m_pdfsDir;
+    QString                     m_thumbnailDir;
     QVariantList                m_folders;
     QVariantList                m_documents;
     std::vector<LibraryDocument> m_allDocuments;

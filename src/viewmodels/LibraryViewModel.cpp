@@ -6,6 +6,8 @@
 #include <QFile>
 #include <QFileInfo>
 #include <QLocale>
+#include <QPainter>
+#include <QPdfDocument>
 #include <QUrl>
 #include <QUuid>
 #include <algorithm>
@@ -17,6 +19,9 @@ namespace {
 constexpr int kAllBooksFolderId = -1;
 constexpr int kUnfiledFolderId  = 0;
 constexpr qint64 kMaxPdfBytes   = 2LL * 1024 * 1024 * 1024; // 2 GiB
+constexpr int kThumbnailWidth   = 360;
+constexpr int kThumbnailMinH    = 80;
+constexpr int kThumbnailMaxH    = 720;
 
 QString formatBytes(qint64 bytes) {
     if (bytes < 1024) {
@@ -52,7 +57,8 @@ LibraryViewModel::LibraryViewModel(DatabaseManager& db,
                                    QObject* parent)
     : QObject(parent),
       m_db(db),
-      m_pdfsDir(QDir(libraryDir).filePath(QStringLiteral("pdfs"))) {
+      m_pdfsDir(QDir(libraryDir).filePath(QStringLiteral("pdfs"))),
+      m_thumbnailDir(QDir(libraryDir).filePath(QStringLiteral("thumbnails"))) {
     refresh();
 }
 
@@ -98,6 +104,7 @@ QString LibraryViewModel::totalSizeLabel() const {
 
 void LibraryViewModel::refresh() {
     m_allDocuments = m_db.fetchLibraryDocuments();
+    ensureThumbnails();
     const std::vector<LibraryFolder> dbFolders = m_db.fetchLibraryFolders();
 
     m_folderNames.clear();
@@ -188,6 +195,14 @@ void LibraryViewModel::rebuildDocuments() {
         entry.insert(QStringLiteral("addedLabel"),
                      locale.toString(QDateTime::fromSecsSinceEpoch(doc.addedAt).date(),
                                      QLocale::ShortFormat));
+
+        const QString thumbPath = thumbnailPath(doc);
+        const bool hasThumbnail = QFileInfo::exists(thumbPath);
+        entry.insert(QStringLiteral("hasThumbnail"), hasThumbnail);
+        entry.insert(QStringLiteral("thumbnailUrl"),
+                     hasThumbnail
+                         ? QVariant::fromValue(QUrl::fromLocalFile(QFileInfo(thumbPath).absoluteFilePath()))
+                         : QVariant::fromValue(QUrl()));
         m_documents.push_back(entry);
         m_visibleBytes += doc.fileSize;
     }
@@ -205,6 +220,56 @@ const LibraryDocument* LibraryViewModel::findDocument(qint64 documentId) const {
 
 QString LibraryViewModel::documentPath(const LibraryDocument& document) const {
     return QDir(m_pdfsDir).filePath(document.storedName);
+}
+
+QString LibraryViewModel::thumbnailPath(const LibraryDocument& document) const {
+    const QString baseName = QFileInfo(document.storedName).completeBaseName();
+    return QDir(m_thumbnailDir).filePath(baseName + QStringLiteral(".png"));
+}
+
+bool LibraryViewModel::generateThumbnail(const LibraryDocument& document) const {
+    const QString pdfPath = documentPath(document);
+    if (!QFileInfo::exists(pdfPath)) return false;
+    if (!QDir().mkpath(m_thumbnailDir)) return false;
+
+    QPdfDocument pdf;
+    pdf.load(pdfPath);
+    if (pdf.status() != QPdfDocument::Status::Ready || pdf.pageCount() <= 0) {
+        return false;
+    }
+
+    const QSizeF pageSize = pdf.pagePointSize(0);
+    if (pageSize.width() <= 0.0 || pageSize.height() <= 0.0) return false;
+
+    const int targetHeight = qBound(kThumbnailMinH,
+                                    qRound(kThumbnailWidth * pageSize.height() / pageSize.width()),
+                                    kThumbnailMaxH);
+    const QImage pageImage = pdf.render(0, QSize(kThumbnailWidth, targetHeight));
+    if (pageImage.isNull()) return false;
+
+    // PDF pages may render with a transparent background; composite onto paper white.
+    QImage thumbnail(pageImage.size(), QImage::Format_RGB32);
+    thumbnail.fill(Qt::white);
+    QPainter painter(&thumbnail);
+    painter.setRenderHint(QPainter::SmoothPixmapTransform, true);
+    painter.drawImage(0, 0, pageImage);
+    painter.end();
+
+    const QString outputPath = thumbnailPath(document);
+    if (!thumbnail.save(outputPath, "PNG")) {
+        QFile::remove(outputPath);
+        return false;
+    }
+    return true;
+}
+
+void LibraryViewModel::ensureThumbnails() const {
+    for (const LibraryDocument& doc : m_allDocuments) {
+        const QString thumbPath = thumbnailPath(doc);
+        if (QFileInfo::exists(thumbPath)) continue;
+        if (!QFileInfo::exists(documentPath(doc))) continue;
+        generateThumbnail(doc);
+    }
 }
 
 bool LibraryViewModel::folderNameExists(const QString& name, qint64 exceptId) const {
@@ -335,13 +400,18 @@ QVariantMap LibraryViewModel::importPdfs(const QVariantList& filePaths) {
         if (title.isEmpty()) title = sourceInfo.fileName();
 
         const qint64 fileSize = QFileInfo(destination).size();
-        if (!m_db.createLibraryDocument(targetFolder, title, sourceInfo.fileName(),
-                                        storedName, fileSize).has_value()) {
+        const std::optional<LibraryDocument> created =
+            m_db.createLibraryDocument(targetFolder, title, sourceInfo.fileName(),
+                                       storedName, fileSize);
+        if (!created.has_value()) {
             QFile::remove(destination);
             ++skipped;
             continue;
         }
 
+        // Rendering is best-effort: an unreadable or password-protected PDF still
+        // belongs in the library and falls back to a generic PDF icon in the UI.
+        generateThumbnail(*created);
         ++added;
     }
 
@@ -440,13 +510,16 @@ bool LibraryViewModel::removeDocument(qint64 documentId) {
     }
 
     const QString path = documentPath(*doc);
+    const QString thumbPath = thumbnailPath(*doc);
     if (!m_db.deleteLibraryDocument(documentId)) {
         setLastError(QStringLiteral("Could not remove the PDF."));
         return false;
     }
 
-    // Only Cadence's managed copy is removed; the original source file is untouched.
+    // Only Cadence's managed copy and cached preview are removed; the original
+    // source file outside the library is untouched.
     QFile::remove(path);
+    QFile::remove(thumbPath);
     refresh();
     setLastError(QString());
     return true;

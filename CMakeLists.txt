@@ -8,16 +8,17 @@ set(CMAKE_CXX_EXTENSIONS OFF)
 
 set(CMAKE_INTERPROCEDURAL_OPTIMIZATION_RELEASE ON)
 
-find_package(Qt6 6.5 REQUIRED COMPONENTS
+find_package(Qt6 6.10 REQUIRED COMPONENTS
     Core
     Gui
     Quick
     QuickControls2
     Sql
     Multimedia
+    Pdf
 )
 
-qt_standard_project_setup(REQUIRES 6.5)
+qt_standard_project_setup(REQUIRES 6.10)
 qt_policy(SET QTP0004 NEW)
 
 qt_add_executable(CadenceApp
@@ -86,6 +87,7 @@ target_link_libraries(CadenceApp PRIVATE
     Qt6::QuickControls2
     Qt6::Sql
     Qt6::Multimedia
+    Qt6::Pdf
 )
 
 if(MSVC)
